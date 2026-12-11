@@ -1,0 +1,453 @@
+/* ============================================================================
+ * 标签栏样式（Beta.384）
+ *
+ * 纪律（UI 主题规矩）：
+ *   · 只改色不改结构：颜色/圆角/阴影全部走主题令牌，6 套主题与毛玻璃自动适配；
+ *   · 不自写 @keyframes：新标签入场复用 animations.css 的 ax-fade，
+ *     关闭塌缩用属性过渡（grid-template-columns），不是关键帧；
+ *   · 不做 Chrome 曲面拟物：本项目是扁平/毛玻璃语言，只取行为语义。
+ *
+ * 布局：.tabbar 占 .app-shell 的 tab 区（只跨内容列，D9），高 36px。
+ * 每个标签内部用三列栅格（脏点 8px / 标题 1fr / 关闭钮 20px），
+ * 关闭时把三列压到 0 实现「塌缩」，比 max-width 过渡更稳、不抖字。
+ * ========================================================================== */
+
+.tabbar {
+  grid-area: tab;
+  position: relative;
+  /* ★ Beta.388：玻璃档下 .tabbar 的模糊挂在 ::before 垫层上（见 themes.css），
+   * 该伪元素用 z-index:-1。position:relative 单独并不足以建立层叠上下文，
+   * -1 会掉到 .app-shell 的背景之下、整块模糊不可见。
+   * isolation:isolate 显式开一层，让垫层留在栏内、位于内容之下。
+   * 非玻璃模式下没有 ::before，本行无副作用。 */
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: var(--tabbar-h, 36px);
+  padding: 0 24px; /* 与 .main 内容区内距一致，不与侧栏 10px 硬对齐 */
+  border-bottom: 1px solid var(--border);
+  /* ★ Beta.389：底色由 --surface-2 改为 --bg ——
+   *
+   *   Beta.388 取 --surface-2 时假设它「比 --surface 退一档、比 --bg 进一档」，
+   *   实测这个假设是错的。九套主题逐色核对：
+   *     forest  bg #f6f9f2 / s-2 #f1f6ea / sidebar #f2f7ec  ← s-2 比 bg 还暗
+   *     dark    bg #101216 / s-2 #1e222a / surface #181b21  ← 三层不单调
+   *     wire    bg #ffffff / s-2 #ffffff / surface #ffffff  ← 三连同色
+   *   即 --surface-2 的明度位置在各主题并不统一，拿它当"栏底"必然在某些主题
+   *   与侧栏/背景撞色（forest Δ=4、aqua Δ=2、light Δ=7，肉眼看就是同一片）。
+   *
+   *   现在栏底用 --bg：它与侧栏 --sidebar-bg 各主题都有明确差（被 border-bottom
+   *   再补一道硬分隔），不与右侧主区抢注意力。真正的"卡"由 .tab 自己承担 ——
+   *   未选卡有柔和实底（见 .tab 基态），已选卡是最亮的 --surface。
+   *   三层关系变成 bg(栏) < 混合底(未选) < surface(已选)，用 color-mix 算出，
+   *   九套主题自动成立，不写死任何一个色值。
+   *   玻璃模式的半透明与模糊由 themes.css 的框架层档位覆盖（与标题栏/侧栏同组）。 */
+  background: var(--bg);
+}
+
+.tabbar-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none; /* Firefox：隐藏滚动条，滚轮仍可横向滚 */
+}
+
+.tabbar-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 52px; /* Chrome 策略：先等比收缩到 52px，再转横向滚动 */
+  max-width: 180px;
+  height: 30px;
+  padding: 0 4px 0 9px;
+  border-radius: var(--radius-sm);
+  /* ★ Beta.388：预置透明 border —— 选中态要给它上色，若不预留这一像素，
+   *   选中/取消时标签会因 border 出现而抖动 1px（Beta.348 给皮肤卡踩过同款坑，
+   *   那里的解法是改 padding 补回；这里标签宽度是 flex 计算的，改 padding 会让
+   *   文字位置跟着跳，预留透明 border 更稳：选中前后内容区尺寸完全一致）。 */
+  border: 1px solid transparent;
+  /* ★ Beta.389：未选卡从 transparent 改为「surface 与 bg 的混合底 + 实边框」——
+   *
+   *   用户原话「标签卡片未选的怎么与背景融为了一体」。根因是未选卡 fully transparent，
+   *   而栏底（Beta.388 用的 --surface-2）在 forest/aqua/light 与侧栏只差 2~7，
+   *   于是未选卡直接显露出那片"和侧栏同色"的底 —— 卡与背景无从分辨。
+   *
+   *   两层手段一起上，因为单靠任一层都不够：
+   *     ① 底色 color-mix(surface 70%, bg)：九套主题实测与栏底(bg)的 RGB 距离
+   *        light 21 / forest 19 / latte 20 / aqua 14 / dusk 19 / halflife 20 /
+   *        cs16 32 / dark 20 —— 多数 ≥19 肉眼可分，但 aqua 只有 14、**wire 恒为 0**
+   *        （wire 的 bg 与 surface 都是 #ffffff，怎么混都是白）。
+   *     ② 1px border(--border)：正是为 wire 这类「底色无法表达」的主题兜底。
+   *        项目既有语汇里 --shadow 在 wire 就是 none（线框不投影），边框是它唯一的
+   *        结构手段，这里沿用同一套判断。
+   *   ★ 边框宽度已在基态预留 1px，此处在基态就给它 --border 实色（不再是 transparent），
+   *     选中时改为 --accent（见 .tab.active），颜色变化不产生任何位移。
+   *   hover 态仍走 accent-weak（见下方 .tab:hover），形成「静止→悬停→选中」三级层次。 */
+  background: color-mix(in srgb, var(--surface) 70%, var(--bg));
+  border-color: var(--border);
+  color: var(--text-2);
+  cursor: default;
+  user-select: none;
+  outline: none;
+  position: relative;
+  transition:
+    background-color var(--ax-dur-fast) var(--ax-ease-out),
+    border-color var(--ax-dur-fast) var(--ax-ease-out),
+    color var(--ax-dur-fast) var(--ax-ease-out);
+}
+
+/* hover 与 .nav-item:hover 同源（无 --hover 令牌，用 accent-weak 派生） */
+.tab:hover {
+  background: color-mix(in srgb, var(--accent-weak) 60%, transparent);
+  color: var(--text);
+}
+
+/* 键盘焦点必须看得见（U-06 无障碍；tabindex=0 才有此态） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.419 · .tab/.tabbar-btn 已有 box-shadow 焦点环，补 outline:none 抑制 Beta.419 新加的全局 :focus-visible 环，避免双描边 */
+.tab:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+  outline: none;
+}
+
+/* ★ Beta.388：已选 / 未选必须有可分辨的底色差 ——
+ *
+ *   用户原话「标签卡片已选和未选的背景颜色要区分」。原先未选是 transparent、
+ *   已选是 --surface 实底，但标签栏本身也是透明的（同 .main 的 --bg），
+ *   于是 --surface 的白压在 --bg 上只有 1.0x 级的极轻差 —— 截图里两卡几乎看不出区别。
+ *
+ *   现在标签栏有了 --surface-2 自身底色，已选卡用 --surface 依然偏白，
+ *   于是需要**两侧一起调**才成立：
+ *     · 未选：--surface-2 与标签栏同色 ⇒ 融进栏里，读作"不是当前页"
+ *             （靠 hover 才浮起，符合"未选即静止"的层级）
+ *     · 已选：--surface（各主题最亮/最实的一档）⇒ 从栏里浮出，与下方内容区同色，
+ *             视觉上"这张卡连着下面的正文"，这是标签页应有的空间隐喻
+ *   两者都走主题令牌，8 套主题 + 玻璃档自动跟随，没有硬编码色值。
+ *   ★ 不用 --accent-weak 做已选底：那是 hover 正在用的色，两者会撞车，
+ *     指针移到未选标签上时会误读成"切过去了"。
+ *   ★ 阴影走 --shadow（各主题都定义；wire 主题值是 none，正好符合
+ *     "线框不投影"的既定语汇），不自造 rgba，也不用并不存在的 --shadow-sm。
+ *
+ * ★ Beta.388 补：加 1px 边框，让边界不依赖色差 ★
+ *   实测「已选卡 #ffffff vs 栏底」的亮度比：
+ *     light 1.05:1 / forest 1.10:1 / latte 1.14:1 / aqua 1.08:1 / **wire 1.00:1**
+ *   wire 主题的栏底本身就是 #ffffff，纯靠换底色在它那里**等于没有任何区分**；
+ *   其余主题也都低于 1.2，属于"能看出来但不该只靠它"。而 --shadow 在 wire 是 none，
+ *   阴影那条路在 wire 走不通 —— 所以边界必须有一个不依赖色相/明度的手段：
+ *   1px border（--border）。它同时给浅色主题的卡一个明确轮廓。
+ *   border 宽度已在 .tab 基态预留为 1px transparent，故此处只换颜色，零位移。 */
+.tab.active {
+  background: var(--surface);
+  color: var(--text);
+  /* ★ Beta.389：边框由 --border 改为 --accent ——
+   *   未选卡自本轮起也有 --border 边框了，若选中卡仍用 --border，两者在 wire
+   *   （bg/surface/border 三个都是白系）就完全分不出。换 --accent 是**唯一与
+   *   各主题底色都不撞**的信号：它的语义本来就是「当前/激活」，
+   *   wire 主题下是墨黑细线、其余主题是各自强调色，全部清晰可见。
+   *   同时未选卡的 --border 边框不会与选中卡混淆（一灰一彩）。 */
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+/* 激活标签压掉底部分隔线，视觉上「贴」在内容区上（不做曲面） */
+.tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: var(--surface);
+  pointer-events: none;
+}
+
+.tab-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  line-height: 1;
+}
+
+.tab-dirty {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--ax-dur-fast) var(--ax-ease-out);
+}
+
+.tab-dirty.on {
+  opacity: 1;
+}
+
+.tab-close {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--ax-dur-fast) var(--ax-ease-out),
+    background-color var(--ax-dur-fast) var(--ax-ease-out);
+}
+
+/* hover / 激活 / 键盘聚焦时才显形：静止时标签更干净（Chrome 同款） */
+.tab:hover .tab-close,
+.tab.active .tab-close,
+.tab:focus-within .tab-close {
+  opacity: 1;
+}
+
+.tab-close:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-weak) 80%, transparent);
+  color: var(--text);
+}
+
+.tab-close:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.tabbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.tabbar-btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background-color var(--ax-dur-fast) var(--ax-ease-out),
+    color var(--ax-dur-fast) var(--ax-ease-out);
+}
+
+.tabbar-btn:hover {
+  background: color-mix(in srgb, var(--accent-weak) 60%, transparent);
+  color: var(--text);
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.419 · 同 .tab：已有 box-shadow 焦点环，补 outline:none 抑制全局环避免双描边 */
+.tabbar-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+  outline: none;
+}
+
+/* 溢出列表 / 右键菜单：与全站浮层同材质（surface + border + shadow-lg）
+ * ★ CloseBook.403：两个浮层已 Teleport 到 body，脱离 .tabbar 的 isolation:isolate
+ *   局部层。定位改 fixed（配合 JS 算的视口坐标），z-index 用全局刻度 --z-dropdown
+ *   （5000，与 .dd-popup 同级）——局部 60 只在栏内排序，压不过栏外全局浮层。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 glm-5.4）· Beta.414 · 删除共用基类的 min-width：它是为溢出列表设的，却把右键菜单也撑到 ≥150px；
+ * 宽度改由各自类决定 —— 列表定宽 240（下方 .tabbar-list），菜单随内容 */
+.tabbar-pop {
+  position: fixed;
+  z-index: var(--z-dropdown);
+  max-height: 60vh;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+/* CloseBook.403：left/top 已由 JS 算好经内联 style 传入（Teleport 到 body 后的视口坐标），
+ * 这里只保留宽度。定宽而不是 min-width：标题长短不一时菜单宽度会跳。 */
+.tabbar-list {
+  width: 240px;
+}
+
+/* 右键菜单位置完全由内联 style 决定，无额外静态定位 */
+
+.tabbar-list-item,
+.tabbar-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--ax-dur-fast) var(--ax-ease-out),
+    color var(--ax-dur-fast) var(--ax-ease-out);
+}
+
+.tabbar-list-item:hover,
+.tabbar-menu-item:hover {
+  background: color-mix(in srgb, var(--accent-weak) 60%, transparent);
+  color: var(--text);
+}
+
+.tabbar-list-item.active {
+  color: var(--text);
+}
+
+.tabbar-list-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 拖动重排（Beta.386）──
+   拖起的那个标签半透明；插入位置用内阴影在左/右边缘画一根强调色竖线。
+   ★ 为什么不用一条独立的"插入指示线"元素：它的 x 坐标要按每个标签的实时
+     宽度累加算出，标签宽度随 flex 收缩/窗口尺寸变化，维护成本远高于收益；
+     而"目标标签的左/右边亮一条"在视觉上已经足够指明落点（Chrome 同款做法）。 */
+.tab.dragging {
+  opacity: 0.45;
+}
+.tab.drop-before {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.tab.drop-after {
+  box-shadow: inset -2px 0 0 var(--accent);
+}
+/* 焦点框与拖放指示可能同时存在：拖放期间不显示焦点框，避免两条竖线打架。
+   用 .dragging 祖先没有意义（拖动时指针不在自己身上），故按 :focus-visible 的
+   box-shadow 与 drop-* 的互斥由"谁更晚声明"决定 —— 这里放在焦点规则之后。 */
+.tab.drop-before:focus-visible,
+.tab.drop-after:focus-visible {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* ── 下拉列表项（Beta.386 改为一层 div 包「选择按钮 + 关闭按钮」）──
+   原来整项是一个 <button>，要加关闭钮就得 button 套 button（非法）。
+   拆成两列后，选择区仍占满左侧、关闭钮贴右。 */
+.tabbar-list-item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  transition:
+    background-color var(--ax-dur-fast) var(--ax-ease-out),
+    color var(--ax-dur-fast) var(--ax-ease-out);
+}
+.tabbar-list-item.highlight {
+  background: color-mix(in srgb, var(--accent-weak) 60%, transparent);
+  color: var(--text);
+}
+.tabbar-list-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 4px 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.tabbar-list-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  opacity: 0;
+}
+.tabbar-list-item:hover .tabbar-list-close,
+.tabbar-list-item.highlight .tabbar-list-close {
+  opacity: 1;
+}
+.tabbar-list-close:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-weak) 80%, transparent);
+  color: var(--text);
+}
+.tabbar-list-close:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+/* 下拉里的脏点：与标签栏同款（8px 圆点），但静止态就是可见的 ——
+   列表本来就是"总览"，藏起来等于没显示。 */
+.tabbar-list-pick .tab-dirty {
+  flex: none;
+}
+
+/* 关闭塌缩：三列压到 0 + 透明度归零（属性过渡，非关键帧，U-05 合规） */
+.tab-leave-active {
+  transition:
+    grid-template-columns var(--ax-dur-base) var(--ax-ease-in),
+    opacity var(--ax-dur-base) var(--ax-ease-in),
+    padding var(--ax-dur-base) var(--ax-ease-in);
+}
+
+.tab-leave-to {
+  grid-template-columns: 0 minmax(0, 0fr) 0;
+  gap: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+}
+
+/* 窄窗口：只收最大宽，+ 与列表钮始终保留（X-06） */
+@media (max-width: 900px) {
+  .tab {
+    max-width: 140px;
+  }
+}
+
+/* 减弱动效：入场/塌缩/悬停过渡全部归零（X-07）。
+ * ax-* 工具类已在 animations.css 统一处理，这里只补本文件自己的属性过渡。 */
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tab-dirty,
+  .tab-close,
+  .tabbar-btn,
+  .tabbar-list-item,
+  .tabbar-list-pick,
+  .tabbar-list-close,
+  .tabbar-menu-item,
+  .tab-leave-active {
+    transition: none;
+  }
+}

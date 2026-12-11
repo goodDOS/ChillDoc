@@ -1,0 +1,2673 @@
+/* ============ 统一 z-index 层级刻度 ============
+ * 全项目唯一的 z-index 来源。禁止在任何组件/样式里再写裸数字。
+ *
+ * 层序（低 → 高）：
+ *   hint < drawer < modal < modal-top < find < float < dropdown < toast
+ * 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.416 · 层序说明补入 modal-top（目标浮窗层）
+ *
+ * 每组间隔 1000：日后要往某两层之间插新层时，直接用组内空隙，不必重排全部数值。
+ * 消费方一律带 fallback（z-index: var(--z-modal)），变量万一缺失也不会退化成 auto。
+ *
+ * 两处刻意的取舍，改动前请先读：
+ * 1. modal 必须高于 drawer —— SharePanel 打开时用户拨动认证开关会弹确认框，
+ *    弹窗若被抽屉盖住就无法操作（Beta.162 修的就是这个）。
+ * 2. dropdown 低于 toast —— Toast 是操作结果反馈，必须始终可见；
+ *    代价是极端情况下（表单里展开下拉选值的同时弹出一条提示）Toast 可能遮住选项。
+ *    实际重叠概率很低：Toast 固定在屏幕顶部 56px，下拉列表跟随输入框在其下方。
+ *
+ * 例外：ImportWizard 的 .confirm-banner 是 position:sticky 的局部层序，
+ *      作用域限于 .wiz-body 滚动容器，永远不与本刻度的元素比较，故不纳入。 */
+:root {
+  --z-below-hint: 999; /* 低于 --z-hint(1000) 一档：历史版本侧栏 sticky（须被页头盖住，不反压标题条） */
+  --z-sticky: 2; /* sticky 局部层序：滚动容器内部的 sticky 表头/横幅（作用域限于滚动祖先，非全局刻度） */
+  --z-hint: 1000; /* 辅助悬浮控件：只读气泡 / 回到顶部 / 时钟告警条 */
+  --z-drawer: 2000; /* 侧滑抽屉遮罩 .sp-mask：SharePanel */
+  --z-modal: 3000; /* 弹窗遮罩 .modal-mask：所有 Modal / ConfirmDialog（须高于抽屉） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.416 · 新增目标浮窗层：弹窗内再打开的浮窗（如验证门里重置操作码）抬高一档，层级由数据决定，不依赖脆弱的 DOM 顺序 */
+  --z-modal-top: 3100; /* 目标浮窗 .modal-mask.modal-elevated：须盖住入口弹窗（普通 modal），低于 .find-bar(3500) */
+  --z-find: 3500; /* 页内查找条 .find-bar：须高于弹层，浮于历史版本预览等 Modal 之上，便于边预览边搜 */
+  --z-float: 4000; /* 悬浮日志窗 .float-log：FloatLog */
+  --z-dropdown: 5000; /* 下拉列表 .dd-popup：Dropdown（JS 内联样式） */
+  --z-toast: 6000; /* 全局 Toast .toast-wrap：最上层 */
+}
+
+/* ============ 弱底语义字色派生默认（Beta.420）============
+ * 徽标字色统一走 *-text 变量（以本色为 fallback）。这里给 *-text 一个派生默认 = 各主题本色，
+ * 于是深色主题（字色本就够亮）与森林/拿铁/碧水（c-* 本色已 ≥4.9）自动取本色、无需逐主题定义；
+ * 只有 light 的 c-* 是亮色卡（弱底上仅 2:1），在其 :is([data-theme='light']) 块覆盖为暗化值。
+ * 放在独立 :root 块（不在 [data-theme='light'] 主块内）：既让所有主题继承，又不改变九主题
+ * 各自「变量集合一致」的块结构（theme-single-source / beta361 / beta360 的基准断言不受影响）。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.420 · 弱底语义字色派生默认：*-text 默认取各主题 c-* 本色，仅 light 在 :is() 块覆盖暗化值；放独立 :root 块不占主题块变量数，保持九主题变量集合一致 */
+:root {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.420 · 弱底语义字色派生默认：*-text 默认取各主题 c-* 本色，仅 light 覆盖暗化值（就近锚点行） */
+  --ok-text: var(--c-green);
+  --warn-text: var(--c-orange);
+  --danger-text: var(--danger);
+  --info-text: var(--c-teal);
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.445 · 删除 --reading-measure：用户两次反馈「正文收窄到中间」，Beta.445 取消查看态正文收窄后该变量再无引用。Beta.431 曾把它作为阅读行宽唯一来源（72ch），现随收窄机制一并移除；保留此行仅为追溯，不留死 token。 */
+
+/* ============ 遮罩层动画 token：全项目唯一来源 ============
+ * 弹窗/抽屉遮罩的「模糊半径 + 入场/退场时长」三个数值。
+ * 放在 :root 而非 base.css，是让各主题能按需覆盖（例如 wire 主题把模糊关成 0）。
+ * base.css 的 .modal-mask / .sp-mask 只引用 --mask-blur / --mask-in / --mask-out，
+ * 不写裸数值 —— 与 z-index 刻度同一套「单一数据源」纪律。 */
+:root {
+  --mask-blur: 1px; /* 遮罩背景模糊半径；wire 主题 / reduced-motion 覆盖为 0。
+                          Beta.286 初版 10px（太浓）→ 287 改 4px（仍偏浓）→ 288 改 1px（极轻，
+                          仅让背景略有虚化，几乎不影响辨识） */
+  --mask-in: 0.18s; /* 遮罩入场时长（淡入 + 糊入） */
+  --mask-out: 0.14s; /* 遮罩退场时长（淡出 + 糊出，略快） */
+}
+
+/* ============ 滚动条实占槽宽：全项目唯一来源 ============
+ * 三个数值必须相等，且只在这里定义一次：
+ *   ① base.css 的 ::-webkit-scrollbar width/height（滚动条画多宽）
+ *   ② 同文件 scrollbar-gutter: stable 预留的槽位宽（浏览器按 ① 计算，实测 8px）
+ *   ③ 固定头部为「与带 gutter 的滚动内容区右边界对齐」所需的补偿量（SharePanel .sp-head）
+ *
+ * ★ Beta.351：共享抽屉「我的共享」标题贴到最右、下方卡片右侧短 8px —— 根因是
+ *   .sp-body 在 gutter 清单里恒定预留槽位，而 .sp-head 不在清单、不预留；
+ *   两者虽共用 --sp-pad:18px，右边界仍差一个槽宽。Beta.348 曾断言「padding 相同即对齐」，
+ *   只比字符串没算 gutter，是本问题漏网两轮的原因。
+ *   正解：头部右侧 padding 用 calc(var(--sp-pad) + var(--scrollbar-w)) 补偿一个槽宽，
+ *   而不是删 gutter / display:none 隐藏滚动条 / overflow:overlay（后三者均被 base.css 实测证伪）。
+ *
+ * 放在 :root 而非组件内：这是跨模块几何常量，后续任何「固定头 + 滚动体」组件
+ * （FloatLog / 版本预览 / 导入向导等）要补偿都直接复用，不必再写一份 8px。 */
+:root {
+  --scrollbar-w: 8px;
+}
+
+/* ============ 全站字体：唯一来源 ============
+ * 只使用本机系统字体（Windows 微软雅黑 / macOS 苹方 / Segoe UI 等）。
+ * 不再随包分发字体文件，也不再提供「自带 / 系统」模式切换。
+ *
+ * 为什么仍在 CSS 里写死而不是 JS 注入：首屏与登录门禁页在 JS 跑起来之前就要渲染，
+ * 变量若未定义，font-family 整条声明失效，字体会回落到浏览器默认的 Times ——
+ * 用户会看到一瞬间的衬线字体。这里给静态值，首帧即稳定。
+ *
+ * emoji 字族排在 'Segoe UI' 之前：Windows 上 'Segoe UI' 含少量单色 emoji 字形，
+ * 不提前会让「有的 emoji 彩色、有的黑白线框」。
+ *
+ * ★ 阿拉伯语兜底（Beta.337 补）★
+ *   程序支持 ar（见 i18n 的 RTL_LANGS），但原字体栈里一个阿拉伯字族都没有。
+ *   Windows 上 Segoe UI 恰好能覆盖阿拉伯文，看起来「没问题」；换成 Linux（Noto Naskh Arabic
+ *   未必是默认回落）或某些精简版系统，阿拉伯语会掉到 serif 甚至豆腐块。
+ *   RTL 只做文字方向、不做字体兜底，是两件事——这里补上显式字族，
+ *   顺序排在 sans-serif 之前、中英字族之后：阿拉伯字形只对阿拉伯字符生效，
+ *   不会抢走中文（unicode-range 各管各的）。Tahoma 放最后，是 Windows 上最老最稳的阿拉伯兜底。 */
+:root {
+  --font-ui:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI Emoji', 'Apple Color Emoji', 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', 'Helvetica Neue', 'Arial', 'Noto Naskh Arabic', 'Geeza Pro', Tahoma, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, 'Courier New', monospace;
+}
+
+/* ============ 字号阶梯：唯一来源 ============
+ * 全站字号一律取这里的 token，不再各组件写裸 px。
+ * 半像素字号（10.5 / 11.5 / 12.5 / 13.5 / 14.5 / 15.5）已在 Beta.337 统一整数化，
+ * 并入最近一档：10.5→11  11.5→12  12.5→13  13.5→14  14.5→15  15.5→16。
+ *
+ * 为什么必须整数化：
+ *   ① 半像素字号在 Windows 100% 缩放 / 非整数 DPI 下触发次像素布局，小字边缘发虚 ——
+ *      与 body 刻意关掉 -webkit-font-smoothing、保住 ClearType 的努力相互抵消；
+ *   ② 12 / 12.5 / 13 / 13.5 四档近似尺寸视觉上分不出层级，只增加维护成本。 */
+:root {
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 20px;
+  --fs-3xl: 22px;
+  --fs-4xl: 26px;
+  --fs-5xl: 34px;
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.413 · 控件几何 token 单一来源：--ctrl-h 统一单行控件高度、--radius-xs 补齐最小圆角档 */
+/* ============ 控件几何阶梯（Beta.413，唯一来源） ============
+ * 【为什么要这组 token】此前"下拉按钮 / 搜索框"同屏并排时高度/圆角各写各的：
+ *   form 下拉 34px、日期触发器 30px、hex 输入 26px、区域搜索 32px、筛选框被二次压成 30px，
+ *   圆角另散落 3px / 6px 孤立值。同一语义（"一行可输入的控件"）却有多种尺寸，
+ *   用户诉求"所有下拉、搜索框同一高度与背景色"正是这类漂移。
+ * 【取值理由】--ctrl-h 取 34px = 原 form 下拉高度（出现最多、最贴近文字舒适区），
+ *   其余控件向它收敛而非各自保留；--radius-xs 取 4px = 原散落小值中的多数档，
+ *   与 --radius-sm(8) / --radius(12) / --radius-lg(16) 拼成完整 4/8/12/16 阶梯。
+ * 【不变量】控件高度只引用 --ctrl-h；背景只引用 var(--surface)（与 .input 同源，
+ *   见 beta350：输入框刻意摘出毛玻璃用实底）；圆角 ≤6px 一律 --radius-xs。
+ *   例外：toolbar 幽灵下拉（28px，对齐 .tb-btn）、icon-btn（32px，对齐 .btn-icon）、
+ *   hero 主搜索（44px，页面焦点）、FindBar 浮层查找——各有语义理由，非漂移，见验收清单。 */
+:root {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.413 · 控件几何令牌落地：--ctrl-h=34px / --radius-xs=4px（详见上方阶梯说明） */
+  --ctrl-h: 34px;
+  --radius-xs: 4px;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.419 · 全局焦点环 token：颜色跟随主题 accent、环宽单一来源，供 base.css 的低特异性 :focus-visible 兜底环引用 */
+  /* ★ Beta.419：全局键盘焦点环。颜色取 --accent（九套主题各有强调色，一套 token 通吃），
+   * 环宽 2px（够醒目又不粗）。base.css 用 :where(...):focus-visible 零特异性兜底，
+   * 任何组件自带的更高特异性 :focus-visible 规则都会自然覆盖它，杜绝双环。
+   * 用 outline 而非 box-shadow：outline 不参与布局、不被 overflow 裁切，
+   * 延续 Beta.285「去除外扩辉光」的结论（辉光会被弹窗/滚动区的 overflow 切平）。 */
+  --focus-ring: var(--accent);
+  --focus-ring-width: 2px;
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.475 · 取消 MCP 滤镜：原 Beta.472「MCP 极客风模式语义色 :root{--mcp-terminal-green}」整块随滤镜删除（无消费端，不留死 token 与死注释） */
+
+/* ============ 字重阶梯：唯一来源 ============
+ * 全站只使用四档，且都是系统字体**真实存在**的字重：
+ *   --fw-normal 400 正文
+ *   --fw-medium 500 略强调（按钮文案、表头）
+ *   --fw-semibold 600 「事实上的粗体」——中文界面里 600 已足够醒目且不糊，用得最多
+ *   --fw-bold 700 真粗体，仅用于数字标题/大字号
+ *
+ * 为什么砍掉 800：系统字体栈（微软雅黑 / 苹方 / Segoe UI）最高实装了 700 或 Semibold，
+ * 写 800 时浏览器只能把 700 的字形再合成加粗，汉字会糊成一团。
+ * Beta.337 之前 StatCards 有一处 font-weight: 800，已改 700（视觉上无差别，字形是真货）。 */
+:root {
+  --fw-normal: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+}
+
+/* ============ 字距阶梯：唯一来源 ============
+ * 只保留三种真实用途，不再让每个组件写自己的 em 值：
+ *   --tracking-wide   0.04em 小号全大写/标签文字（「分区」「来源」这类 11-12px 侧栏标题）
+ *   --tracking-wider  0.08em 更松散的分组标题（操作码遮罩、键位提示）
+ *   --tracking-code   0.22em 等宽分组码（操作码 26px 那种「一串码要逐个念」的场景）
+ *   --tracking-tight  -0.02em 大号数字微调（20px 以上才用，小字用了会粘连）
+ *
+ * 为什么不保留 0.4px / 0.05em / 0.02em 这些一次性值：它们是「随手调一点」的产物，
+ * 彼此差 0.1px 以内却各自维护，等于没有刻度（同 Beta.337 字号 12/12.5/13/13.5 四档并存的问题）。 */
+:root {
+  --tracking-wide: 0.04em;
+  --tracking-wider: 0.08em;
+  --tracking-code: 0.22em;
+  --tracking-tight: -0.02em;
+}
+
+/* ============ 主题预览卡的「身份色」：唯一来源 ============
+ * 设置页 ThemeSection 的 8 张预览卡（.t-preview）要示意「这套主题长什么样」。
+ *
+ * ★ 单一数据源原则（Beta.337 重做）★
+ *   旧做法：每套主题各抄一份 bg / surface / border / block 的 hex 到 --tp-* 里，
+ *   共 31 个字面量。问题不是「散落」，而是**两份真相**——
+ *   · 各主题的 --bg/--surface/--border 一旦调整（Beta.101 把三套皮肤的 --bg 统一成浅灰），
+ *     预览卡上的色块还停在旧值，卡片演的是一套已经不存在的主题；
+ *   · 三套浅色主题的 --bg 全是 #f4f5f7（与页面底同值），卡面整片糊进页面，
+ *     只能靠每套主题额外挑一个「深一点的绿/米/薄荷」冒充卡底 —— 这个颜色在实际主题里根本不存在，
+ *     等于预览在演一个虚构的版本。
+ *
+ *   新做法（Beta.338 修正）：预览卡 `.t-preview` 同时带 `data-t` 与 `data-theme`（= 本卡主题 key）。
+ *   下方各主题 token 块 `[data-theme='X']` 因此直接作用于该预览卡，把主题 X 的真实 token
+ *   定义在卡上并继承给卡内元素，全部读**本卡主题**的 --surface/--border/--accent，不随激活主题联动。
+ *   （注：color-scheme 并不能改变自定义属性解析，Beta.337 靠它做作用域是错的。）
+ *   --tp-* 只保留「预览卡专用、主题里不存在的那些示意色」：
+ *     · --tp-*-card：预览卡自身的底 —— 唯一「虚构色」，因为它代表的是「该主题下
+ *       设置页卡片的样子」，而设置页卡片是 --surface（白/深面板）而非 --bg，
+ *       若直接用 --surface，浅色主题的预览卡就是一片白，看不出边界。
+ *       取该主题 --bg 与 --surface 之间的一档，只用于卡面，不冒充任何主题 token。
+ *     · --tp-*-block：内容块（深色主题里比 --surface 再亮一档的示意块——
+ *       84px 高的小图里，同色同边的块彼此粘成一片，看不出「有几个块」）。
+ */
+:root {
+  /* light 商务明亮：卡面取页面底与白卡之间（#f4f5f7 → 白 之间约 1.09 对比，
+   * 直接铺 --surface 会与卡内白面板粘连，故卡面略压暗一档） */
+  --tp-light-card: #e9ecf0;
+  /* dark 商务暗黑 */
+  --tp-dark-card: #1a1d24;
+  --tp-dark-block: #2c323c; /* 内容块：比 --surface-2 再亮一档，小尺寸下才看得出层次 */
+  /* wire 黑白线框：线即结构，卡面无填充 */
+  --tp-wire-card: #ffffff;
+  /* cs16 军绿 */
+  --tp-cs16-card: #57654e;
+  --tp-cs16-block: #4a5440;
+  /* forest 森林：卡面取 --bg 与 --surface 之间一档浅苔绿 */
+  --tp-forest-card: #e4ecda;
+  /* latte 拿铁：暖米棕 */
+  --tp-latte-card: #efe6d9;
+  /* aqua 碧水：青碧 */
+  --tp-aqua-card: #e3f0ee;
+  /* halflife 半条命（HEV 橙） */
+  --tp-halflife-card: #16161f;
+  --tp-halflife-block: #24242c;
+  /* dusk 蓝调黄昏·莫兰迪：卡面取 --bg 与 --surface 之间一档，内容块再亮一档 */
+  --tp-dusk-card: #1f2531;
+  --tp-dusk-block: #343d4d;
+}
+
+/* ============ 三套配色主题：商务明亮 / 商务暗黑 / 黑白线框（打印友好） ============ */
+:root,
+[data-theme='light'] {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --surface-3: #eef1f5;
+  --border: #e4e7ec;
+  --border-strong: #d3d8e0;
+  --text: #1c2333;
+  --text-2: #5c6478;
+  --text-3: #7d879a;
+  --accent: #3b6df0;
+  --accent-hover: #2f5bd8;
+  --accent-weak: #eaf0ff;
+  --accent-text: #ffffff;
+  --danger: #ff3b30; /* Beta.342：附件色卡 --red */
+  --danger-weak: #ffeceb;
+  --ok: #34c759; /* Beta.342：附件色卡 --green */
+  --ok-weak: #e8f9ec;
+  /* Beta.342：--warn 取附件色卡 --orange #ff9500（提示色）。
+   * 【已知限制·如实记录】亮橙在白色卡片上作**文字色**实测 2.16:1（阈值 4.5），
+   *   低于 AA；在深底上 9.1:1 正常。用户明确要求「按附件色卡做」，故不再自行加深。
+   *   若后续需要在浅底上可读，正解是「黄底深字 chip」（背景 --warn、文字 --text），
+   *   而不是再次改色值 —— 前几版反复改色已证明「够橙」与「够暗」不可兼得。 */
+  --warn: #ff9500;
+  /* ★ Beta.372：高亮「色相也要反」= 反相 --accent（主题强调色） ★
+   *
+   * 用户原话：「高亮色相也要反」。上一轮 Beta.369 用逐通道反相 --surface 得到的是
+   * 黑白灰 —— 根因不是算法漏了色相，而是 --surface 九套里多为纯白/中性近黑
+   * （饱和度 0，没有色相可反）。
+   *
+   * 【数学恒等式】逐通道 255-c 在 HSL 下精确等于「色相 +180°、饱和度不变、亮度反转」。
+   *   故把反相源换成带色相的 --accent，色相自然跟着反，得到每套主题强调色的互补色：
+   *     light #3b6df0 → #c4920f 琥珀；cs16 #b09a42 → #4f65bd 蓝；
+   *     halflife #e8910c → #176ef3 亮蓝；forest/latte/aqua → 藕粉 / 浅蓝 / 粉。
+   *   wire 的 --accent 是中性 #111111，反相 #eeeeee 仍灰白（无色相可反，主题设定）。
+   *   契约 beta372 逐套现算色相差 180° / 饱和度不变 / 亮度互补来核对这条恒等式。
+   *
+   * 【规格拍板】q-0 基准 = --accent；q-1 文字色「保留 = 高亮色的反相色」（= accent
+   *   本色）。用户明知互补色对对比度仅 1.6~4.4、九套里 8 套低于 AA 4.5 仍明确选此项、
+   *   不接受黑白兜底 —— 故本文件不引入任何兜底分支，纯反相照走（见下【已知限制】）。
+   *
+   * 【为什么写成 calc 而不再写死 hex】反相是 --accent 的纯函数结果，不是设计稿数字。
+   *   九套主题、以及以后新增的主题，只要定义 --accent，高亮色就自动正确且自带主题
+   *   色相；写死 hex 则每加一套主题都要再手算一遍（beta361/366/367 曾反复改同一处）。
+   *
+   * 【为什么留 --mark-find-* 一对独立变量】颜色值与 --mark-* 一致（同一反相口径），
+   *   但语义不同：--mark-* 服务搜索结果列表，--mark-find-* 服务查看/编辑态页内查找。
+   *   输入框覆盖层正是「同一色、不同透明度」，拆开后调一处不会误伤另一处。
+   *
+   * 【已知限制·如实记录】q-1 保留纯反相 ⇒ 字/底是互补色对，感知对比度低：九套现算
+   *   1.61(light) ~ 16.28(wire)，其中 8 套 < 4.5。高亮块相对卡片底 ΔE 仍 ≥ 5
+   *   （最低 wire 5.9），块本身看得见。若日后需要 AA 可读，正解是「按高亮底亮度取
+   *   黑白字」（--mark-text 改 light-dark()/color-contrast()），但那属于改规格，须重拍板。 */
+  --mark-bg: rgb(from var(--accent) calc(255 - r) calc(255 - g) calc(255 - b));
+  --mark-text: rgb(from var(--mark-bg) calc(255 - r) calc(255 - g) calc(255 - b));
+  --mark-find-bg: rgb(from var(--accent) calc(255 - r) calc(255 - g) calc(255 - b));
+  --mark-find-text: rgb(from var(--mark-find-bg) calc(255 - r) calc(255 - g) calc(255 - b));
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --sidebar-bg: #fbfbfd;
+  --titlebar-bg: #ffffff;
+  --btn-ghost-hover: #eceff3;
+  --scroll-thumb: #c9ced8;
+  --input-bg: #f2f3f5;
+  color-scheme: light;
+  /* 语义多色（--c-*）不在这里写：light 是「浅色共用高饱和语义层」的唯一成员，
+   * 那 14 个值统一在下方 :is() 规则定义一次。forest / latte / aqua 三套浅色主题
+   * 各有低饱和莫兰迪语义色，在各自主题块内独立定义，不进共用层（Beta.361）。 */
+  /* 页面渐变底：只取品牌蓝一族（accent-weak 与 c-blue-weak 同值），
+   * 不再混入紫色 —— 原来右下角压紫，与左上角蓝形成撞色，且和 --accent 不是同一色相，
+   * 观感上像两种强调色打架。统一蓝族后渐变是「同一束光的强弱」。 */
+}
+
+[data-theme='dark'] {
+  --bg: #101216;
+  --surface: #181b21;
+  --surface-2: #1e222a;
+  --surface-3: #262b35;
+  --border: #2a2f3a;
+  --border-strong: #3a4150;
+  --text: #e8ebf1;
+  --text-2: #9aa3b5;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.420 · dark --text-3 从 #6b7383 提亮到 #8b94a6：原值 on surface 仅 3.62:1（正文需 ≥4.5），现 on surface/2/3 达 5.65/5.24/4.65 */
+  --text-3: #8b94a6;
+  --accent: #6c93ff;
+  --accent-hover: #86a5ff;
+  --accent-weak: #1d2740;
+  --accent-text: #0d1117;
+  /* Beta.342：附件深色上下文色卡 —— 成功 #30d158 · 提示 #ff9f0a · 警告 #ff453a */
+  --danger: #ff453a;
+  --danger-weak: #3a1a18;
+  --ok: #30d158;
+  --ok-weak: #13301b;
+  --warn: #ff9f0a;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.5);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --sidebar-bg: #14161b;
+  --titlebar-bg: #181b21;
+  --btn-ghost-hover: #262b35;
+  --scroll-thumb: #3a4150;
+  --input-bg: #1e222a;
+  color-scheme: dark;
+  /* dark 多色：饱和度更高、弱底为深色玻璃感 */
+  --c-blue: #6c93ff;
+  --c-blue-weak: #1d2740;
+  --c-green: #4ecf74;
+  --c-green-weak: #16351f;
+  --c-orange: #e3b341;
+  --c-orange-weak: #3a2e10;
+  --c-purple: #b08bf0;
+  --c-purple-weak: #2a1e45;
+  --c-teal: #45c5c8;
+  --c-teal-weak: #10393b;
+  --c-pink: #f06fb0;
+  --c-pink-weak: #3d1a2c;
+  --c-indigo: #8a8ff5;
+  --c-indigo-weak: #1f2040;
+}
+
+/* 黑白线稿主题：无阴影、无彩色填充，边框即结构，适合打印 */
+[data-theme='wire'] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --surface-3: #ffffff;
+  --border: #111111;
+  --border-strong: #000000;
+  --text: #111111;
+  --text-2: #444444;
+  --text-3: #666666;
+  --accent: #111111;
+  --accent-hover: #000000;
+  --accent-weak: #f2f2f2;
+  --accent-text: #ffffff;
+  --danger: #111111;
+  --danger-weak: #f2f2f2;
+  --ok: #111111;
+  --ok-weak: #e8e8e8;
+  --warn: #111111;
+  --shadow: none;
+  --shadow-lg: none;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --sidebar-bg: #ffffff;
+  --titlebar-bg: #ffffff;
+  --btn-ghost-hover: #f0f0f0;
+  --scroll-thumb: #bbbbbb;
+  --input-bg: #ffffff;
+  color-scheme: light;
+  /* wire：所有语义色统一为墨色，保持黑白线框一致。
+   * 弱底（--c-*-weak）取**透明**，靠元素自身的 border 形成「空心边框」——
+   * 用户要求「线框主题下除了进度条是斜线填充，其它填充改为空心边框」。
+   * base.css 的 .badge.acc/.ok/.warn/.info 都是「底色取 --c-xx-weak、文字取 --c-xx」的成对写法，
+   * 变量一改，四个变体同时从「斜线底 + 墨字」变成「空心底 + 墨字」，不必再写四条选择器。
+   * ★ 弱底不再引用 --fill-line（本版起一律透明），故也不存在变量循环顾虑。 */
+  --c-blue: #111;
+  --c-blue-weak: transparent;
+  --c-green: #111;
+  --c-green-weak: transparent;
+  --c-orange: #111;
+  --c-orange-weak: transparent;
+  --c-purple: #111;
+  --c-purple-weak: transparent;
+  --c-teal: #111;
+  --c-teal-weak: transparent;
+  --c-pink: #111;
+  --c-pink-weak: transparent;
+  --c-indigo: #111;
+  --c-indigo-weak: transparent;
+  /* ★ 线框主题的「进度条填充」唯一真相 ★
+   * 黑白线框主题下不得出现黑色实心色块（--accent 在本主题就是墨色 #111），
+   * 否则进度条/填充条会变成一块死黑，既破坏线框语汇、打印时也大量吞墨。
+   * 统一改为 45° 细斜线填充：线宽 1px / 周期 7px（理论墨量 ~14%），视觉上是「线」而非「块」
+   * —— 周期 5px（2px 线）实测墨占比达 47%（含文字），肉眼仍像黑块；
+   *    周期 7px 实测纯填充区 solid≈13%，斜线纹理清晰（wire-fill.pixel.cjs 实测）。
+   * 用法：background: var(--fill-line); border: 1px solid var(--text);
+   *
+   * ★ 使用范围（用户 2026-11-05 定）★
+   *   只给**进度条 / 占比条**用：.pg-fill、.cat-fill、.h-fill、.pbar-seg.db。
+   *   （改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.430 · 段类随撞车改名同步为 .pbar-seg.db）
+   *   其它一切填充（徽标弱底、开关 on 态、选中块、来源标记）一律改成
+   *   「透明底 + 墨色边框」的空心形态，不再铺斜线。 */
+  --fill-line: repeating-linear-gradient(45deg, var(--text) 0 1px, transparent 1px 7px);
+}
+
+/* ============ CS1.6 皮肤：HUD/菜单配色（暗橄榄绿底 + 黄绿文字 + 亮黄高亮） ============ */
+/* 还原 Counter-Strike 1.6 经典界面观感：深橄榄绿背景（图1 选项卡的暗绿）、菜单项文字的黄绿色
+   （图2 DEMO菜单 / BOT菜单 的亮黄绿）、选中项与 HUD 边框的亮黄；仅改配色，圆角保持 12/8/16 */
+[data-theme='cs16'] {
+  --bg: #4c5844; /* 外层背景 - 中度橄榄绿 */
+  --surface: #3e4637; /* 内层/面板底 - 深橄榄绿 */
+  --surface-2: #4a5440; /* 二级面板底 */
+  --surface-3: #565f48; /* 三级面板底（hover 态） */
+  --border: #5a6850; /* 边框 */
+  --border-strong: #6a7860; /* 强边框 */
+  --text: #e2e6db; /* 主文字 - 浅米白（CS 菜单文字色） */
+  --text-2: #b8beac; /* 次级文字 */
+  --text-3: #a0a695; /* 三级文字（弱化） */
+  --accent: #b09a42; /* 选中/高亮 - 橄榄黄（HUD 边框色） */
+  --accent-hover: #a89540;
+  --accent-weak: rgba(152, 134, 50, 0.18);
+  --accent-text: #1a2008; /* accent 底配深色文字，确保对比度 */
+  --danger: #ff9490;
+  --danger-weak: #3a1e22;
+  --ok: #b8d870; /* 成功色用 CS 调色板里的黄绿 */
+  --ok-weak: #2a331b;
+  --warn: #e3b341;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.5);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --sidebar-bg: #3a4530;
+  --titlebar-bg: #3e4637;
+  --btn-ghost-hover: #4a5440;
+  --scroll-thumb: #6a7860;
+  --input-bg: #3e4637;
+  color-scheme: dark;
+  /* 语义多色：在 CS 调色板上调整，保证导航/分类等控件仍可读。
+   * ★ Beta.337：--c-purple / --c-pink 由 #b07be0 / #e06fa8 提亮为 #c993ef / #f08bbd。
+   *   原值在面板底 #3e4637 上只有 3.16 / 3.28，勉强压线；这两色专门用作统计卡顶条与
+   *   徽标文字，小字号下压线=看着发灰。现值 4.13 / 3.90。 */
+  --c-blue: #6ab0e8;
+  --c-blue-weak: #1a3045;
+  --c-green: #b8d870;
+  --c-green-weak: #2a3520; /* 改用 CS 的黄绿色，避免与背景冲突 */
+  --c-orange: #e6973a;
+  --c-orange-weak: #3a2a10;
+  --c-purple: #c993ef;
+  --c-purple-weak: #2a1e40;
+  --c-teal: #8fd0a0;
+  --c-teal-weak: #1a3520;
+  --c-pink: #f08bbd;
+  --c-pink-weak: #3a1a2e;
+  --c-indigo: #a8a3e0;
+  --c-indigo-weak: #1e2040;
+}
+
+/* ============ 浅色共用语义多色层：唯一来源 ============
+ * 适用 light 一套浅色主题（Beta.361 收窄）。
+ * ★ 两类浅色主题的分界（Beta.361）★
+ *   · light：高饱和 iOS 语义色，走本共用层，一处定义；
+ *   · forest / latte / aqua：低饱和莫兰迪语义色，各自在主题块内定义 14 项，
+ *     三套色谱互不相同，也不同于本共用层。这是「三套各有独立配色」的设计要求，
+ *     不是「同一份值抄三遍」的重复——后者才是要抽共用层的腐化。
+ *   由 theme-single-source.test.mjs 与 beta361-theme-roster.test.mjs 双向锁死。
+ *
+ * 【为什么必须抽出来】Beta.337 之前，这 14 个 --c-* 变量在上述四套主题里逐字重复了 4 遍
+ * （原 themes.css 的 173-186 / 643-656 / 699-712 / 754-767 行），值完全一致。
+ * 任何一次调色都要改 4 处，漏一处就出现「四套浅色主题里有一套的颜色不一样」——
+ * 与「先查重 → 收敛合并 → 复用」的编码铁律直接冲突。
+ *
+ * 【为什么用 :is() 而不是 [data-theme=a],[data-theme=b],… × 14 变量】
+ * 朴素写法是 N×14 行选择器；:is() 让主题清单只写一次（收窄后仅 light 一个成员，
+ * 保留 :is() 形式是为了将来若再有共用高饱和语义色的浅色主题，仍一处扩展）。
+ * Chromium 88+ / Electron 30 完全支持，项目已用 color-mix()（Chromium 111+），无兼容顾虑。
+ * 特指度：:is() 取列表内最高者 = (0,1,0)，与 [data-theme='x'] 相同 —— 所以
+ * **放在各主题块之后**即可覆盖，dark / wire / cs16 / halflife / dusk 及三套新浅色
+ * 各自的 --c-* 都在自己块内定义，不受本层影响（本层特指度与它们相同，但选择器只命中 light）。
+ *
+ * 【本轮顺带修正的两个对比度硬伤（都是直接当文字色用的）】
+ *   · --c-green  #2da44e on --c-green-weak #e7f6ec = 2.88 → 改 #1f8a40 = 3.94
+ *     （与主题的 --ok 同值，成功语义本来就该是同一个绿）
+ *   · --c-orange #d29922 on --c-orange-weak #fdf3d8 = 2.28 → 改 #b45309 = 4.54
+ *     （与主题的 --warn 同值，警示语义同一个橙）
+ *     ★ Beta.339：#b45309 因色相 26° 偏棕（用户原话「屎棕色」），与 --warn 一并改成
+ *       暗色系同色 #e3b341。仍是「与 --warn 同值」的同一约定，只是色族从橙棕换到黄。
+ *       ⚠ 注意：#e3b341 on --c-orange-weak #fdf3d8 = 1.76，低于 4.5:1 —— 这是用户
+ *       指定色值（「改为跟暗色系主题同色。这是命令」）的固有代价，已记入 light 块注释
+ *       的「已知限制」，不在此处悄悄改写。
+ *   · --c-teal   #038387 on --c-teal-weak 3.92，余量偏薄 → 改 #036e72 = 5.19
+ *   · --c-blue / --c-purple / --c-pink / --c-indigo 现值 3.51–4.29，均达标，不动。
+ * 其余六色弱底与白卡的分界（≥1.11）保持不变。 */
+:is([data-theme='light']) {
+  --c-blue: #3b6df0;
+  --c-blue-weak: #eaf0ff;
+  --c-green: #34c759; /* Beta.342：与 --ok 同值（附件 --green） */
+  --c-green-weak: #e8f9ec;
+  /* Beta.339：同 --warn 改暗色系同色 #e3b341（浅底对比 1.76 ❌，详见 light 块 --warn 注释
+   * 的「已知限制」；本值与 dark / glass-dark / cs16 的 --warn 完全一致） */
+  --c-orange: #ff9500; /* Beta.342：与 --warn 同值（附件 --orange） */
+  --c-orange-weak: #fff2e0;
+  --c-purple: #8957e5;
+  --c-purple-weak: #f1e8ff;
+  --c-teal: #036e72;
+  --c-teal-weak: #d8f3f3;
+  --c-pink: #db3a8c;
+  --c-pink-weak: #fde4f0;
+  --c-indigo: #5a5fd6;
+  --c-indigo-weak: #e7e8fc;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.420 · light 弱底字色暗化覆盖：只在这套亮色卡主题把 *-text 从 :root 默认（本色）覆盖为暗化值（ok 4.63 / warn 4.54 / danger 4.99 / info 5.19），解决弱底 2:1 硬伤；其余主题继承 :root 默认 */
+  /* ★ Beta.420：light 的 c-* 是附件亮色卡，直接作字在弱底上仅 2:1，故这里覆盖为暗化字色。
+   * 本色（--c-green/--c-orange/--warn/--c-teal）一律不动（用户拍板），只换「作字时」的颜色。 */
+  --ok-text: #1a7f3c;
+  --warn-text: #a85c00;
+  --danger-text: #c5281d;
+  --info-text: #036e72;
+}
+
+/* ============ 色盲模式：Okabe-Ito 辅助调色板覆盖（Beta.422）============
+ * 形状双编码（Beta.419 的徽标 ::before 几何形 / 状态圆点）是第一保障，
+ * 本调色板只是辅助：单一色板无法通吃红绿/蓝黄/全色盲三类，故只能拉开色相与明度，
+ * 让「成功/警告/危险/信息」在颜色通道上尽量可分，真正确定性的线索仍是形状。
+ *
+ * ★ 为什么是单选择器而非九套主题各写一遍 ★
+ *   html[data-colorblind='on'] 特异性高于各主题的 [data-theme='x'] 与 light 的
+ *   :is([data-theme='light'])，放在其后即可一次覆盖全部 8 套彩色主题；
+ *   新增主题自动纳入，无需手抄第九份（符合单一来源纪律）。
+ *
+ * ★ wire 例外在哪 ★
+ *   不在 CSS 写 wire 例外（写了也是死代码）——渲染层 colorBlindEffective() 已排除
+ *   wire，data-colorblind 恒为 off，黑白线稿主题永不带 on，与毛玻璃同范式。
+ *
+ * ★ 取值口径 ★
+ *   主色直接取 Okabe-Ito 八色里的六色：成功=蓝绿、警告=橙、危险=朱红、
+ *   信息=天蓝、补充紫=紫红、蓝=深蓝。-weak 底从主色混 14% 于当前 surface，
+ *   明暗主题自适应；*-text 把主色按 62% 混入当前主题文字色——浅色主题文字够深、
+ *   深色主题文字够亮，两下都满足对比，且不手抄两套 hex。
+ *   强调色 accent 刻意不动：它是品牌高亮而非语义状态色，且被 beta372 高亮反相
+ *   契约锁定（高亮 = accent 逐通道反相），改它会连带破坏搜索高亮语义。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.422 · 色盲模式 Okabe-Ito 单选择器整组覆盖：主色取六色 + weak 底 color-mix 跟随 surface + *-text 混入主题文字色自适应明暗；wire 由 JS 排除，accent 不动保 beta372 */
+html[data-colorblind='on'] {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.422 · 语义主色覆盖为 Okabe-Ito 六色 */
+  --ok: #009e73; /* 蓝绿 */
+  --warn: #e69f00; /* 橙 */
+  --danger: #d55e00; /* 朱红 */
+  --c-green: #009e73;
+  --c-orange: #e69f00;
+  --c-teal: #56b4e9; /* 天蓝 = 信息色 */
+  --c-pink: #cc79a7; /* 紫红 */
+  --c-purple: #cc79a7;
+  --c-blue: #0072b2; /* 深蓝 */
+  --c-indigo: #0072b2;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.422 · 弱底与文字色：weak 从主色混 14% 于 surface，text 按 62% 混入主题文字色（明暗自适应，形状是主保障） */
+  --ok-weak: color-mix(in srgb, var(--ok) 14%, var(--surface));
+  --warn-weak: color-mix(in srgb, var(--warn) 14%, var(--surface));
+  --danger-weak: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  --c-green-weak: color-mix(in srgb, var(--c-green) 14%, var(--surface));
+  --c-orange-weak: color-mix(in srgb, var(--c-orange) 14%, var(--surface));
+  --c-teal-weak: color-mix(in srgb, var(--c-teal) 14%, var(--surface));
+  --c-pink-weak: color-mix(in srgb, var(--c-pink) 14%, var(--surface));
+  --ok-text: color-mix(in srgb, var(--ok) 62%, var(--text));
+  --warn-text: color-mix(in srgb, var(--warn) 62%, var(--text));
+  --danger-text: color-mix(in srgb, var(--danger) 62%, var(--text));
+  --info-text: color-mix(in srgb, var(--c-teal) 62%, var(--text));
+}
+
+[data-theme='wire'] .card,
+[data-theme='wire'] .btn,
+[data-theme='wire'] .input,
+[data-theme='wire'] .select,
+[data-theme='wire'] .badge,
+[data-theme='wire'] .chip {
+  border-width: 1.2px !important;
+}
+
+[data-theme='wire'] .btn-primary {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1.2px solid var(--border-strong) !important;
+}
+
+[data-theme='wire'] img {
+  filter: grayscale(1);
+}
+
+[data-theme='wire'] .note-card {
+  background: var(--surface) !important;
+  border: 1.2px dashed var(--border-strong) !important;
+}
+
+/* ============ 暗色主题：便签纸降亮 ============
+ * 便签色（NOTE_COLORS）是持久化在数据里的浅色 pastel，且**故意不随主题翻转**
+ * （见 NotesBoard.vue 的注释：翻成深色会让已有便签的颜色失去用户预期）。
+ * 但亮色 pastel 贴在 #101216 的近黑底上，观感像一排自发光的荧光板 —— 夜里看首页很刺眼。
+ *
+ * 用 filter 而不是覆写 background：颜色值由用户选中并落库，CSS 不能也不该改写它；
+ * filter 只影响渲染，数据不变，切回浅色主题即恢复原样。
+ * brightness(.88) 压到「像一张纸」的程度，saturate(.92) 顺带收一点荧光感。
+ * halflife 同为深色底，一并处理；Beta.360 新增的 dusk 蓝灰深色底同样适用。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.426 · 删除 rainblue 主题：深色便签白名单回到 dark/halflife/dusk 三项 */
+[data-theme='dark'] .note-card,
+[data-theme='halflife'] .note-card,
+[data-theme='dusk'] .note-card {
+  filter: brightness(0.88) saturate(0.92);
+}
+
+/* ============ 黑白线框：全站实心色块 → 斜线填充 ============
+ * 需求「黑白线框主题不应有黑色色块，色块应为线框或斜线填充」。
+ * 以下选择器原本都是 `background: var(--accent|--text|--ok|--danger)` 的实心块，
+ * 在 wire 主题下 --accent/--ok/--danger 全被归一为墨色 #111，于是渲染成死黑色块。
+ * 统一改为 --fill-line（45° 斜线）+ 墨色描边，保持线框语汇一致、打印不吞墨。
+ *
+ * ★ 必须写在全局作用域 ★
+ *   [data-theme='wire'] 属性选择器放进组件 scoped 样式会在构建时被剥离，
+ *   导致彩色主题误走斜线（bars.css 文件头 / Beta.126 踩过的坑）。新增同类规则请加在此处。
+ * 文字一律用 var(--text)：斜线底为白，--accent-text（白）会不可见。
+ *
+ * ★ 分层纪律（Beta.337 定）：这些规则是**第二梯队兜底**，不是首选手段 ★
+ *   同一条视觉要求若有「变量层」解法，优先用变量（例：徽标变体的底色由 --c-*-weak 决定，
+ *   那就在 wire 主题里把 --c-*-weak 定义成斜线纹理——一处顶掉 .badge.acc/.ok/.warn/.info 四条规则，
+ *   且组件里任何读 --c-*-weak 的地方自动跟随，不必再逐个补选择器）。
+ *   只有「组件 scoped 内写死了 var(--accent) 又必须有 !important 才压得过」的少数几处
+ *   （进度条填充、来源徽标）才留在这一层，并且已经注明必须带 !important。 */
+/* Beta.341（用户要求「线框主题下按钮不要斜线」）：选中态按钮不再铺 --fill-line，
+ * 改浅灰底 + 墨框（--accent-weak 在 wire = #f2f2f2）。线框语汇保留，只是按钮不铺斜线。 */
+[data-theme='wire'] .seg-btn.on,
+[data-theme='wire'] .tab.on,
+[data-theme='wire'] .et-tab.on,
+[data-theme='wire'] .btn-sm.on,
+[data-theme='wire'] .dd-option.on {
+  background: var(--accent-weak);
+  color: var(--text);
+  border-color: var(--text) !important;
+}
+/* ★ Beta.389：标签栏的激活标签在 wire 下需要单独一条，上面那条盖不住它。
+ *
+ *   为什么上面那条不够：标签卡用的是 .tab.active（tabs.css），不是 .on；
+ *   而 wire 的令牌恰好是「bg / surface / surface-2 / sidebar-bg 全 #ffffff，
+ *   --border 与 --accent 同为 #111」—— 于是 tabs.css 里那套
+ *   「未选 = 混合底 + --border、选中 = --surface + --accent」在 wire 下
+ *   三处全部退化成同一个值：底色白 vs 白、边框 #111 vs #111，肉眼零差异。
+ *   （实测数据：A(bg #fff bd #111) / B(bg #fff bd #111)。）
+ *
+ *   这里沿用本文件既有的线框选中语汇（与 .seg-btn.on 同款）：
+ *   未选 = 白底 + --border 细框（.tab 基态已给）；选中 = --accent-weak(#f2f2f2)
+ *   浅灰底 + --text 墨框。灰底让"当前页"在白底栏里浮出，墨框强化边界 ——
+ *   线框主题不靠色相、只靠灰度与线宽表达层级，这与它 --shadow: none 的既有取舍一致。
+ *   ★ 必须有 !important：tabs.css 的 .tab.active 是组件全局样式，
+ *     本选择器虽特指度更高 (0-2-1 vs 0-2-0)，但构建顺序不保证，沿用同组既有写法。 */
+[data-theme='wire'] .tabbar .tab.active {
+  background: var(--accent-weak);
+  color: var(--text);
+  border-color: var(--text) !important;
+}
+/* 开关：轨道不再铺斜线，改为空心（白底 + 墨边）；开态靠「圆球变墨色 + 位移」表达。
+ * 用户 2026-11-05：「除了进度条是斜线填充，其它填充改为空心边框」。
+ * 圆球是小尺寸实体件（直径 14~18px），不属于「填充块」，故允许反转成实心墨球 ——
+ * 否则 on/off 只剩位置差异，扫一眼分不出来。 */
+[data-theme='wire'] .switch.on {
+  background: transparent;
+  border: 1px solid var(--text);
+}
+[data-theme='wire'] .switch .ball {
+  background: var(--surface);
+  border: 1px solid var(--text);
+  box-shadow: none;
+}
+[data-theme='wire'] .switch.on .ball {
+  background: var(--text);
+}
+/* 开关键盘的另一实现（SharePanel 的 .slider，三条开关复用）：同一口径，
+ * 轨道空心、开态圆钮反转墨色。 */
+[data-theme='wire'] .switch input:checked + .slider {
+  background: transparent;
+  border: 1px solid var(--text);
+}
+[data-theme='wire'] .slider {
+  background: var(--surface);
+  border: 1px solid var(--text);
+}
+[data-theme='wire'] .slider::before {
+  background: var(--surface);
+  border: 1px solid var(--text);
+  box-shadow: none;
+}
+[data-theme='wire'] .switch input:checked + .slider::before {
+  background: var(--text);
+}
+/* 进度条 / 占比条填充：斜线而非实心条。
+ * 三元素（.pg-fill 导入进度 / .cat-fill 首页待整理 / .h-fill 大区页分类分布）均为
+ * 组件 scoped 样式（背景 var(--accent)），需 !important 才能压过 data-v 特异性。 */
+[data-theme='wire'] .pg-fill,
+[data-theme='wire'] .cat-fill,
+[data-theme='wire'] .h-fill {
+  background: var(--fill-line) !important;
+  border: 1px solid var(--text);
+}
+/* 小徽标（含「导入」「拷贝」标识）：斜线填充 + 墨边，文字转墨色。
+ * Beta.337：改为「变量层」解法 —— PostCard.vue 的 .badge-imp/.badge-copy 已改成
+ * `var(--badge-imp-bg, var(--accent))` 形式，本主题只需给出 --badge-*-bg/-fg，
+ * 不必再用 !important 去压 scoped 的 data-v 特指度。少一处 !important，少一处将来会失效的硬压。 */
+[data-theme='wire'] {
+  --badge-imp-bg: transparent;
+  --badge-imp-fg: var(--text);
+  --badge-copy-bg: transparent;
+  --badge-copy-fg: var(--text);
+}
+/* 选中页签内的计数徽标：原为半透明白底（衬实心主题色），斜线底上会糊成一团 → 回归墨线小圆角 */
+[data-theme='wire'] .tab.on .badge {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--text);
+}
+/* 通用徽标变体（.badge.acc/.ok/.warn/.info）在 wire 主题的着色
+ * 不在这里写选择器，而是由本主题的 `--c-*-weak` 统一给出（见文件末尾 wire 主题块）：
+ * 底色 = 斜线纹理，前景 = 墨色。一处变量顶掉四条规则，且任何读 --c-*-weak 的组件自动跟随。 */
+
+/* 方形品牌/头像/门禁标识：实心墨块改「白底 + 墨线描边」。
+ * Beta.341 用户要求「图标不要斜线」，故不再铺 --fill-line。 */
+[data-theme='wire'] .brand .logo,
+[data-theme='wire'] .gate-logo,
+[data-theme='wire'] .bg-ic {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--text);
+}
+
+/* 打印：隐藏操作件，仅保留内容结构 */
+@media print {
+  .titlebar,
+  .sidebar,
+  .no-print,
+  .toast-wrap,
+  .modal-mask {
+    display: none !important;
+  }
+  .main {
+    overflow: visible !important;
+  }
+  .app-shell {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr !important;
+    height: auto !important;
+  }
+  body,
+  .main {
+    background: #fff !important;
+  }
+}
+
+/* ============ CS1.6 控件覆盖：补强未覆盖的组件在 cs16 主题下的显色 ============
+ * cs16 主题块只提供基础变量；以下覆盖保证所有控件在 cs16 暗色背景下有合理对比度，
+ * 不再回退到 light 主题的浅色（白底）。与 wire 主题的 [data-theme='wire'] .x 覆盖并立。 */
+[data-theme='cs16'] .seg-btn {
+  background: var(--surface-2);
+  color: var(--text);
+}
+[data-theme='cs16'] .seg-btn:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+[data-theme='cs16'] .seg-btn.on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+[data-theme='cs16'] .input,
+[data-theme='cs16'] .select,
+[data-theme='cs16'] textarea.input {
+  background: var(--input-bg);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+/* ★ Beta.289：上面这条覆盖与 base.css 的 .input:focus 特异性打平（0-2-0），
+ *   themes.css 后加载而获胜，焦点边框变色被吞。此处按同特异性补回焦点态。
+ *   （已排查其余主题：wire 只改 border-width 不冲突，cs16 是唯一受害者） */
+[data-theme='cs16'] .input:focus,
+[data-theme='cs16'] .select:focus,
+[data-theme='cs16'] textarea.input:focus {
+  border-color: var(--accent);
+}
+[data-theme='cs16'] .input::placeholder {
+  color: var(--text-3);
+}
+[data-theme='cs16'] .dim,
+[data-theme='cs16'] .s-label,
+[data-theme='cs16'] .r-meta {
+  color: var(--text-2);
+}
+[data-theme='cs16'] .badge,
+[data-theme='cs16'] .chip {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+[data-theme='cs16'] .btn-ghost {
+  background: var(--surface-2);
+  color: var(--text);
+}
+[data-theme='cs16'] .btn-ghost:hover {
+  background: var(--surface-3);
+}
+[data-theme='cs16'] .btn {
+  color: var(--text);
+}
+[data-theme='cs16'] .btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+[data-theme='cs16'] .btn-primary:hover {
+  background: var(--accent-hover);
+}
+[data-theme='cs16'] .modal-mask::before {
+  background-color: rgba(10, 14, 16, 0.7);
+}
+[data-theme='cs16'] .modal {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+[data-theme='cs16'] .tab {
+  color: var(--text-2);
+}
+[data-theme='cs16'] .tab.on {
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+[data-theme='cs16'] a,
+[data-theme='cs16'] .link {
+  color: var(--accent);
+}
+/* ★ Beta.336：去掉 color ★
+ * 【用户报的缺陷】「文字有背景色时改色不生效」——高亮(mark)里的文字改字色没反应。
+ * 【根因】编辑器高亮是 <mark>，用户字色落在它外层的 textStyle span 上（见
+ *   PostView.vue HighlightPaste 注释：颜色只由 textStyle 一处表达）。
+ *   这里给 mark 写死 color: var(--mark-text) 后，mark 元素自己有了颜色声明，
+ *   按层叠规则「自身声明永远赢过继承」，外层 span 的字色再也进不来 ——
+ *   四个主题（cs16 及当时的三套浅色）改字色全部失效。
+ * 【为什么可以删】搜索命中的高亮走 .mark / .pf-hit 类（base.css），那里已有
+ *   自己的 color；这里的裸 mark 规则只作用于编辑器高亮 —— 而高亮块的文字色
+ *   本来就该跟正文走，主题没有替用户定字色的理由。background 保留（对
+ *   编辑器高亮是兜底，inline 永远赢；对异常裸 mark 仍有可读底色）。
+ *
+ * ★ Beta.369：合并为一条 ★
+ *   原先 cs16 一条、forest/latte/aqua 一条，内容完全相同（都是 --mark-bg）。
+ *   同选择器写两遍没有收益，只增加「改一处漏一处」的风险（Beta.368 就因为一条
+ *   后出现的同选择器规则把高亮盖回旧色）。现按主题名并列成一份。 */
+[data-theme='cs16'] mark,
+[data-theme='forest'] mark,
+[data-theme='latte'] mark,
+[data-theme='aqua'] mark {
+  background: var(--mark-bg);
+}
+[data-theme='cs16'] ::selection {
+  background: var(--accent-weak);
+  color: var(--accent-text);
+}
+[data-theme='cs16'] .err,
+[data-theme='cs16'] .danger-msg {
+  background: var(--danger-weak);
+  color: var(--danger);
+}
+[data-theme='cs16'] .ok-msg {
+  background: rgba(184, 216, 112, 0.15);
+  color: var(--ok);
+}
+[data-theme='cs16'] .warn-msg {
+  background: rgba(227, 179, 65, 0.12);
+  color: var(--warn);
+}
+[data-theme='cs16'] .tip-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+}
+/* 导航选中态：提高文字对比度 + 取消左边指示条（用户确认） */
+[data-theme='cs16'] .nav-item.active {
+  background: rgba(152, 134, 50, 0.32);
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+[data-theme='cs16'] .nav-item.active svg {
+  color: var(--text);
+}
+
+/* ============ 森林 Forest：浅色（浅苔绿 / 晨雾与松针）============
+ * Beta.361 主题阵容落地；Beta.367 底色改为接近白色（用户要求，学商务明亮）。
+ * 现在 --surface 纯白、--bg 只留极轻绿味；强调色冷调松针绿；
+ * 语义色谱走蕨绿/菌褐/浆果/湖青/雾蓝，一律低饱和莫兰迪灰调。
+ * 75 组 WCAG 最低 4.78:1（c-teal on surface-3），零不达标。只改色，不改结构。 */
+[data-theme='forest'] {
+  /* ★ Beta.367：底色改为接近白色（用户：「几款新浅色主题的背景底色应当接近白色，
+   *   可以学商务明亮的做法」）。原 --bg #e2e9d9 偏深且饱和，卡片压在上面层级感过重；
+   *   现按 light（--bg #f4f5f7 / --surface #ffffff / 两者仅差 1.09）的口径重排：
+   *   --bg 留极轻的绿味（#f6f9f2），--surface 纯白，四级表面依次递进。
+   *   边界色 --border / --border-strong 不动（上一轮刚按对比度修过）。 */
+  --bg: #f6f9f2;
+  --surface: #ffffff;
+  --surface-2: #f1f6ea;
+  --surface-3: #e8f0df;
+  --border: #82a26b;
+  --border-strong: #788f64;
+  --text: #22301f;
+  --text-2: #44543d;
+  --text-3: #54624b;
+  --accent: #38674a;
+  --accent-hover: #2f5940;
+  --accent-weak: #d9e7cf;
+  --accent-text: #ffffff;
+  --danger: #a13934;
+  --danger-weak: #f5e1df;
+  --ok: #2e673c;
+  --ok-weak: #dcebd9;
+  --warn: #7a5414;
+  /* ★ Beta.388：侧栏改回浅色（用户：「把森林、拿铁、碧水的导航栏改回浅色吧」）。
+   *   Beta.379 曾按用户要求把这三套浅色主题的侧栏改成深色；本轮改回浅色，
+   *   与 light / wire 的口径一致：侧栏比主内容底色浅一档，靠 --border 分界，
+   *   不再靠明暗反差分区。取值仍在同色相内（浅苔绿白），保留本主题识别度。
+   *   下方 .sidebar 作用域重映射随之删除（见「Beta.388」段）。 */
+  --sidebar-bg: #f2f7ec;
+  --titlebar-bg: #ffffff;
+  --btn-ghost-hover: #e8f0df;
+  --scroll-thumb: #788f64;
+  --input-bg: #f1f6ea;
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  color-scheme: light;
+  /* 语义多色：本主题自带的低饱和莫兰迪灰调，14 项齐全、7 主色互不相同。
+   * 与「浅色共用高饱和语义层」刻意分离——三套浅色主题各有各的色谱，
+   * 由 beta361-theme-roster.test.mjs 锁「同一 --c-* 三套互不相同、且不等于共用层值」。 */
+  --c-blue: #416175;
+  --c-blue-weak: #e3ecf1;
+  --c-green: #416646;
+  --c-green-weak: #e2ecdf;
+  --c-orange: #7e5426;
+  --c-orange-weak: #f4e8d6;
+  --c-purple: #68567d;
+  --c-purple-weak: #ece7f1;
+  --c-teal: #356662;
+  --c-teal-weak: #ddeceb;
+  --c-pink: #814f5f;
+  --c-pink-weak: #f2e6ea;
+  --c-indigo: #545b87;
+  --c-indigo-weak: #e5e7f0;
+}
+
+/* ============ 拿铁 Latte：浅色（暖米棕 / 奶咖与可可）============
+ * Beta.361 主题阵容落地；Beta.367 底色改为接近白色（用户要求，学商务明亮）。
+ * 现在 --surface 纯白、--bg 只留极轻暖米；文字与语义色按 WCAG 压到足量深度；
+ * 强调色是烘焙过的咖棕。
+ * 75 组 WCAG 最低 4.77:1（text-3 on surface-3），零不达标。只改色，不改结构。 */
+[data-theme='latte'] {
+  /* ★ Beta.367：同 forest —— 底色改为接近白色，口径对齐 light。
+   *   原 --bg #eee3d4 是明显的暖砂色，整屏偏黄；现 --bg 留极轻暖米（#faf6f1）、
+   *   --surface 纯白，奶咖味仍在但不再压屏。边界色不动。 */
+  --bg: #faf6f1;
+  --surface: #ffffff;
+  --surface-2: #f6efe7;
+  --surface-3: #efe5d8;
+  --border: #b0926b;
+  --border-strong: #a0825e;
+  --text: #3a2e24;
+  --text-2: #5c4d40;
+  --text-3: #685b4e;
+  --accent: #7c5235;
+  --accent-hover: #6b4529;
+  --accent-weak: #efe0cf;
+  --accent-text: #fffaf2;
+  --danger: #a33934;
+  --danger-weak: #f6e3df;
+  --ok: #346642;
+  --ok-weak: #e0ecdf;
+  --warn: #7a5414;
+  /* ★ Beta.388：侧栏改回浅色（同 forest 口径）—— 极浅暖米，与主内容同色系、靠边界线分界。 */
+  --sidebar-bg: #faf5ee;
+  --titlebar-bg: #ffffff;
+  --btn-ghost-hover: #efe5d8;
+  --scroll-thumb: #a0825e;
+  --input-bg: #f6efe7;
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  color-scheme: light;
+  /* 语义多色：本主题自带的低饱和莫兰迪灰调，14 项齐全、7 主色互不相同。
+   * 与「浅色共用高饱和语义层」刻意分离——三套浅色主题各有各的色谱，
+   * 由 beta361-theme-roster.test.mjs 锁「同一 --c-* 三套互不相同、且不等于共用层值」。 */
+  --c-blue: #415f74;
+  --c-blue-weak: #e2ebf0;
+  --c-green: #3f6344;
+  --c-green-weak: #e9ead9;
+  --c-orange: #7f5126;
+  --c-orange-weak: #f4e6d2;
+  --c-purple: #6b5477;
+  --c-purple-weak: #ece5f0;
+  --c-teal: #336460;
+  --c-teal-weak: #dfeceb;
+  --c-pink: #834c5b;
+  --c-pink-weak: #f2e4e9;
+  --c-indigo: #545a85;
+  --c-indigo-weak: #e6e7f0;
+}
+
+/* ============ 碧水 Aqua：浅色（青碧 / 湖面与浅滩）============
+ * Beta.361 主题阵容落地；Beta.367 底色改为接近白色（用户要求，学商务明亮）。
+ * 现在 --surface 纯白、--bg 只留极轻水色；强调色足够深的青碧，
+ * 保证白字在按钮上仍有 AA 余量。
+ * 75 组 WCAG 最低 4.75:1（accent on surface-3），零不达标。只改色，不改结构。 */
+[data-theme='aqua'] {
+  /* ★ Beta.367：同 forest / latte —— 底色改为接近白色，口径对齐 light。
+   *   原 --bg #dcedea 是饱和的青碧色，整屏偏青；现 --bg 留极轻水色（#f5fbfa）、
+   *   --surface 纯白。边界色不动。 */
+  --bg: #f5fbfa;
+  --surface: #ffffff;
+  --surface-2: #eff8f6;
+  --surface-3: #e4f2ef;
+  --border: #66a69d;
+  --border-strong: #58948d;
+  --text: #1d3b3a;
+  --text-2: #3a5c5b;
+  --text-3: #466765;
+  --accent: #286d67;
+  --accent-hover: #235e58;
+  --accent-weak: #d3ece8;
+  --accent-text: #ffffff;
+  --danger: #aa3c36;
+  --danger-weak: #f6e0de;
+  --ok: #2a6d49;
+  --ok-weak: #dcece2;
+  --warn: #845917;
+  /* ★ Beta.388：侧栏改回浅色（同 forest 口径）—— 极浅水色，与主内容同色系。 */
+  --sidebar-bg: #eff9f7;
+  --titlebar-bg: #ffffff;
+  --btn-ghost-hover: #e4f2ef;
+  --scroll-thumb: #58948d;
+  --input-bg: #eff8f6;
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  color-scheme: light;
+  /* 语义多色：本主题自带的低饱和莫兰迪灰调，14 项齐全、7 主色互不相同。
+   * 与「浅色共用高饱和语义层」刻意分离——三套浅色主题各有各的色谱，
+   * 由 beta361-theme-roster.test.mjs 锁「同一 --c-* 三套互不相同、且不等于共用层值」。 */
+  --c-blue: #316883;
+  --c-blue-weak: #dceaf1;
+  --c-green: #366d4c;
+  --c-green-weak: #dceade;
+  --c-orange: #855825;
+  --c-orange-weak: #f3e6d2;
+  --c-purple: #6a5c82;
+  --c-purple-weak: #e8e3f0;
+  --c-teal: #286d67;
+  --c-teal-weak: #d9edeb;
+  --c-pink: #894f65;
+  --c-pink-weak: #f1e2e9;
+  --c-indigo: #526092;
+  --c-indigo-weak: #e2e5f0;
+}
+
+/* ============================================================================
+   ★ Beta.388：森林 / 拿铁 / 碧水 —— 侧栏改回浅色（用户：「把森林、拿铁、碧水
+   的导航栏改回浅色吧」），同时修掉一个由旧做法带出来的浮窗文字色 bug。
+   ----------------------------------------------------------------------------
+   旧做法（Beta.379）是在 `.sidebar` 上重定义 --text / --text-2 / --text-3 /
+   --accent-weak / --btn-ghost-hover / --input-bg / --border 这批**全局 token**，
+   让整棵侧栏子树一次性切到深色，不必给每个控件写覆盖。方法本身没错，
+   但它有一个前提：侧栏子树里的所有元素都应该跟着侧栏变深。
+
+   ★ 这个前提不成立（用户截图实测）：皮肤浮层 `.skin-mask` 是 NavToolbar 的子节点，
+     DOM 上仍在侧栏里 —— 于是它继承了「深底用的浅色文字」（--text = #eef3e9），
+     可它自己的面板底取自 `--surface`（纯白，未被重绑）。结果就是白底浅字：
+     浮层里的「CS1.6」「森林」「蓝调黄昏·莫兰迪」几乎看不见。
+     同类还有浏览记录浮层（PostListPopup 虽然 Teleport 到 body，但 Teleport 只改
+     **渲染位置**，CSS 变量继承仍按**组件树位置**算 —— 它挂在 NavToolbar 下，
+     同样吃到侧栏作用域的重绑值）。
+
+   本轮的处理分两步：
+     ① 侧栏改回浅色 → 旧重映射的价值观已经不需要了，整体删除，不再重绑任何 token；
+     ② 但「浮层挂在侧栏里、却应该跟主内容同一套颜色」这个结构性问题仍然存在
+        （将来若再有主题把侧栏改成另一套配色，同样的白底浅字会重演）。
+        故在下方新增一段「浮窗层 token 复位」：把浮层类从侧栏作用域里摘出来，
+        显式声明它们永远读页面级 token。这一条与主题无关，是结构性防线。
+   ============================================================================ */
+
+/* ★ Beta.388：浮窗层永远读页面级 token，不吃侧栏作用域的重绑 ★
+ *
+ * 为什么必须显式复位（而不是「侧栏现在已经不重绑了，所以不用管」）：
+ *   · 侧栏重绑的写法本身就是有价值的（往侧栏加新控件自动跟随），将来可能再用；
+ *   · :root 上的 token 无法用 `revert` 取值到「最近的非祖先声明」以外的东西，
+ *     但可以把浮层用到的每个 token 重新指向页面级快照 ——
+ *     这里不是「再写一份配色」，而是把**继承来错值**的那一层挡掉。
+ *   ★ 为什么只复位这几个不写色值：写死具体颜色等于在主题层复制一份调色板，
+ *     八套主题各要维护一遍（正是 Beta.379 想在侧栏里避免的那种清单）。
+ *     复位的形式是「把继承链截断」，值仍来自当前主题的 :root 定义。
+ *
+ * 覆盖的对象是**所有可能挂在侧栏里的浮层**，不只有皮肤浮层：
+ *   .skin-mask（皮肤浮层，v-show 常驻 DOM，挂在 NavToolbar 下）
+ *   .dd-popup / .ctx-menu / .nav-pop / .cp-popup / .dp-popup / .plp-popup / .tabbar-pop
+ *   （下拉 / 右键菜单 / 更多菜单 / 取色器 / 日期 / 浏览记录 / 标签列表 ——
+ *    现在多数 Teleport 到 body，但 Teleport 不改 CSS 继承，复位后即便不 Teleport 也对）
+ */
+.skin-mask,
+.dd-popup,
+.ctx-menu,
+.nav-pop,
+.cp-popup,
+.dp-popup,
+.plp-popup,
+.tabbar-pop {
+  /* 前景：这些面板浮在**主内容**之上，文字必须与主内容同色阶 */
+  color: var(--pg-text);
+  /* ★ 光复位 color 不够 ★
+     浮层里的次要文字、分隔线、悬停底色分别读 --text-2 / --text-3 / --border /
+     --border-strong / --btn-ghost-hover —— 侧栏重绑过的是这些 token 本身，
+     只改 color 只能救「主标题」一行，说明文字仍是深底用的浅灰。
+     故把这些 token 全部指回页面级值（--pg-* 快照，定义见下方「页面级基线」段）。
+     ★ 只写这 6 个，不多写：--accent / --accent-weak / --input-bg / --scroll-thumb
+       在浮层里要么没人读（浮层没有输入框），要么读了也只是强调色，
+       多写一条就多一条要跟着主题维护的声明。 */
+  --text: var(--pg-text);
+  --text-2: var(--pg-text-2);
+  --text-3: var(--pg-text-3);
+  --border: var(--pg-border);
+  --border-strong: var(--pg-border-strong);
+  --btn-ghost-hover: var(--pg-btn-ghost-hover);
+}
+
+
+
+
+
+[data-theme='forest'],
+[data-theme='latte'],
+[data-theme='aqua'] {
+  color-scheme: light;
+}
+[data-theme='forest'] .seg-btn,
+[data-theme='latte'] .seg-btn,
+[data-theme='aqua'] .seg-btn {
+  background: var(--surface-2);
+  color: var(--text);
+}
+[data-theme='forest'] .seg-btn:hover,
+[data-theme='latte'] .seg-btn:hover,
+[data-theme='aqua'] .seg-btn:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+[data-theme='forest'] .seg-btn.on,
+[data-theme='latte'] .seg-btn.on,
+[data-theme='aqua'] .seg-btn.on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+[data-theme='forest'] .s-label,
+[data-theme='latte'] .s-label,
+[data-theme='aqua'] .s-label,
+[data-theme='forest'] .r-meta,
+[data-theme='latte'] .r-meta,
+[data-theme='aqua'] .r-meta {
+  color: var(--text-2);
+}
+[data-theme='forest'] .badge,
+[data-theme='latte'] .badge,
+[data-theme='aqua'] .badge,
+[data-theme='forest'] .chip,
+[data-theme='latte'] .chip,
+[data-theme='aqua'] .chip {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+[data-theme='forest'] .btn-ghost,
+[data-theme='latte'] .btn-ghost,
+[data-theme='aqua'] .btn-ghost {
+  background: var(--surface-2);
+  color: var(--text);
+}
+[data-theme='forest'] .btn-ghost:hover,
+[data-theme='latte'] .btn-ghost:hover,
+[data-theme='aqua'] .btn-ghost:hover {
+  background: var(--surface-3);
+}
+[data-theme='forest'] .modal-mask::before,
+[data-theme='latte'] .modal-mask::before,
+[data-theme='aqua'] .modal-mask::before {
+  background-color: rgba(50, 80, 90, 0.4);
+}
+[data-theme='forest'] .modal,
+[data-theme='latte'] .modal,
+[data-theme='aqua'] .modal {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+[data-theme='forest'] .tab,
+[data-theme='latte'] .tab,
+[data-theme='aqua'] .tab {
+  color: var(--text-2);
+}
+[data-theme='forest'] a,
+[data-theme='forest'] .link,
+[data-theme='latte'] a,
+[data-theme='latte'] .link,
+[data-theme='aqua'] a,
+[data-theme='aqua'] .link {
+  color: var(--accent);
+}
+/* Beta.369：本组 mark 兜底已与 cs16 合并成一份（见 cs16 段注释），此处不再重复定义 */
+[data-theme='forest'] ::selection,
+[data-theme='latte'] ::selection,
+[data-theme='aqua'] ::selection {
+  background: var(--accent-weak);
+  color: var(--text);
+}
+[data-theme='forest'] .err,
+[data-theme='forest'] .danger-msg,
+[data-theme='latte'] .err,
+[data-theme='latte'] .danger-msg,
+[data-theme='aqua'] .err,
+[data-theme='aqua'] .danger-msg {
+  background: var(--danger-weak);
+  color: var(--danger);
+}
+[data-theme='forest'] .ok-msg,
+[data-theme='latte'] .ok-msg,
+[data-theme='aqua'] .ok-msg {
+  background: var(--accent-weak);
+  color: var(--ok);
+}
+[data-theme='forest'] .warn-msg,
+[data-theme='latte'] .warn-msg,
+[data-theme='aqua'] .warn-msg {
+  background: rgba(227, 179, 65, 0.12);
+  color: var(--warn);
+}
+[data-theme='forest'] .tip-box,
+[data-theme='latte'] .tip-box,
+[data-theme='aqua'] .tip-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+}
+
+/* 修复浅色调主题（森林/拿铁/碧水）的两处可读性问题：
+ * 1. 左下角用户区 hover 原用 --btn-ghost-hover，而这三个主题里该值与 --sidebar-bg 完全相同，
+ *    导致 hover 无反馈；改回 surface-3，与侧栏底拉开色差。
+ * 2. ::selection 原用 accent-text（白色）配 accent-weak（浅底），选中文字几乎消失；
+ *    改为 text（深色）保证可读。 */
+[data-theme='forest'] .sb-user:hover,
+[data-theme='latte'] .sb-user:hover,
+[data-theme='aqua'] .sb-user:hover {
+  background: var(--surface-3);
+}
+/* ★ Beta.368：删除此处曾重复定义的裸 mark 覆盖规则 ★
+   它与上方同一组选择器的规则重复，且同特异性、后出现者胜 —— 把光秃秃的 <mark>
+   连同特异性更低的 .mark 一起刷回 --accent-weak 弱底。这正是「森林/拿铁/碧水
+   高亮改了却依旧看不见」的根因：base.css 的 .mark 被主题层这条更高特异性的
+   元素规则盖掉了。搜索命中的唯一来源是 base.css 的 .mark（--mark-bg / --mark-text），
+   裸 <mark> 兜底只在上方定义一次且同值，主题层不再补第二层。 */
+
+
+/* ============ 半条命主题：深色调（中性近黑底 + Half-Life HEV 橙 #e8910c） ============
+ * 配色与荧光效果严格对齐 PlayCSOnline（https://playcsonline.com/）：
+ * 页面底 #0a0a0f；面板 rgba(16,16,28,0.92)/#1a1a1e；主橙 #e8910c（用户指定 HEV 橙）
+ * 辅以站点暗橙辉光 rgba(255,140,40,*) / rgba(246,166,35,*)；功能绿 #8bc34a、功能红 #ff6b6b；
+ * 文字 #e8e8e8 及 rgba(255,255,255,*) 灰阶。
+ * 沿用深色控件默认（base.css 按变量自适应）；hover / focus / active 以底色与强调色变化反馈，不再叠加橙色辉光。
+ * 同 dark 为深色调，无需额外控件覆盖（base.css 默认已按变量自适应）。 */
+[data-theme='halflife'] {
+  --bg: #0a0a0f; /* 站点页面底色 #0a0a0f */
+  --surface: #13131b; /* 面板底 - 站点暗面板 rgba(16,16,28,0.92) 落点 */
+  --surface-2: #1a1a1e; /* 二级面板 - 站点 #1a1a1e */
+  --surface-3: #232329; /* 三级面板（hover 态） */
+  --border: #5a4328; /* 边框 - 淡橙色线框 */
+  --border-strong: #7a5a34; /* 强边框 - 更亮淡橙 */
+  --text: #e8e8e8; /* 主文字 - 站点 #e8e8e8 */
+  --text-2: #b6b6c0; /* 次级文字 - 站点 rgba(255,255,255,0.5) 落点 */
+  --text-3: #80808c; /* 三级文字 - 站点 rgba(255,255,255,0.3) 落点 */
+  --accent: #e8910c; /* 强调 - 用户指定主橙 #e8910c（HEV 橙） */
+  --accent-hover: #f0a52e; /* 悬停提亮 - 更亮的橙 */
+  --accent-weak: #4a2f0e; /* 弱底 - 淡橙选中背景 rgba(232,145,12,0.18) 落点 */
+  --accent-text: #1a1206; /* accent 底配深色文字，确保对比度 */
+  --danger: #ff6b6b; /* 站点红 #ff6b6b */
+  --danger-weak: #3a1f22;
+  --ok: #8bc34a; /* 站点绿 #8bc34a */
+  --ok-weak: #23301a;
+  --warn: #f6a623; /* 站点深琥珀 #f6a623 */
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.55);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --sidebar-bg: #0c0c12; /* 侧栏 - 近站点底色 */
+  --titlebar-bg: #13131b;
+  --btn-ghost-hover: #3a2a1a; /* 幽灵按钮悬停 - 淡橙底 */
+  --scroll-thumb: #6a5034; /* 滚动条 - 淡橙 */
+  --input-bg: #1a1a1e;
+  color-scheme: dark;
+  /* 语义多色：以 HEV 橙为「主色」（--c-orange），其余语义色恢复差异化。
+   *
+   * ★ Beta.337 修正「色彩塌缩」★
+   *   原先 blue / orange / indigo 三色全是 #e8910c，purple 是 #f6a623、teal 是 #f3a83a、
+   *   pink 是 #ff9e6b —— 七色实为「同一种橙的六个亮度」。后果是首页统计卡顶条、图表分系列、
+   *   徽标在这套主题下全部糊成一片橙，用户分不出「这是哪一类指标」。
+   *   现在只有 --c-orange 保留 HEV 橙（主题主色就该是橙），其余取高对比的冷/暖对比色，
+   *   全部在 surface #13131b 上实测 ≥5.2（阈值 3.0）：
+   *     blue #5aa9e6 → 7.26   purple #c77dff → 6.87   teal #4fd0c0 → 9.78
+   *     pink #ff8aa0 → 8.27   indigo #8a7bff → 5.59   green #8bc34a → 8.80
+   *   弱底同步按各自色相给深色，不再共用橙底 #4a2f0e（共用会让徽标底全变成橙色）。 */
+  --c-blue: #5aa9e6;
+  --c-blue-weak: #16283a;
+  --c-green: #8bc34a;
+  --c-green-weak: #23301a;
+  --c-orange: #e8910c;
+  --c-orange-weak: #4a2f0e;
+  --c-purple: #c77dff;
+  --c-purple-weak: #2e1a3d;
+  --c-teal: #4fd0c0;
+  --c-teal-weak: #10302c;
+  --c-pink: #ff8aa0;
+  --c-pink-weak: #3a1a22;
+  --c-indigo: #8a7bff;
+  --c-indigo-weak: #221d3d;
+}
+
+/* ============ 蓝调黄昏·莫兰迪（dusk）：黄昏 Afterglow 暖金（第 9 套）============
+ * Beta.361 扶正：真实黄昏是冷蓝天顶压着一线暖橙地平线。冷蓝灰四级表面
+ * （#1b2029 / #222834 / #29303d / #2f3644）逐字保留，强调层换成低饱和霞金，
+ * 语义色谱走霞橙/霞粉/暮紫——主题名里「蓝调 / 黄昏 / 莫兰迪」三个意象至此全部兑现。
+ * 75 组 WCAG 最低 4.76:1（danger on surface-3），零不达标；
+ * Beta.360 契约第 2 节的 WCAG 口径从本块色值现算，改坏任一值都会报红。
+ * 只改色，不改结构（ui-theme-rules §2）。深色系三处白名单已登记 dusk。 */
+[data-theme='dusk'] {
+  --bg: #1b2029;
+  --surface: #222834;
+  --surface-2: #29303d;
+  --surface-3: #2f3644;
+  --border: #3a4351;
+  --border-strong: #4a5566;
+  --text: #ece6e2;
+  --text-2: #bdb8ba;
+  --text-3: #a6a1a6;
+  --accent: #e0b183;
+  --accent-hover: #f0c79c;
+  --accent-weak: #3a2f28;
+  --accent-text: #241a14;
+  --danger: #d98f8a;
+  --danger-weak: #3a2829;
+  --ok: #9ab89b;
+  --ok-weak: #28362c;
+  --warn: #d8bd7c;
+  --sidebar-bg: #1e242e;
+  --titlebar-bg: #222834;
+  --btn-ghost-hover: #2f3644;
+  --scroll-thumb: #4a5566;
+  --input-bg: #29303d;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.5);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  color-scheme: dark;
+  /* 语义多色：本主题自带的低饱和莫兰迪灰调，14 项齐全、7 主色互不相同。
+   * 与「浅色共用高饱和语义层」刻意分离——三套浅色主题各有各的色谱，
+   * 由 beta361-theme-roster.test.mjs 锁「同一 --c-* 三套互不相同、且不等于共用层值」。 */
+  --c-blue: #93aedb;
+  --c-blue-weak: #26344a;
+  --c-green: #93b39a;
+  --c-green-weak: #27362c;
+  --c-orange: #e0ab7c;
+  --c-orange-weak: #3a2c20;
+  --c-purple: #b3a0c0;
+  --c-purple-weak: #322a3b;
+  --c-teal: #86b0ad;
+  --c-teal-weak: #223537;
+  --c-pink: #d29bab;
+  --c-pink-weak: #3a2830;
+  --c-indigo: #a6a8d0;
+  --c-indigo-weak: #292b3e;
+}
+
+/* 首页 7 日柱状图（TrendChart / MiniBars）的线框斜线填充已移至 src/styles/bars.css
+ * （须在全局作用域，避免 scoped 属性选择器被构建工具剥离） */
+
+/* ============================================================================
+   毛玻璃材质（Beta.345 · 第五次整块重写：全组件玻璃化）
+
+   ────────────────────────────────────────────────────────────────────────────
+   用户要求（原话）
+   ────────────────────────────────────────────────────────────────────────────
+     「非毛玻璃模式下背景应当纯色，毛玻璃模式下所有组件背景进行毛玻璃改造」
+
+   这是对 Beta.344「玻璃只给浮层」的**反向要求**。用户已明确拍板：
+     · 玻璃范围：全组件玻璃化（推翻上一轮）
+     · 纯色取值：按可读性视觉设计理论来
+
+   ────────────────────────────────────────────────────────────────────────────
+   本轮自检发现的问题（P0~P6）与闭合方式
+   ────────────────────────────────────────────────────────────────────────────
+     P0 纯色背景会让玻璃「无内容可糊」
+        非毛玻璃改纯色后，若毛玻璃模式也只剩纯色，backdrop-filter 模糊到的
+        仍是一片同色 → 用户会觉得「开了毛玻璃看不出来」。
+        闭合：毛玻璃模式在纯色底之上叠「极淡光晕层（body::after）」+ 流光层，
+              让玻璃有明度起伏可采；非毛玻璃模式才是纯色。
+
+     P1 三级表面必须分别派生玻璃色
+        主题里有 --surface / --surface-2 / --surface-3 三级明度，分别用于
+        卡片 / 徽标·次级块 / 代码块·轨道。若只用一档玻璃色，表格行、
+        代码块、徽标会全部塌成一片同色，层级消失。
+        闭合：三档分别 color-mix 到 transparent，比例相同、基色不同。
+
+     P2 祖先 opacity 动画污染 backdrop-filter 采样
+        .app-shell 有 app-fade-in（opacity 0→1）。祖先带 opacity 会改变
+        子层模糊的采样范围。闭合：毛玻璃模式下关掉 .app-shell 动画。
+
+     P3 全组件挂 blur 的合成开销
+        这是「全组件玻璃化」的固有代价，不是可以调参消除的 bug：
+        每层 backdrop-filter 都是一次离屏采样。已按「层级深度」控制范围——
+        只给有明确视觉分层的容器挂（卡片 / 浮层 / 框架 / 控件），
+        不给「极小的装饰元素」挂（进度条填充、色点、滑块圆钮这类 4~12px 元素）。
+        闭合：见第六节「不挂玻璃的例外清单」，逐个写明理由。
+
+     P4 填充比例不能靠对比度反推（实测推翻了自己的第一版假设）
+        最初假设「填充越低，正文对比度越低，故按 4.5:1 反推得出 92/88/84」。
+        用当时 8 套主题真实色值算完后，这个理由**不成立**：
+          · 正文在 80%~92% 任何填充下都是 ≥7.3:1（最低 cs16 7.36），对填充不敏感；
+          · 次要文字 --text-3 本来就是 2.7~5.3:1，与玻璃无关（普通模式同样如此）；
+          · 玻璃化后对比度没有下降，各主题反而是 +0.01~+0.10。
+        闭合：改按**视觉层级与模糊可辨识度**分档（阅读 92 / 控件 88 / 装饰 84），
+              三档只差 8 个百分点，避免「调层级把颜色改出差异」。
+              实测数据与依据写在令牌段注释里，防止后人引用错误理由。
+
+     P5 弹出层不得继承容器的玻璃（否则两层模糊叠加发糊）
+        下拉出现在卡片上方，若卡片是玻璃、下拉也是玻璃，下拉会先模糊
+        卡片（已被模糊过的层），再模糊一次背后的背景 —— 双重模糊导致
+        文字边缘发虚。闭合：浮层用更高填充 + 独立 blur，且不依赖祖先。
+
+     P6 降级路径必须闭合
+        系统「降低透明度」时，每一层都必须退回它普通模式的原值。
+        闭合：降级块按三级 surface 分别恢复，与关掉毛玻璃零差异。
+
+   ────────────────────────────────────────────────────────────────────────────
+   不改的东西（沿用用户历次锁死的前提）
+   ────────────────────────────────────────────────────────────────────────────
+     · 不动结构：不写 grid / position / top / padding / margin / 宽高 / 圆角。
+     · 不改颜色：底色一律 color-mix(主题变量, transparent)，只降 alpha，
+       色相与明度 100% 来自主题；导航选中、按钮、页签一律不调色。
+     · 不加高光白边、不加厚阴影：不写 border / box-shadow，沿用组件普通模式。
+   ============================================================================ */
+
+/* —— 材质令牌：三档填充 + 三档模糊 ——
+ * 不写 brightness()（旧值 1.08 会把亮色主题整体刷白）；saturate ≤ 130%
+ * （旧值 150%~190% 会让蓝灰主题泛紫）。底色全部由主题变量派生，无硬编码色值。
+ *
+ * 【填充比例怎么定的 —— 两次实测，第二版推翻了第一版】
+ *
+ *   第一版取 92% / 88% / 84%，理由写的是「按 WCAG 4.5:1 反推」。
+ *   看起来标题栏和卡片几乎是实色的 —— 这里讨论的是**填充不透明度与色差**，
+ *   与 backdrop-filter 无关，截图能正确反映（认知纠正见下方 --glass-blur-float 总纲：
+ *   截图不渲染 blur，但渲染颜色/渐变）。于是手算验证，根因是数学天花板，不是参数没调好：
+ *
+ *     light 主题：卡片 = #ffffff，背景 = #f4f5f7，两者本就只差 11/255。
+ *     白面掺 8% 透明后叠在浅灰上 = (254,254,254)，
+ *     与原本的纯白 (255,255,255) 只差 1 —— 眼睛分辨不出来。
+ *     更糟的是：流光本身只有 ~8/255 强度，92% 填充只让它透出 8%
+ *     （0.9/255），等于「玻璃把自己背后唯一能透的东西挡住了」。
+ *
+ *   第二版改为 72% / 68% / 62%（框架 66% / 64% / 阅读厚档 80%），
+ *   并同步把流光强度从 9% 提到 22%。实测结论：
+ *     · 正文对比度在 70% 填充 + 最不利背景（流光最亮处）下仍 ≥ 6.8:1
+ *       （最差 cs16），远高于 WCAG AA 的 4.5:1 —— 72% 完全安全；
+ *     · 卡片与背景的可辨色差从 1/255 提升到 ~9/255，肉眼能看出「透」。
+ *
+ *   所以比例的依据不是「对比度红线」（那早就过剩），而是
+ *   **「透出量与可读性之间的最大可用区间」**：在对比度仍安全的前提下，
+ *   尽量把填充压到玻璃能显出背景的档位。三个层级仍只差 4~6 个百分点，
+ *   避免「为了分层把颜色改出差异」（用户曾明确否掉擅自加深颜色）。
+ */
+
+/* ★ Beta.349：浮层 blur / 填充两个 token 提升到 :root（全主题单一模式） ★
+ *   FloatLog「运行实况窗」不论主题、不论是否开毛玻璃都要带 blur。变量若只定义在
+ *   html[data-glass='on'] 里，非毛玻璃模式下 var() 无值 → 整条声明失效、blur 静默消失。
+ *   与 base.css 的 .app-tip「收敛为 blur 单一模式」同口径：组件内唯一来源。
+ *   取值理由仍见下方 html[data-glass='on'] 段的总纲，数值不因提升而改变。 */
+:root {
+  --glass-blur-float: blur(10px) saturate(130%);
+  --glass-fill-float: color-mix(in srgb, var(--surface) 22%, transparent);
+}
+
+html[data-glass='on'] {
+  --glass-blur: blur(16px) saturate(120%);
+  --glass-blur-thick: blur(24px) saturate(130%);
+  --glass-blur-soft: blur(10px) saturate(112%);
+  /* ★ 浮层专用模糊 —— 当前设计参数 10px / saturate 130% ★
+   *
+   * 【认知纠正 Beta.348，本段是总纲】
+   *   webContents.capturePage() 截图不渲染 backdrop-filter：--shot 出图里浮层背后
+   *   「清清楚楚」是截图管线没有合成模糊，**不是实机没有 blur**。用户实机确认有 blur。
+   *   此前几轮拿 --shot 像素差分反推「糊过头 / 前景太厚 / 被渐变色挡住」的因果，
+   *   全部建立在截图伪影之上，已作废；以后不得再用截图判断虚化是否生效。
+   *   判断虚化只看实机；截图只能用于布局、文字、结构这类与合成无关的检查。
+   *
+   * 【取值理由，与截图无关】与 --glass-blur-soft 同档：对 12~13px 的浅色小字
+   *   只做一次邻域柔化，不过度抹平；130% 与基础三档一致，避免 cs16 / halflife
+   *   深色主题泛紫。只作用于浮层档 A，不动 blur / blur-thick / blur-soft 的语义。
+   *   下列数值是确认后的设计参数，不是从截图像素量出来的结论。
+   *   ★ Beta.349：声明已提升到 :root（全主题可用），本段只保留取值理由。 */
+
+  /* 装饰层：徽标 / 轨道 / 分隔条 —— 不承载正文，可以最透 */
+  --glass-fill-3: color-mix(in srgb, var(--surface-3) 62%, transparent);
+  /* 控件层：按钮 / 输入 / 页签 / 表格行 —— 有字要读，中等 */
+  --glass-fill-2: color-mix(in srgb, var(--surface-2) 68%, transparent);
+  /* 阅读层：卡片 / 弹窗 / 编辑器 —— 正文密集，最高 */
+  --glass-fill-1: color-mix(in srgb, var(--surface) 72%, transparent);
+  /* 阅读层·再加厚：弹窗与编辑器区域，正文最长，避免背后笔画渗入 */
+  --glass-fill-read: color-mix(in srgb, var(--surface) 80%, transparent);
+
+  /* 框架层：标题栏 / 侧栏。它们背后没有滚动内容，但有 body::before 的流光，
+   * 玻璃在这里的作用是「让流光透进来」，因此填充可以比卡片更低一些，
+   * 观感上框架比内容「更通透」，符合 macOS / Windows 11 的层级直觉。 */
+  --glass-fill-shell: color-mix(in srgb, var(--titlebar-bg) 66%, transparent);
+  --glass-fill-rail: color-mix(in srgb, var(--sidebar-bg) 64%, transparent);
+
+  /* ★ 浮层专用填充 —— 当前设计参数 22%，单层、不叠染色 ★
+   *
+   * 【认知纠正】此前四次「浮层没毛玻璃」的追查都把 --shot 截图与像素差分当作
+   *   实机证据，又用 computedStyle / 合成条纹板 / IACVT 自证。方向错了：
+   *   capturePage 截图不渲染 backdrop-filter，截图里的「没有虚化」是管线伪影，
+   *   实机有 blur。那些「真实态差 0.9%」「50% 白压死背景」「被渐变色挡住」的
+   *   因果一律作废，不再作为调参依据（详见上方 --glass-blur-float 总纲）。
+   *
+   * 【配方为什么保留】用户明确选择「不动玻璃，只纠正认知」，故
+   *   --glass-blur-float / --glass-fill-float 的声明与数值保持现状（10px、22%）。
+   *   单层纯颜色背景同时避开 IACVT 陷阱：多层 background 第一层写纯颜色会让
+   *   整条声明失效、退化成 transparent（Beta.348 实测，教训长期有效）。
+   *   A 档 6 个浮层共用本令牌，一处改动同源生效；wire / reduced-transparency
+   *   降级组回退 var(--surface) 实底，不受影响。
+   *
+   * 【可读性】浮层内文字压在「模糊背景 + 22% 白」上，卡片边框与
+   *   .glass-row 的不透明 --surface-2 兜住文字块，不会透出可辨字形串扰。
+   *   ★ Beta.349：声明已提升到 :root，FloatLog 全主题复用，本段保留配方理由。 */
+}
+
+/* 毛玻璃模式下把 body 的底色换成「纯色 + 极淡光晕」。
+ * 分量只在明度上起伏（accent-weak 掺 30%~24%），不加新色相；
+ * 目的是给上层的 backdrop-filter 一点可采的层次，不是做彩色装饰。 */
+html[data-glass='on'] {
+  --bg-glass-radial:
+    radial-gradient(1100px 620px at 10% -14%, color-mix(in srgb, var(--accent-weak) 42%, transparent), transparent 64%),
+    radial-gradient(900px 500px at 102% 114%, color-mix(in srgb, var(--accent-weak) 34%, transparent), transparent 62%);
+  /* ★ Beta.347：光晕不再进 body 的 background-image，改挂 body::after ★
+   *
+   *   根因（导航栏「皮肤」浮层在部分主题下被"吃掉"）：
+   *   **body 一旦有 background-image，body 就成为 Backdrop Root** ——
+   *   与带 backdrop-filter 的元素同一后果：**其内部所有后代的 backdrop-filter 一律失效**。
+   *   全站所有玻璃组件都在 body 里，等于整站一起中招。
+   *   症状最明显的是浮层：wire 主题的皮肤浮层底是玻璃档（半透 + 模糊），
+ *   模糊被禁后只剩半透明，背后正文直接穿进浮层 —— 截图上表现为
+ *   「浮层里能看到登录统计、网格线」（这里截图反映的是**半透明填充的颜色叠加**，
+ *   不是 blur；capturePage 不渲染 backdrop-filter，见 --glass-blur-float 总纲），
+ *   而 light/dark 因底色接近白、几乎不透明，
+   *   同一个 bug 被掩盖了，只有 wire 暴露出来。
+   *
+   *   改法：body 背景保持纯色（--bg），光晕改由 position: fixed 的 body::after 绘制。
+   *   伪元素没有子元素，成为 Backdrop Root 也不影响 body 里的任何组件。
+   *   ★ 光晕不能删 —— 它是毛玻璃「有东西可采」的唯一来源，删了玻璃就退化成纯色块
+   *     （这就是 Beta.342~345 反复调光晕透明度的原因，结论不能推翻）。 */
+  --bg-gradient: var(--bg);
+}
+
+/* 毛玻璃模式的淡光晕层：钉在视口上，等价于原来 background-attachment: fixed 的效果。
+ * z-index: 0 且 pointer-events: none —— 与 body::before 的流光（z-index: 0）同层，
+ * 靠 DOM 顺序决定先后（::after 在 ::before 之后绘制，光晕压在流光上，更接近原观感）。
+ *
+ * ★ Beta.347 补：这一层也要动 ★
+ *   用户反馈「毛玻璃模式下流光背景应当是动态变化的，目前是静止不动」。
+ *   实测查明是两个原因叠加：
+ *     ① 流光层（::before）的 glass-flow 位移只有 ±2%、周期 120s ——
+ *        3 秒实测位移 5.9px（≈2px/s），再被 blur(64px) 一糊，肉眼等同静止；
+ *     ② 本层（::after）当初写死 `transform: none`，是**真的**静止，
+ *        而它面积大（两枚 1100×620 / 900×500 的光晕）、又压在流光之上，
+ *        把 ① 那点微弱动感也盖掉了。
+ *   故：本层补 glass-drift 动画，且周期与流光**不同步**（78s vs 60s）、
+ *   位移方向**相反** —— 两层以不同速度相对漂移，才有「流动」的观感；
+ *   若同步同向，看起来只是整块背景一起平移，反而更假。
+ *   inset 由 0 改为 -18%：给位移留余量（位移已放大到 ±12%），否则 translate
+ *   会在视口边缘露出底下的纯色 --bg，看到一条硬边。 */
+html[data-glass='on'] body::after {
+  content: '';
+  position: fixed;
+  inset: -18%;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--bg-glass-radial);
+  /* 两个动画各管一件事，互不干扰：
+   *   glass-drift  —— 位置：闭合路径 + linear，全程匀速，**永不停顿**；
+   *   glass-breathe —— 明度：opacity 在 0.55↔1 之间「呼吸」，34s 一个来回。
+   *
+   * ★ 为什么必须是「匀速 + 闭合路径 + 不 alternate」★
+   *   前一版用 `alternate` + `cubic-bezier(0.4,0,0.6,1)`：缓动曲线两端速度趋近 0，
+   *   而 alternate 又让每个端点变成「往返折返点」，于是每个周期里有一大半时间
+   *   几乎不动 —— 实测瞬时速度只有 1px/s，肉眼就是静止。
+   *   现在 0% 与 100% 关键帧完全相同（闭合），linear 走全程，速度恒定。
+   *
+   * ★ 为什么还要加明度呼吸 ★
+   *   这两枚光晕（1100×620 / 900×500）尺寸大、边缘极柔，纯位移造成的同点色差
+   *   只有个位数 /255 —— 位移再快也不容易看出来。整层明度的缓慢起伏才是
+   *   「背景在流动」最容易被眼睛捕捉的信号；同时它让下层彩色流光一段段透出来，
+   *   两层交替显隐，观感上就是「流光在走」。 */
+  animation:
+    glass-drift 78s linear infinite,
+    glass-breathe 34s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* ============================================================================
+   一、框架层：标题栏 / 侧栏
+   —— 背后没有滚动内容（固定 grid 槽），但 body::before 的流光会经过这里，
+      玻璃的作用就是让流光透进来，形成「框架比内容更通透」的层级。
+   —— border / 尺寸 / padding 一律沿用 base.css，只写底色与模糊。
+   ============================================================================ */
+html[data-glass='on'] .titlebar-skin {
+  background: var(--glass-fill-shell);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+/* ★ Beta.388：标签栏并入框架层玻璃档 ——
+ *   用户要求「标签栏要有 blur」。归到本层而不是阅读层，判断依据是**背后有什么**：
+ *   .tabbar 占 .app-shell 的固定 grid 槽（tab），它背后不是滚动中的正文，
+ *   而是 body::before 的流光 —— 这正是本层开宗明义写的条件
+ *   （「背后没有滚动内容，玻璃的作用就是让流光透进来」）。
+ *   填充取 --glass-fill-shell（= titlebar-bg 66%），与标题栏同档，
+ *   使上下两条框架栏是同一块材质；模糊同取 --glass-blur。
+ *   非玻璃模式下的底色（--surface-2）写在 tabs.css，本仓库规矩是
+ *   「themes.css 只覆盖材质，结构/尺寸/padding 一律留在组件或 base」。
+ *
+ * ★ 为什么必须走 ::before 垫层，而不是直接给 .tabbar 写 backdrop-filter ★
+ *   .tabbar-pop（溢出标签列表 / 标签右键菜单）是 .tabbar 的**后代**
+ *   （TabBar.vue 里没有 Teleport，两个浮层都直接渲染在 .tabbar 内）。
+ *   一旦 .tabbar 自己带 backdrop-filter，它就成了 Backdrop Root ——
+ *   后代的 backdrop-filter 全部失效、且整个子树被压进"已模糊的画布"，
+ *   于是浮层虽然 z-index 60 也照样和工具栏/正文抢不到层级。
+ *   这与侧栏（本节 html[data-glass='on'] .sidebar::before）是同一个坑，
+ *   Beta.347 已经为浮层吃过一次，这里不再重犯。
+ *   把滤镜交给没有子元素的伪元素后，.tabbar 不再是 Backdrop Root，
+ *   浮层恢复真实层叠，观感逐像素不变（同档模糊 + 同档填充）。 */
+html[data-glass='on'] .tabbar {
+  background: transparent;
+}
+html[data-glass='on'] .tabbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--glass-fill-shell);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  pointer-events: none;
+  z-index: -1;
+}
+/* ★ CloseBook.402：标签页按钮同样从材质层摘出（用户方案「所有按钮都不改」）。
+ *   原先 html[data-glass='on'] .tabbar .tab:not(.active) 把未选标签刷成
+ *   55% 半透明 surface，覆盖 tabs.css 的实色；既然按钮不参与材质层，这条删除即可。
+ *   摘出后已选/未选的区分完全回到 tabs.css 自身：.tab 是
+ *   color-mix(surface 70%, bg) 实底 + --border 边框，.tab.active 是 --surface 实底
+ *   + --accent 边框（Beta.388/389 的三级区分），玻璃与否逐像素一致。
+ *   wire 主题靠 --border 与 --accent 边框区分（bg/surface 都是白），不受影响。 */
+/* ★ 侧栏的玻璃用 ::before 垫层实现，不用元素自身的 backdrop-filter ★
+ *
+ * 原因（Beta.347 浮层被"吃掉"的根因）：
+ *   Chromium 里带 backdrop-filter 的元素会成为 **Backdrop Root**，它的**所有后代**，
+ *   无论 z-index 多高，都会被压进该元素已模糊过的绘制结果里 ——
+ *   于是「浮在内容之上的子元素」与「侧栏本身」之间不再有真实的层叠关系。
+ *   导航栏的「皮肤」浮层是侧栏的后代：实测 z-index 5000、getBoundingClientRect 正确，
+ *   elementFromPoint 也能命中它，但画面上它的右半截被主内容盖住 ——
+ *   因为整个侧栏子树（含浮层）已被 .main 盖掉，浮层再高也只是"侧栏里的第一名"。
+ *
+ * 修法与 .modal-mask 同一套（见 base.css）：把模糊交给没有子元素的伪元素。
+ *   伪元素不是浮层的祖先，浮层因此脱离那张"已模糊的画布"，恢复真实层叠。
+ *   代价为零：侧栏的玻璃观感与原来逐像素一致（同一档模糊 + 同一档填充）。 */
+html[data-glass='on'] .sidebar {
+  background: transparent;
+}
+html[data-glass='on'] .sidebar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--glass-fill-rail);
+  -webkit-backdrop-filter: var(--glass-blur-thick);
+  backdrop-filter: var(--glass-blur-thick);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 侧栏内部的分割线要跟着变淡：侧栏半透明后，原来是实色底上的硬线，
+ * 现在压在流光上会显得过重。只改 border-color 的透明度，不改颜色本身。 */
+html[data-glass='on'] .sidebar {
+  border-right-color: color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+/* ============================================================================
+   二、阅读层：卡片 / 面板 / 编辑器 / 弹窗 / 预览
+   —— 正文密集区，填充最高（92%~94%）、模糊最厚，保证背后内容不渗进正文。
+   —— 只写 background + backdrop-filter，border / 圆角 / 阴影沿用普通模式。
+   ============================================================================ */
+html[data-glass='on'] .card,
+html[data-glass='on'] .panel,
+html[data-glass='on'] .ls-rail,
+html[data-glass='on'] .editor-area,
+html[data-glass='on'] .versions,
+html[data-glass='on'] .tags-editor,
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.413 · 首页最近文档卡/空态从装饰层移入阅读层，与统计卡 .panel 同源（--glass-fill-1 + --glass-blur） */
+html[data-glass='on'] .r-item,
+html[data-glass='on'] .r-empty {
+  background: var(--glass-fill-1);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+/* 弹窗 / 文档预览 / 版本对比：整页阅读，用最厚一档模糊 + 最高填充。
+ * 这类层背后可能是任意复杂内容（表格、图片），必须挡得住。 */
+html[data-glass='on'] .modal,
+html[data-glass='on'] .pv-sheet,
+html[data-glass='on'] .pv-scroll,
+html[data-glass='on'] .iv-bar {
+  background: var(--glass-fill-read);
+  backdrop-filter: var(--glass-blur-thick);
+  -webkit-backdrop-filter: var(--glass-blur-thick);
+}
+
+/* ============================================================================
+   三、浮层：查找条 / 吸顶页头 / 下拉 / 菜单 / 抽屉 / 浮动日志
+   —— 这些层**浮在已玻璃化的内容之上**，若用同一档填充会出现「双重模糊发糊」
+      （P5）。故用 --glass-blur-thick + 阅读档填充，拉开与宿主卡的差距。
+   ============================================================================ */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.430 · wire 实底组已整体移到本小节末尾（A 档之后），此处只留索引 */
+/* wire 实底组（.dd-popup / .sk-popup / … / .share-popup）已移到所有
+   `html[data-glass='on']` 浮层档规则之后 —— 同权重后写才能压住 A 档。
+   见「wire 实底组（顺序修正）」段，勿在此处再加回来。 */
+/* ── 浮层档 A：弹出面板 —— 用更透的 fill-float，让背后的真实内容被糊出来 ──
+ * ★ Beta.348：这 6 个从 fill-1 迁到 fill-float。
+ *   共同点：它们是**独立浮起、背后是真实页面内容**的面板；用 72% 填充把背景压回去，
+ *   会把玻璃唯一的表现机会堵死。用户实机确认有 blur（认知纠正见 --glass-blur-float 总纲：
+ *   capturePage 截图不渲染 backdrop-filter，不能据截图判断虚化）。
+ *
+ *   `.sp-drawer` 归入本档而非下一档：它在 `.sp-mask` 之内，背后是遮罩下的页面，
+ *   不是待阅读的正文本身 —— 判断依据是「背后是什么」，不是「名字里有没有 drawer」。
+ *
+ * ★ 为什么不把下面那一档也一起改：见紧随其后的注释（那档背后是正文，必须挡得住）。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.430 · 本档已不含 .share-popup（迁到下方阅读档），注释保留作历史 |
+/* ★ Beta.362：`.share-popup`（文档页「导出」下拉）补进本档。
+ *   用户原话：「导出列表依旧没 blur 效果且缺少动画」。
+ *   它是全站最后一个还写死 `background: var(--surface)` 实底的弹出面板 ——
+ *   实底把背后的内容完全挡住，blur 采样有没有发生都看不出来，
+ *   于是「开了毛玻璃也看不出效果」。组件侧已改为
+ *   `background: var(--glass-fill-float, var(--surface))`，本档负责给 `on` 态赋值。
+ *   位置放在 .dp-popup 之后而非插入中间：分组语义不变（都是「独立浮起、背后是真实页面」）。
+ *   ★ CloseBook.430：22% 在深色文章页里看不出底板，用户二次反馈后迁出本档，
+ *     改走「阅读档 72% + 24px」（见本小节下方 `.share-popup` 独立段）。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.437 · 本档移除 .sk-popup —— 面板档（.sk-popup + .plp-popup）已有自己的规则组，同权重两处声明只会让后来者靠顺序猜输赢 */
+html[data-glass='on'] .dd-popup,
+html[data-glass='on'] .ctx-menu,
+html[data-glass='on'] .nav-pop,
+html[data-glass='on'] .cp-popup,
+html[data-glass='on'] .dp-popup,
+/* ★ CloseBook.427：时间选择器浮层（用户：「时间卡片没毛玻璃」）与表情浮层补进本档。
+ *   根因不是配方错，而是**没登记**：.tp-popup 组件里写死 background: var(--surface)，
+ *   实底 100% 挡死背后内容，blur 采不采样在画面上都一样 —— 与 Beta.362 的
+ *   .share-popup 是同一个坑。组件侧已改 var(--glass-fill-float, var(--surface))，
+ *   本档负责在 on 态给半透明填充 + 模糊。
+ *   同类排查：全仓 Teleport 到 body 的弹出面板共 9 个
+ *   （dd / dp / cp / tp / emoji / share / ctx / nav / plp / sk），逐个核对后
+ *   `.emoji-popup` 同样漏登记 —— 一并补上，不留半个。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.427 · 浮层档 A 补 .tp-popup / .emoji-popup（实底挡死 blur 的同类根因） */
+html[data-glass='on'] .tp-popup,
+html[data-glass='on'] .emoji-popup {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.430 · .share-popup 已迁出本组（改走下方阅读档 72% + 24px） */
+  /* 单层极薄填充（22%）：不再叠任何染色渐变层。
+   * ★ IACVT 教训（Beta.348，长期有效）：曾用「双层纯颜色背景」，第一层纯颜色会让
+   *   整条 background 计算值失效 → 退化成 transparent；用 linear-gradient 把染色层
+   *   包成合法 image layer 能修，但单层纯颜色永远合法，故直接回归单层。
+   *   ⇒ 既彻底避开 IACVT 陷阱，又不叠任何染色渐变层，让背后内容透出交给 blur 糊开。
+   *   配方数值按用户「不动玻璃，只纠正认知」的要求保持现状，理由见 --glass-fill-float
+   *   定义处；截图不渲染 backdrop-filter，不能用来判断虚化。
+   *   降级组（wire / prefers-reduced-transparency）仍以 var(--surface) 实底回退。
+   *   ★ Beta.353：.sp-drawer 已迁出本组 ↓（可读性回归，见下） */
+  background: var(--glass-fill-float);
+  backdrop-filter: var(--glass-blur-float);
+  -webkit-backdrop-filter: var(--glass-blur-float);
+}
+
+/* ★ Beta.379：皮肤浮层标题栏要「更强的 blur」—— 必须先把滤镜从 .sk-popup 挪到 ::before 垫层
+ *
+ * 为什么不能直接给 .sk-head 写 backdrop-filter：
+ *   Chromium 里带 backdrop-filter 的元素是 **Backdrop Root**，它内部所有后代的
+ *   backdrop-filter 都会被压进它已模糊过的结果里，等于完全不生效。
+ *   .sk-head 是 .sk-popup 的子元素 —— 只要 .sk-popup 自己带 backdrop-filter，
+ *   标题栏无论写多厚的 blur，画面上都不会有任何变化（用户「要更强些」的诉求永远达不成）。
+ *
+ * 修法与侧栏（本文件「一、框架层」html[data-glass='on'] .sidebar::before）同一套：
+ *   把模糊交给不含后代的伪元素，元素本身不再持滤镜 → 它不再是 Backdrop Root →
+ *   子元素 .sk-head 的 backdrop-filter 才能采样真实背景。
+ *
+ * 附带好处（也是进出场动画的前提，见 SkinPopup.vue 的样式段）：
+ *   .sk-popup 自身没有 backdrop-filter 后，对它做 scale/translate 动画不再触发
+ *   模糊重采样 —— Beta.364 因「动画期间 backdrop 降级、播完才补」而被迫只做 opacity，
+ *   现在可以恢复用户要的位移缩放进场，且不会出现「模糊慢半拍」。
+ *   模糊由 ::before 承担，伪元素不参与 transform 动画（它随父层一起变换，但采样源是它身后，
+ *   不重采样自身滤镜）。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.437 · 面板档玻璃合并：浏览记录浮窗（.plp-popup）与皮肤浮窗（.sk-popup）同组同档，不再各写一段 */
+html[data-glass='on'] .sk-popup,
+html[data-glass='on'] .plp-popup {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /* ::before 的 z-index:-1 需要一个局部层叠上下文，才不会落到浮层底板之外。
+     （原为 .sk-popup 单独一段，现与 .plp-popup 同组 —— 面板档只有一份骨架） */
+  position: relative;
+  isolation: isolate;
+}
+html[data-glass='on'] .sk-popup::before,
+html[data-glass='on'] .plp-popup::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-fill-float);
+  -webkit-backdrop-filter: var(--glass-blur-float);
+  backdrop-filter: var(--glass-blur-float);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ★ Beta.386：文档列表浮层（浏览记录）沿用与 .sk-popup 完全相同的一套
+ *   「滤镜交给 ::before 垫层」写法，理由逐条相同（见上）：
+ *     · 元素自身不持 backdrop-filter → 不是 Backdrop Root，
+ *       浮层内的吸顶标题栏才能采样真实背景；
+ *     · 元素自身不持滤镜 → 对它做 translate/scale 进场动画不触发模糊重采样，
+ *       不会出现「先无模糊、动画播完才补上」（Beta.364 的老问题）。
+ *
+ *   ★ CloseBook.435（错分类，已被 437 纠正）：那轮把它并进 .share-popup 的阅读档，
+ *     依据是「同一套导出菜单两个落点」。但 PostListPopup 自 Beta.388 起只剩浏览记录，
+ *     它是**面板**不是菜单，跟着导出菜单走 72% + 24px 后，与皮肤浮窗并排就是两种观感
+ *     （用户：「浏览记录浮窗应当使用皮肤浮窗的样式」）。
+ *   ★ CloseBook.437：直接并进 `.sk-popup, .plp-popup` 的面板档规则组 ——
+ *     两者骨架相同（标题栏 + 滚动内容区），档位自然也该相同；
+ *     原来「并列成段、不并列表」是因为旧契约要求 `类名后紧跟花括号`，
+ *     那条形态断言本轮已改成「规则组包含该类名且块内含声明」，不再为迁就断言而留两份配方。
+ */
+
+/* ★ Beta.392：导出下拉面板（.share-popup）补毛玻璃。
+ *   用户原话：「导出按钮卡片没blur效果」。
+ *
+ * 【根因不是「样式写少了」，是它没进浮层档】
+ *   全站浮层（.dd-popup / .ctx-menu / .nav-pop / .plp-popup / .sk-popup）都在
+ *   `html[data-glass='on']` 的浮层档里，只有 .share-popup 漏了 ——
+ *   它从头到尾只有 `background: var(--surface)` 这一条实底规则，
+ *   所以无论开不开毛玻璃，看到的都是同一块不透明面板。
+ *
+ * 【写法与 .sk-popup / .plp-popup 逐条相同，理由也相同】
+ *   · 元素自身 transparent + backdrop-filter:none：Chromium 里带 backdrop-filter
+ *     的元素是 **Backdrop Root**，它内部所有后代的滤镜都会失效；
+ *     且对它做位移/缩放进场动画会触发模糊重采样（Beta.364 的「先无模糊、播完才补」）。
+ *   · 滤镜交给不含后代的 ::before 垫层，垫层不吃指针事件，菜单项照常可点。
+ *   · 元素自身 relative + isolation：::before 的 z-index:-1 需要一个局部层叠上下文，
+ *     否则会落到面板底板之外（那层模糊就白做了）。
+ *   · CloseBook.437 起 .plp-popup 已归面板档（与 .sk-popup 同组），本段只服务 .share-popup；
+ *     它不是「单飞」——菜单档的档位理由见下（背后是文章正文，22% 看不出底板）。 */
+/* ★ CloseBook.430：导出卡片（.share-popup）改走**阅读档**，不再用 22% 的 fill-float。
+ *   用户原话：「文章页导出卡片没毛玻璃」（Beta.392 已修过一次「没 blur」，这次是第二次）。
+ *
+ * 【为什么 22% 在文章页等于没有】
+ *   用真实 CSS 在 Chromium 里复刻文章页（页头 + 正文卡 + 面板）实测：
+ *   · ::before 的 backdrop-filter 确实在跑（blur(10px)）；
+ *   · 但 22% 的 --surface 叠在深色页面上，前景与背景几乎同色，肉眼看不到「有一块板」；
+ *   · 面板展开位置背后常是纯色区（页头下方、正文两侧留白），10px 模糊对纯色无信息可糊。
+ *   ⇒ 不是「没登记」，是**档位选错**：它不是背景精致的轻浮层，而是三项都要读的操作菜单。
+ *
+ * 【改法】与 .sp-drawer 同档（72% + 24px）：底板可见、背后内容仍透出并被厚糊，
+ *   菜单文字对比度按阅读层保证。仍保留「元素自身 transparent + ::before 垫层」——
+ *   这是为了避免 Backdrop Root（见上一条），与档位无关。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.430 · 导出卡片从 22% 极透档改到阅读档（fill-1 72% + thick 24px） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.437 · 本段只剩 .share-popup（浏览记录浮窗已归面板档与 .sk-popup 同组），菜单档仍走阅读档 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.440 · 用户「导出卡片应当使用更多浮窗同一样式」：上面这条独立阅读档（72% + 24px + ::before 垫层）整段删除。导出面板现在挂 .ctx-menu，于是与「更多」浮层同走 A 档（22% + blur-float）—— 档位只有 A 档一份，不再有「导出单独一档」这条分叉。 */
+
+/* ★ Beta.347：wire 主题下浮层档不用玻璃，改实底。
+ *   ★ CloseBook.430 顺序修正：本组原先排在「浮层档 A」之前，而两者特指度相同
+ *   （html + [data-theme] / [data-glass] + class = 0-2-1），后写的 A 档把 wire 的
+ *   实底整组覆盖 —— wire 下开毛玻璃时，浮层又变回半透明，墨线从背后透进来。
+ *   注释早就写着「先在此登记，再进 A 档（顺序即因果）」，但真正的因果是
+ *   **实底必须写在 A 档之后**。整组原样移到所有浮层档规则末尾，不改任何数值。
+ *
+ *   原因：wire 的三级表面全是 #ffffff，玻璃档 color-mix(surface 72%, transparent)
+ *   混出来仍近白 —— 但它**是半透明的**，背后若恰好是同为白色的主内容卡片，
+ *   文字与网格线会原样透进来（截图实测：浮层里能读到「登录统计」「7 标签」——
+ *   这里看的是半透明填充的**颜色叠加**，截图能正确反映；与 blur 无关，
+ *   判断虚化不能看截图，见 --glass-blur-float 总纲）。
+ *   模糊对这些「同色叠加」无能为力：糊了还是白的，文字轮廓仍在。
+ *   light/dark 主题不缺这一条，是因为它们的 surface 与正文底色有明度差、且模糊后
+ *   文字被抹平；wire 的高对比墨线在模糊后依然成条。
+ *   ⇒ 线框语汇本来就是「线即结构、不靠半透明分层」，实底更符合它，
+ *     顺带彻底消除穿透。仅对浮层档生效，不影响卡片/输入等其它层级。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.430 · wire 实底组从 A 档之前移到之后（同权重后写才生效） */
+html[data-theme='wire'] .dd-popup,
+html[data-theme='wire'] .sk-popup,
+html[data-theme='wire'] .ctx-menu,
+html[data-theme='wire'] .cp-popup,
+html[data-theme='wire'] .dp-popup,
+/* ★ Beta.380：侧栏「更多」浮层底座。它带 .ctx-menu，本已被上一行覆盖 ——
+   但这里显式列出，是为了让「新增一种浮层底座」的人不用去猜「靠不靠继承」。
+   代价是选择器略长，收益是漏配一处就能被 grep 出来。 */
+html[data-theme='wire'] .nav-pop,
+/* ★ Beta.386：文档列表浮层（浏览记录 / 收藏夹）。与上面几项同一档：
+   wire 的线框语汇不靠半透明分层，浮层用实底既符合风格又彻底消除穿透。 */
+html[data-theme='wire'] .plp-popup,
+/* ★ CloseBook.427：时间选择器浮层（.tp-popup）与表情浮层（.emoji-popup）补进实底组 ——
+   同类排查结论：两者此前既不在本组也不在 A 档，wire 下同样是实底，观感「碰巧对」，
+   但它靠的是「谁都没配」而不是「按线框语汇配过」；一旦 A 档补上就立刻透出墨线。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.427 · wire 实底组补 .tp-popup / .emoji-popup */
+html[data-theme='wire'] .tp-popup,
+html[data-theme='wire'] .emoji-popup {
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 标题栏的「更强 blur」：比浮层本体再厚一档（--glass-blur 16px vs --glass-blur-float 10px），
+ * 让吸顶标题与下方滚动内容之间形成清晰的层次。半透明底色让它透出底层而不糊字。
+ *
+ * ★ Beta.388：.plp-head（浏览记录浮层的吸顶标题栏）并入本档 ——
+ *   用户明确指出「浏览记录的浮窗标题栏应当与皮肤浮窗标题栏 blur 一致」。
+ *   两者结构完全同构（浮层容器 .sk-popup / .plp-popup 都把滤镜交给 ::before 垫层，
+ *   标题栏是容器内第一个子元素、吸顶、压在滚动内容之上），所以这里合并成同一组，
+ *   而不是在 PostListPopup.vue 里另写一份「差不多」的配方。
+ *   ★ CloseBook.437：合并为真正的逗号组 —— 原先并列成两段，是因为旧契约要求
+ *     `类名后紧跟花括号` 的锚点形态。那条断言本轮改为「规则组包含该类名且块内含声明」，
+ *     不再为迁就断言留下两份逐字相同的配方。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.437 · 两个面板档标题栏合并为一组（配方逐字相同，分开写只会各自漂移） */
+html[data-glass='on'] .sk-head,
+html[data-glass='on'] .plp-head {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+/* ★ Beta.353：.sp-drawer 从 fill-float(22%) 档迁入本档（fill-1 72% + thick blur）★
+ * 用户反馈抽屉「发虚、可读性差」要求加厚加白 —— 判断依据恰是 B 档既有的那条：
+ * 抽屉是一个「要读的正文面板」（榜单/流水/令牌都在里面读），22% 的超透填充把
+ * 正文对比度全交给模糊兜底，字压在半透层上发虚。72% + thick blur 与查找条、
+ * 吸顶页头同档：看得出是浮层、又不会串字。非玻璃主题本来就是实色 surface，不动。 */
+html[data-glass='on'] .sp-drawer {
+  background: var(--glass-fill-1);
+  backdrop-filter: var(--glass-blur-thick);
+  -webkit-backdrop-filter: var(--glass-blur-thick);
+}
+
+/* ── 浮层档 B：贴在滚动内容上的条状层 / 小部件 —— 保持 fill-1（72%）──
+ * ★ Beta.348 明确**不迁移**到 fill-float，理由与 A 档相反：
+ *   这几个的后方/邻近就是**正在阅读的正文**——
+ *   吸顶页头压着标题、查找条要高亮命中的文字、浮动日志本身就是待读条目、
+ *   分享浮层与 emoji 面板贴在编辑器正文旁、字段选择器下方就是数据行。
+ *   它们的半透明不是为了"透出背后写的是什么"，而是为了让它们不像一块突兀的实心板；
+ *   72% 正好是「看得出是浮层、又不会串字」的档位。
+ *   调到 62% 会让正文笔画渗进这些要读的界面本身，属于可读性回归。
+ *   ⇒ 同一组选择器按「背后是待欣赏的内容」还是「旁边是要读的正文」拆成两档，
+ *     是这次修复的关键判断，不是随手抄一个值。 */
+/* ★ Beta.349：.float-log 已摘出本组 —— 它改为全主题单一模式，blur 的唯一来源
+ *   在 FloatLog.vue 组件内；这里若再挂 thick，同一控件就会有「全主题 float」与
+ *   「毛玻璃档 thick」两套配方，正是「单一模式」要消除的分叉。 */
+/* ★ Beta.362：`.share-popup` 已摘出本档（B 档），迁到上方 A 档。
+ *   原因不是审美，是**级联顺序**：它此前同时被三档命中 ——
+ *   B 档（本节，fill-1 实色）在文件里位于 A 档（fill-float + ::before 垫层）之后，
+ *   同权重下后写的赢，于是 A 档给的 `background: transparent` 被这里的实底盖回去，
+ *   用户看到的仍是「一块不透明面板，开了毛玻璃也没 blur」。
+ *   摘出后由 A 档单一表达，不再有两条互相打架的规则。 */
+html[data-glass='on'] .find-bar,
+html[data-glass='on'] .page-head.sticky-head,
+html[data-glass='on'] .emoji-popup,
+html[data-glass='on'] .field-picker {
+  background: var(--glass-fill-1);
+  backdrop-filter: var(--glass-blur-thick);
+  -webkit-backdrop-filter: var(--glass-blur-thick);
+}
+
+/* 抽屉 / 次级容器：内容较多，单独给一层次级底把「标题栏 vs 列表区」拉开，
+ * 与普通模式的 --surface-2 结构一一对应，不是新加的层级。
+ * 用户要求「所有组件背景进行毛玻璃改造」，故这里同样挂 blur——它们是
+ * 浮层内部的次级容器，背后是浮层自己的半透明底，模糊开销可控（P3）。
+ * ★ Beta.349：.fl-body 已摘出本组 —— FloatLog 容器自身是 Backdrop Root，
+ *   它内部再挂 backdrop-filter 采样不到页面背景，本轮按 FloatLog 单一模式收敛。
+ *   同组 .sp-visitors / .sp-switch / .cp-drop 的父级（.sp-drawer / .cp-popup）同样挂了
+ *   blur（见上方 A 档），是否一并收敛属另一条视觉链路，需单独实机比对，本轮不擅自改动；
+ *   排查结论见 验收清单-Beta.349.md 第四节。此处不把「一律失效」写成普遍断言。 */
+html[data-glass='on'] .sp-visitors,
+html[data-glass='on'] .sp-switch,
+html[data-glass='on'] .cp-drop {
+  background: var(--glass-fill-2);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+}
+
+/* ============================================================================
+   四、控件层：页签 / 分段器 / 表格行
+   —— 按钮与**输入框**都不在此列：按钮见下方「按钮：明确取消玻璃」，
+      输入框见 Beta.350 的根因说明。
+
+   【控件类为什么不做玻璃（Beta.346 按钮、Beta.350 输入框）】
+   实测对比度其实是安全的（玻璃 68% 下最差 5.91:1，远高于 4.5:1），
+   所以问题不在「字看不清」，而在**模糊破坏了控件作为操作元素的锐度**：
+
+     · 控件高度约 32px，而 --glass-blur-soft 是 blur(10px) ——
+       模糊半径与控件尺度的比值过大，背景纹理直接渗进文字与图标的像素邻域，
+       表现为字边发虚、图标糊边（小字号 12~13px 尤其明显）；
+     · 半透明填充透出背后流光，而 1px 实线 border 不透明 —— 圆角处
+       底色边与边框线错开，就是 Beta.350 用户截图中那圈「层叠弧线」；
+     · 控件在 UI 里的语义是「可精确点击的实体」，半透明使它融入背景、
+       失去边界确定性，按下时的反馈也变钝。
+
+   ★ Beta.350：.input / .select / textarea.input 从本组摘出，回到
+     base.css 的实色 var(--surface) + 单层 1px border —— 开/关毛玻璃逐像素一致。
+     正解是「摘出玻璃组」，不是叠一层更高特指度的覆盖补丁（那会误伤
+     [data-theme='cs16'] .input 的 --input-bg）。降级组同步摘出，见文末。
+
+   结论：**输入框 / 按钮这类「需要精确输入或点击、带 1px 实线 border」的控件不做玻璃；
+   页签 / 分段器 / 提示条属状态指示层，仍做玻璃** —— 它们没有「半透明底 + 不透明
+   实线 border 在圆角处错开」的问题，材质只用于区分层级（Apple HIG 的分层语义）。
+
+   ★ 已评估、本轮不改的两项（Beta.350 独立评审 Minor 1，见验收清单第四 / 五节）：
+     · [data-theme='cs16'] .seg-btn 特指度 0-2-0，会被本组
+       html[data-glass='on'] .seg-btn 的 0-2-1 压制 —— 属 Beta.346 之前的既有行为；
+     · .toast 在 base.css 也带 1px border + 圆角，理论上与输入框同形态，但它是
+       fadein 短暂提示、用户本轮未报障。
+     两者都需实机比对才能定，不在「用户点名范围」内擅自扩大视觉改动。
+   ★ Beta.388：.tab 从本组摘出 —— 移出理由与 Beta.350 摘 .input 同款（「摘出玻璃组」
+     而不是叠一层更高特指度的补丁）。
+     实测（Playwright，dist 产物，light/on）：本组规则 `html[data-glass='on'] .tab`
+     特指度 0-2-1，压过 `.tab.active`（0-2-0），两个标签被涂成同一块
+     `--glass-fill-2`（solid surface-2 @68%）—— 已选与未选**颜色完全相同**，
+     正是用户本轮「标签卡片已选和未选的背景颜色要区分」的根因之一。
+     摘出后 .tab 只在 .tab.active 上给 var(--surface) 实底，未选则融进标签栏。
+     附带解决第二件事：标签各自带 backdrop-filter 时每个都是一层 Backdrop Root，
+     与 Beta.388 给 .tabbar 加的 ::before 垫层重复投资、还让浮层族多一层兜不住；
+     现在材质只在 .tabbar 的垫层上算一次，.tab 只管状态色。
+   ============================================================================ */
+/* ★ CloseBook.402：毛玻璃模式下**所有按钮都不改配色**（用户拍板方案）。
+ *
+ * 用户原话「深色模式下文字配色错误」，截图里「备份周期」的选中项「关闭」几乎看不见。
+ * 根因（chromium dump-dom 实测计算值）：
+ *   .seg-btn.on（components.css, 0-2-0）= background: var(--accent); color: var(--accent-text)
+ *   本组原先写 html[data-glass='on'] .seg-btn（0-2-1）**只覆盖了 background**，
+ *   刷成 --glass-fill-2 深玻璃，而 color 仍是 --accent-text —— 该变量在深色主题里
+ *   是给「亮 accent 实底」配的近黑值（dark #0d1117 / halflife #1a1206 / dusk #241a14），
+ *   于是近黑字压深玻璃底，对比度归零；浅色主题则是白字压半透明白，一样看不见。
+ *
+ * 修法按用户指定的方案：**不逐状态打补丁，而是整类摘出**。
+ *   seg-btn 与本文件「按钮取消玻璃」组（.btn 家族）同列 —— 按钮在毛玻璃下
+ *   保持普通模式的配色与实底，不参与材质层。选中态因此自然是
+ *   accent 实底 + accent-text，与 glass 关闭时逐像素一致，不再有半覆盖错配。
+ *   举一反三：.tab 也在材质层改了背景（见第四节 .tabbar 段），同样摘出。
+ *   toast 不是按钮（提示条），保留玻璃材质。
+ *
+ * 为什么不用 :not(.on)：只豁免选中态，未选按钮仍带玻璃，选中/未选两套材质逻辑，
+ * 下次再加状态还会分叉；整类摘出后按钮永远只有一套配色来源（组件自身）。 */
+html[data-glass='on'] .toast {
+  background: var(--glass-fill-2);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+}
+
+/* ── 按钮：明确取消玻璃，回到主题实色 ──
+ * 用户原话：「按钮取消毛玻璃，可读性问题」。
+ * 这里写的是**反向覆盖**（把已被上面的通用规则或组件自带样式带上的模糊清掉），
+ * 理由：.btn 在 base.css 是 background: var(--surface)，
+ * 若只在上面把 .btn 从分组里删掉，某些换了底色的按钮变体（.btn-primary 等）
+ * 仍可能继承到模糊，故显式置 none 更可靠。
+ * 覆盖范围取全按钮家族，避免「主按钮取消了、次按钮还糊着」的割裂。
+ *
+ * 注意：这里同时把 background 收回 var(--surface)，与 base.css .btn 的原值一致，
+ * 因此「开毛玻璃」与「关毛玻璃」下按钮完全同色 —— 按钮不再参与材质层级。 */
+html[data-glass='on'] .btn,
+html[data-glass='on'] .btn-sm,
+html[data-glass='on'] .btn-primary,
+html[data-glass='on'] .btn-ghost,
+html[data-glass='on'] .btn-guide,
+html[data-glass='on'] .btn-icon,
+html[data-glass='on'] .back-top,
+html[data-glass='on'] .tb-btn,
+html[data-glass='on'] .win-btn,
+html[data-glass='on'] .modal-close,
+html[data-glass='on'] .fb-btn,
+html[data-glass='on'] .fb-case,
+/* ★ CloseBook.402：分段按钮与标签页按钮并入本组（用户方案「所有按钮都不改」）——
+   显式清模糊，保证按钮在毛玻璃下与普通模式逐像素一致；配色已从上文材质组摘出。 */
+html[data-glass='on'] .dd-trigger,
+html[data-glass='on'] .pwd-eye,
+html[data-glass='on'] .fl-btn,
+html[data-glass='on'] .seg-btn,
+html[data-glass='on'] .tabbar .tab {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 次级控件：徽标 / 标签 / 轨道 / 代码块 —— 用装饰档 84%，它们是「辅助标记」，
+ * 透一点反而能强化「轻盈」的观感，且文字量少、字号小但对比要求同样成立
+ * （这三类是 --surface-3 底，本身明度就与 --surface 有差，掺透明后仍能分辨）。 */
+html[data-glass='on'] .badge,
+html[data-glass='on'] .chip,
+html[data-glass='on'] .code,
+html[data-glass='on'] .fcode,
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.426 · 进度条轨道类合并：.pg-track/.h-track/.u-bar/.cat-bar 已统一为 .pbar */
+html[data-glass='on'] .pbar,
+html[data-glass='on'] .top-item,
+html[data-glass='on'] .src-pill,
+html[data-glass='on'] .src-badge.remote,
+html[data-glass='on'] .sr-count,
+html[data-glass='on'] .sp-vis-tag,
+html[data-glass='on'] .tc-tag,
+html[data-glass='on'] .sh-chip,
+html[data-glass='on'] .draft-item,
+html[data-glass='on'] .fstat,
+html[data-glass='on'] .cchip,
+html[data-glass='on'] .acct-row,
+html[data-glass='on'] .cl-item,
+html[data-glass='on'] .ii-sum,
+html[data-glass='on'] .ii-ext,
+html[data-glass='on'] .ii-thumb,
+html[data-glass='on'] .ii-tag-hist,
+html[data-glass='on'] .ii-scroll,
+html[data-glass='on'] .runlog-box,
+html[data-glass='on'] .ai-prompt-body,
+html[data-glass='on'] .op-code,
+html[data-glass='on'] .api-code,
+html[data-glass='on'] .chain-status,
+html[data-glass='on'] .tip-box,
+html[data-glass='on'] .mac-box,
+html[data-glass='on'] .sec-qa-box,
+html[data-glass='on'] .oc-note,
+html[data-glass='on'] .oc-mask,
+html[data-glass='on'] .op-note,
+html[data-glass='on'] .pwd-req,
+html[data-glass='on'] .glass-row,
+html[data-glass='on'] .dup-field code,
+html[data-glass='on'] .rules,
+html[data-glass='on'] .pack-origin,
+html[data-glass='on'] .sum-item,
+html[data-glass='on'] .df-chip,
+html[data-glass='on'] .df-img,
+html[data-glass='on'] .tc-body,
+html[data-glass='on'] .neg-ic-no,
+html[data-glass='on'] .sr-count {
+  background: var(--glass-fill-3);
+  /* 用户要求「所有组件背景进行毛玻璃改造」：装饰层也挂 blur，
+   * 但用最轻一档（10px），避免糊掉小字号与细轨道边界。 */
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+}
+
+/* 表格行 hover / 斑马纹：原本是 --surface-2，半透明后叠加会「越来越不透明」，
+ * 故 hover 态改用更高一档填充，与普通模式的明度递进关系一一对应。 */
+html[data-glass='on'] .tbl tr:hover td {
+  background: var(--glass-fill-2);
+}
+
+/* ============================================================================
+   版本对比表格（.df-*）：逐字比对是全站最密集的阅读场景
+   —— 用户反馈「文档对比的表格是透明的，可读性差」（截图：双栏正文与背景纹路糊在一起）。
+   —— 根因：弹窗本身是 80% 填充的玻璃，而 .df-scroll 只有边框、没有自己的底，
+      正文直接压在透过弹窗的背景上；双栏对照又要求左右两组文字同时可读。
+   —— 处置：给表格一个接近实色的独立阅读底（94%），表头与「变更行」保留一档次级底，
+      层次关系与普通模式（--surface / --surface-2）一一对应。
+   —— 只加底色，不改字号 / 行高 / 边框 / 圆角，表格结构零变化。
+   ============================================================================ */
+html[data-glass='on'] .df-scroll {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+}
+html[data-glass='on'] .df-hd-col,
+html[data-glass='on'] .df-meta {
+  background: var(--glass-fill-2);
+}
+html[data-glass='on'] .t-change .df-cell,
+html[data-glass='on'] .t-insert .df-cell:last-child,
+html[data-glass='on'] .t-delete .df-cell:first-child {
+  background: var(--glass-fill-2);
+}
+
+/* ============================================================================
+   五、背景流光（毛玻璃模式专属）
+   —— 非毛玻璃模式**不生成**这一层（用户要求：非毛玻璃纯色，就是纯色）。
+   —— 毛玻璃模式必须保留：否则背景纯色 + 玻璃 = 一片同色，看不出材质（P0）。
+   —— position: fixed + 光斑 + 大半径 blur，形成缓慢游移的光雾。
+
+   【光斑强度三次调整的实测记录（Beta.345 → 347）】
+     ① Beta.344 的 9% / opacity 0.5：等效 alpha 仅 0.045，背景起伏 ~8/255。
+        玻璃再透也只能透出这 8/255 的一小部分，截图里标题栏、卡片全是死白。
+     ② Beta.345 提到 22% / opacity 0.62：背景起伏约 30/255，
+        配合 72% 的卡片填充，可辨色差从 1/255 升到 ~9/255 —— 玻璃「看得出透了」。
+        ★ 但这一版仍然看不见「流动」★
+        用户 2026-11-05 反馈「流光背景应当是动态变化的，目前是静止不动」。
+     ③ Beta.347 两次调参（数据全部来自实机截图取样，见下方 body::before 注释）：
+        - 首次只改动画曲线，30 秒两帧全屏色差仍只有 0.53/255 → 证明瓶颈不在速度；
+        - 再收小光斑（空间频率）、加大位移、并把浓度提到 40~52% / opacity 0.88 后，
+          两帧色差均值 2.86/255、峰值 15.7/255，一个周期内同点最大变化 9/255。
+     可读性复验：正文对比度仍 ≥7:1（背景最暗处 234~246，--text #1c2333 对比 >12:1）。
+   ============================================================================ */
+html[data-glass='on'] body::before {
+  content: '';
+  position: fixed;
+  inset: -18%;
+  z-index: 0;
+  pointer-events: none;
+  /* ★ Beta.347 第二次调：光斑收小 + 加数量 + 提浓度 + 降模糊 ★
+   *
+   *   （下面的数字都是实机截图取样量出来的，不是估算）
+   *
+   *   只改动画曲线那一版，速度从 2px/s 提到 12px/s ——
+   *   **30 秒两帧的全屏平均色差只有 0.53/255、峰值 3/255**，屏幕上根本看不出来。
+   *   说明瓶颈不在速度。逐项排查后确认是下面三个因素叠加：
+   *
+   *   ① 空间频率太低：光斑半径 1136×588px（58% × 1958px 画布），视口只有 1440×900。
+   *      一个光斑铺满大半屏，整屏只剩 1~2 个「亮-暗」过渡带，平移看不出变化。
+   *      ⇒ 半径收到 ≈ ×0.55，数量 4 → 6，视口里同时出现 4~6 个过渡带。
+   *   ② 模糊过重：blur(64px) 比过渡带还宽，把边界彻底抹平。
+   *      ⇒ 收到 40px。仍足以避免看到渐变的「同心环」，但保住了过渡带的形状。
+   *   ③ 浓度太低（这是主因）：原来的 22% × opacity 0.62 在 #f4f5f7 上
+   *      理论色差本该有 30/255，实测却只有 4~6/255 —— 因为 radial-gradient 的
+   *      alpha 从中心 22% 一路衰减到 72% 处为 0，blur 又把峰值摊平。
+   *      ⇒ 逐档实测（同一画面同一时刻，只改浓度，取卡片间空白带统计）：
+   *          26% / op0.62 → 亮度极差  4/255（看不见）
+   *          26% / op1.00 → 亮度极差  7/255（勉强）
+   *          40% / op1.00 → 亮度极差 10/255（开始可见）
+   *          55% / op1.00 → 亮度极差 15/255（明显）
+   *      ⇒ 定在 40~52% / opacity 0.88。
+   *   位移同步加大（±6% → ±15%，见 @keyframes glass-flow）：光斑小了，
+   *   要走过一个光斑半径的量级才形成「进入→覆盖→退出」的完整过程。 */
+  background:
+    radial-gradient(32% 27% at 24% 26%, color-mix(in srgb, var(--accent) 52%, transparent), transparent 72%),
+    radial-gradient(28% 24% at 72% 22%, color-mix(in srgb, var(--ok) 42%, transparent), transparent 70%),
+    radial-gradient(30% 25% at 52% 58%, color-mix(in srgb, var(--accent) 46%, transparent), transparent 72%),
+    radial-gradient(26% 22% at 14% 74%, color-mix(in srgb, var(--warn) 38%, transparent), transparent 70%),
+    radial-gradient(24% 20% at 84% 66%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 68%),
+    radial-gradient(22% 19% at 40% 88%, color-mix(in srgb, var(--ok) 30%, transparent), transparent 70%);
+  filter: blur(40px) saturate(118%);
+  opacity: 0.88;
+  /* ★ Beta.347：从「120s / ±2% / 缓动 / alternate」改为「60s / 闭合路径 / linear」★
+   *
+   *   用户反馈「毛玻璃模式下流光背景应当是动态变化的，目前是静止不动」。
+   *   实测定位到三个原因（都实测过，不是推测）：
+   *     ① 曲线：原 `cubic-bezier(0.4, 0, 0.6, 1)` + `alternate`。
+   *        缓动两端速度趋近 0，alternate 又让每个端点成为折返点 ——
+   *        每个周期有一大半时间几乎不动（rAF 实测瞬时速度低至 1px/s）。
+   *     ② 幅度：原位移 ±2%（≈±39px），3 秒实测只移 5.9px。
+   *     ③ 空间频率与浓度：光斑太大、模糊太重、浓度太低，背景实际是一块近乎
+   *        均匀的浅色 —— 在均匀背景上平移，同点色差只有 3/255。
+   *        （逐档实测数据见下方 body::before 注释。）
+   *   ⇒ 本层：闭合路径 + linear，位移放大到 ±15%。
+   *   只解决 ①② 时全屏两帧色差仍仅 0.53/255；补上 ③ 之后才升到 2.86/255（峰值 15.7）。
+   *   结论：**「看着静止」从来不是单一原因**，曲线、幅度、空间频率三者缺一不可。
+   *   scale / rotate 的幅度也一并加大：大面积柔光上纯平移最不易感知，
+   *   尺度变化会让光斑相对位置重新分布，是眼睛更容易捕捉的信号。 */
+  animation: glass-flow 60s linear infinite;
+  will-change: transform;
+}
+html[data-glass='on'] #app {
+  position: relative;
+  z-index: 1;
+}
+/* 流光层：六点环绕的**闭合**路径（0% === 100%），配 linear 即全程匀速无停顿。
+ * 逐点位移按「先右上、再右下、再左下、回左上」绕一圈，避免来回折返的观感。
+ *
+ * ★ Beta.347 第二次调：±6% → ±15% ★
+ *   光斑收小后（半径 ≈ 32%，见 body::before 注释），位移必须跟着放大才穿得过
+ *   足够多的明暗过渡带。1958px 画布上 ±15% ≈ ±294px，正好是一个光斑半径的量级 ——
+ *   每个周期里屏幕中部会经历「亮斑进入 → 覆盖 → 退出」的完整过程，这才是「流动」。
+ *   scale 同时保留（1.02~1.10）：大面积柔光上纯平移最不易感知，
+ *   尺度变化会让光斑的相对位置重新分布，是眼睛更容易捕捉的信号。 */
+@keyframes glass-flow {
+  0% {
+    transform: translate3d(-15%, -9%, 0) scale(1.02) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(11%, -13%, 0) scale(1.08) rotate(1.6deg);
+  }
+  50% {
+    transform: translate3d(15%, 11%, 0) scale(1.1) rotate(2.4deg);
+  }
+  75% {
+    transform: translate3d(-10%, 13%, 0) scale(1.05) rotate(-1.2deg);
+  }
+  100% {
+    transform: translate3d(-15%, -9%, 0) scale(1.02) rotate(0deg);
+  }
+}
+/* 光晕层专用漂移：**反向**闭合路径，周期与流光不同（78s vs 60s）。
+ * 两层以不同速度、相反方向相对漂移，才形成「流动」的视差；
+ * 同步同向只会像整块背景一起平移，反而更假。 */
+@keyframes glass-drift {
+  0% {
+    transform: translate3d(12%, -7%, 0) scale(1.02);
+  }
+  25% {
+    transform: translate3d(-8%, -11%, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(-12%, 8%, 0) scale(1.03);
+  }
+  75% {
+    transform: translate3d(8%, 11%, 0) scale(1.07);
+  }
+  100% {
+    transform: translate3d(12%, -7%, 0) scale(1.02);
+  }
+}
+/* 明度呼吸：34s 一个来回，端点各停一瞬（ease-in-out + alternate 在这里是**有意**的，
+ * 呼吸本来就需要「吸满」和「呼尽」的停顿；位置动画才禁停顿）。 */
+@keyframes glass-breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* 深色系：暗底上光斑是「发光」的，压淡反而看不见光斑与底色的明度差。
+ * Beta.345 实测像素：暗色标题栏 (22,26,34) vs 内容背景 (23,25,31)，
+ * 差仅 2~6/255，底色差极小 —— 故这里**不压反提**到 0.72。
+ * （这里量的是**颜色 / 亮度差**，截图能正确反映颜色；与 backdrop-filter 是否生效
+ *   无关，不能用截图判断虚化，见 --glass-blur-float 总纲。）
+ * （旧版注释写「压到 0.4」是 Beta.342 时代浅色溢出时的做法，已不适用：
+ *   当时问题是亮色过曝，而这里是暗色不足，方向相反。）
+ * 选择器必须是「同一个 html 元素同时带 data-glass 与 data-theme」——
+ * 写成 `:is([data-theme=…]) html…` 会把 html 当成主题元素的后代，永远匹配不到。 */
+/* ★ Beta.347：深色系这一档必须跟着「浓度」一起改，否则整屏发灰 ★
+ *
+ *   浓度从 22% 提到 40~52% 之后，暗底上原样沿用 opacity 0.72 会出大问题：
+ *   截图里整片蒙雾、文字像被冲淡（这是 opacity / 光斑的**颜色叠加**，截图能正确
+ *   反映，不是虚化判据；暗底本来只有 22,26,34，
+ *   光斑增量从 +6/+13/+33 涨到 +14/+31/+77，等于给整屏盖了层浅色纱）。
+ *
+ *   按「亮底上看得见」的同一标准反推暗底档位（算的是等效 alpha）：
+ *     accent 22% × op0.72 → 增量 +6/+13/+33（旧版基线）
+ *     accent 52% × op0.72 → 增量 +14/+31/+77（翻 2.3 倍，过曝）
+ *     accent 52% × op0.38 → 增量 +7/+16/+40（略高于旧版 —— 看得见在动，又不发灰）
+ *   故：dark / dusk / halflife 取 0.38，cs16（军绿底更容易「脏」）再低一档取 0.32。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.426 · 删除 rainblue：玻璃光斑 .38 组回到 dark/cs16/halflife/dusk */
+html[data-glass='on']:is([data-theme='dark'], [data-theme='cs16'], [data-theme='halflife'], [data-theme='dusk'])
+  body::before {
+  opacity: 0.38;
+}
+/* cs16 是军绿暗色，光斑在它上面更容易「脏」，单独再低一档。 */
+html[data-glass='on'][data-theme='cs16'] body::before {
+  opacity: 0.32;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 两层都要停：只停流光、光晕还在漂的话，「减弱动效」等于没减。 */
+  html[data-glass='on'] body::before,
+  html[data-glass='on'] body::after {
+    animation: none;
+  }
+}
+
+/* ============================================================================
+   六、不挂玻璃的例外清单（P3：控制合成开销 + 不改结构）
+   —— 这些元素**故意不写规则**，按原主题实色渲染。逐条给理由，不是遗漏：
+      · 进度条填充 .pg-fill / .cat-fill / .h-fill：4~8px 细条，
+        挂 blur 只增加合成开销、看不出材质，且会糊掉精确的进度边界。
+      · 滑块圆钮 .slider::before / .switch .ball：直径 14~18px，
+        它本身是「实体小球」，玻璃化会让它失去实体感。
+      · 色点 / 图标底 .cp-drop 内部的色块：颜色本身就是信息，不能掺透明。
+      · 遮罩 .modal-mask / .iv-mask / .sp-mask：遮罩的任务是压暗背景，
+        已在 base.css 有 --mask-blur 的轻微模糊，**再加一层玻璃会让背后
+        内容「透回来」**，与遮罩目的相反。单一来源仍是 base.css（P6）。
+      · 托盘 .tray-menu：独立窗口，窗后是桌面，Chromium 采样不到（平台边界）。
+      · 门禁三屏 .gate / .boot-screen / .db-error-screen：整屏铺满、背后
+        是自己的渐变，挂 blur 无视觉收益，且 .gate 有入场 opacity 动画，
+        与模糊采样冲突（P2）。它们改用「半透明 + 流光透出」保持与整体一致。
+   ============================================================================ */
+
+/* 门禁三屏：不做 backdrop-filter，但底色掺透明让 body 流光透进来，
+ * 与主界面观感连贯（不挂 blur 的原因见上：整屏铺满无背后内容）。 */
+html[data-glass='on'] .gate,
+html[data-glass='on'] .boot-screen,
+html[data-glass='on'] .db-error-screen {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+
+/* 关掉主界面入场 opacity 动画：祖先链上的 opacity 会让子层 backdrop-filter
+ * 的采样范围异常（P2）。全组件玻璃化后这个问题影响面比上轮更大——
+ * 上轮只有浮层，这轮卡片/控件全都是玻璃，必须关。 */
+html[data-glass='on'] .app-shell {
+  animation: none;
+}
+
+/* ============================================================================
+   七、浮层内的交互补偿（不是材质，不挂模糊）
+   —— 两条已验收的既有修正，与玻璃无关，随段保留：
+      · 下拉鼠标 hover 原本没有反馈，且只换底不换文字色会让浅色文字「消失」。
+      · 分段器选中段带左分隔线，会从实心色块中间穿过（原主题瑕疵）。
+   ============================================================================ */
+html[data-glass='on'] .dd-option:hover:not(.on):not(.disabled),
+html[data-glass='on'] .dd-option.highlight:not(.on):not(.disabled) {
+  background: var(--btn-ghost-hover);
+  color: var(--text);
+}
+html[data-glass='on'] .seg-btn.on {
+  border-left-color: transparent;
+}
+
+/* ============================================================================
+   八、无障碍降级：系统「降低透明度」时全量退回普通模式（HIG 底线）
+
+   闭合性（P6）：每层都退回**它普通模式声明的同一个主题变量**。
+   三级 surface 分别对应，不混用，退化后与关掉毛玻璃逐像素一致。
+
+   遮罩不在这里出现：它的色值 / 模糊 / 退场动画单一来源是 base.css。
+   顺序要求：本组必须写在所有材质规则之后（同文件同特指度，后者胜）。
+   ============================================================================ */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-glass='on'] {
+    --bg-gradient: var(--bg);
+  }
+  html[data-glass='on'] body::before {
+    display: none;
+  }
+  html[data-glass='on'] .titlebar-skin {
+    background: var(--titlebar-bg);
+  }
+  html[data-glass='on'] .sidebar {
+    background: var(--sidebar-bg);
+    border-right-color: var(--border);
+  }
+  html[data-glass='on'] .card,
+  html[data-glass='on'] .panel,
+  html[data-glass='on'] .ls-rail,
+  html[data-glass='on'] .editor-area,
+  html[data-glass='on'] .versions,
+  html[data-glass='on'] .tags-editor,
+  html[data-glass='on'] .modal,
+  html[data-glass='on'] .pv-sheet,
+  html[data-glass='on'] .pv-scroll,
+  html[data-glass='on'] .iv-bar,
+  html[data-glass='on'] .find-bar,
+  html[data-glass='on'] .page-head.sticky-head,
+  html[data-glass='on'] .dd-popup,
+  html[data-glass='on'] .sk-popup,
+  html[data-glass='on'] .ctx-menu,
+  html[data-glass='on'] .nav-pop,
+  html[data-glass='on'] .cp-popup,
+  html[data-glass='on'] .dp-popup,
+  html[data-glass='on'] .plp-popup,
+  html[data-glass='on'] .sp-drawer,
+  html[data-glass='on'] .float-log,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.427 · .emoji-popup 已迁往浮层档 A（见上），此处只补 .tp-popup，不再保留 emoji */
+  html[data-glass='on'] .tp-popup,
+  html[data-glass='on'] .field-picker,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.413 · 降级组首页卡同步归 --surface 主组（与 .panel 同源，不再 --surface-3） */
+  html[data-glass='on'] .r-item,
+  html[data-glass='on'] .r-empty {
+    background: var(--surface);
+  }
+  /* 按钮与输入框都不在本组：二者已取消玻璃（见第四节），降级时无需再恢复。
+   * 若留在本组，会给原本 var(--surface) 的它们改成 --surface-2，反而变色。
+   * ★ Beta.388：.tab 同样摘出（与主组同步，见第四节 html[data-glass='on'] .seg-btn 段）。
+   *   降级组的选择器是 `html[data-glass='on'] .tab`（0-2-1），一样压过 .tab.active（0-2-0）：
+   *   若留在这里，开启「减少透明」后已选与未选会被**同时**刷成 --surface-2，
+   *   用户点名的"两卡看不出区别"在降级模式下原样复发。
+   *   ⇒ 材质只由 .tabbar 一层表达，.tab 的状态色（surface / transparent）不被任何一档覆盖。
+   *   摘出时不补任何替代色：非玻璃态下 .tab.active 已经是 --surface，未选是透明，
+   *   本来就是"降级"想要的实色结果，无需再改。 */
+  html[data-glass='on'] .toast,
+  html[data-glass='on'] .app-tip,
+  html[data-glass='on'] .fl-body,
+  html[data-glass='on'] .sp-visitors,
+  html[data-glass='on'] .sp-switch,
+  html[data-glass='on'] .cp-drop,
+  html[data-glass='on'] .tbl tr:hover td {
+    background: var(--surface-2);
+  }
+  html[data-glass='on'] .badge,
+  html[data-glass='on'] .chip,
+  html[data-glass='on'] .code,
+  html[data-glass='on'] .fcode,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.426 · 同上：四条轨道合并为 .pbar */
+  html[data-glass='on'] .pbar,
+  html[data-glass='on'] .top-item,
+  html[data-glass='on'] .src-pill,
+  html[data-glass='on'] .src-badge.remote,
+  html[data-glass='on'] .sp-vis-tag,
+  html[data-glass='on'] .tc-tag,
+  html[data-glass='on'] .sh-chip,
+  html[data-glass='on'] .draft-item,
+  html[data-glass='on'] .fstat,
+  html[data-glass='on'] .cchip,
+  html[data-glass='on'] .acct-row,
+  html[data-glass='on'] .cl-item,
+  html[data-glass='on'] .ii-sum,
+  html[data-glass='on'] .ii-ext,
+  html[data-glass='on'] .ii-thumb,
+  html[data-glass='on'] .ii-tag-hist,
+  html[data-glass='on'] .ii-scroll,
+  html[data-glass='on'] .runlog-box,
+  html[data-glass='on'] .ai-prompt-body,
+  html[data-glass='on'] .op-code,
+  html[data-glass='on'] .api-code,
+  html[data-glass='on'] .chain-status,
+  html[data-glass='on'] .tip-box,
+  html[data-glass='on'] .mac-box,
+  html[data-glass='on'] .sec-qa-box,
+  html[data-glass='on'] .oc-note,
+  html[data-glass='on'] .oc-mask,
+  html[data-glass='on'] .op-note,
+  html[data-glass='on'] .pwd-req,
+  html[data-glass='on'] .glass-row,
+  html[data-glass='on'] .dup-field code,
+  html[data-glass='on'] .rules,
+  html[data-glass='on'] .pack-origin,
+  html[data-glass='on'] .sum-item,
+  html[data-glass='on'] .df-chip,
+  html[data-glass='on'] .df-hd-col,
+  html[data-glass='on'] .df-img,
+  html[data-glass='on'] .tc-body,
+  html[data-glass='on'] .neg-ic-no,
+  html[data-glass='on'] .sr-count {
+    background: var(--surface-3);
+  }
+  html[data-glass='on'] .gate,
+  html[data-glass='on'] .boot-screen,
+  html[data-glass='on'] .db-error-screen {
+    background: var(--bg);
+  }
+  /* 一次性关掉所有 blur：不逐个列选择器，避免漏层。 */
+  html[data-glass='on'] * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  /* ★ Beta.349：FloatLog 全主题 blur，降级不能只靠上面那条 data-glass 限定 ★
+   *   非毛玻璃模式下 FloatLog 也带 blur；若只关 html[data-glass='on'] 的后代，
+   *   系统「降低透明度」时它仍会模糊，无障碍降级不闭合。故补一条不带前缀的规则。
+   *   !important 是必需的：组件 scoped 选择器带 [data-v-*]，特指度高于 .float-log，
+   *   不带 !important 压不住组件里的 backdrop-filter。 */
+  .float-log {
+    background: var(--surface);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .fl-body {
+    background: var(--surface-2);
+  }
+}
+
+/* ============================================================================
+   程序背景（Beta.345 重定）
+   ────────────────────────────────────────────────────────────────────────────
+   用户要求（原话）：「非毛玻璃模式下背景应当纯色，毛玻璃模式下所有组件背景
+   进行毛玻璃改造」。
+
+   ① 非毛玻璃模式 → 纯色
+      Beta.339~344 一直是 --bg-gradient：两枚 accent 光晕 + 三段线性渐变。
+      用户明确要「纯色」，故改为 var(--bg) 单色（各主题各取自己的 --bg，
+      保留主题区分度：light #f4f5f7 / dark #101216 / wire #ffffff / cs16 #4c5844 …）。
+
+   ② 毛玻璃模式 → 背景必须**有内容可糊**，否则玻璃等于半透明色块
+      这是本轮最关键的可读性判断：backdrop-filter 只模糊「背后的东西」。
+      若毛玻璃模式下背景还是一张纯色，卡片模糊出来仍是一片同色 ——
+      用户会觉得「开了毛玻璃但看不出来」，等于白开。
+      故毛玻璃模式改用一个独立的固定定位光晕层（--bg-glass-radial + body::after）：
+      纯色底 + 两枚**极淡**主题色光晕，再叠 body::before 的缓慢流光。
+      光晕只做「明度起伏」，不做「彩色装饰」，保证其上文字对比度不塌。
+
+   ③ 为什么不用 background: var(--bg) 直接覆盖 body
+      body 的 background 由 base.css 声明（--bg-gradient + attachment: fixed）。
+      Beta.344 之前 --bg-gradient 是「两光晕 + 线性渐变」；现在拆成两个变量：
+        · 非毛玻璃：--bg-gradient = var(--bg)（纯色）
+        · 毛玻璃：  --bg-gradient = 纯色底 + 淡光晕（下面 html[data-glass] 段覆盖）
+      这样 base.css 一行都不用改，仍只有「background: var(--bg-gradient)」单一来源，
+      也保留了 background-attachment: fixed（毛玻璃的必要前提：背景不随滚动）。
+   ============================================================================ */
+:root {
+  /* 非毛玻璃模式：纯色。用户原话「背景应当纯色」。 */
+  --bg-gradient: var(--bg);
+  /* 毛玻璃模式的淡光晕（覆盖用）。默认无光晕，仅在 data-glass=on 时给出。
+   * 消费点是 body::after（见上方 html[data-glass='on'] 段），**不进 body 的 background** ——
+   * body 一旦有 background-image 就成了 Backdrop Root，全站玻璃会一起失效。 */
+  --bg-glass-radial: none;
+}
+
+/* ============================================================================
+   九、仅搜索窗关闭流光层（Beta.356）
+   ────────────────────────────────────────────────────────────────────────────
+   用户问：「为什么全局搜索窗的背景流光比主窗口的浓？」
+
+   根因（不是颜色不同，是**同一套规则在小视口里的几何放大**）：
+     · body::before 是 position:fixed; inset:-18% 的六点彩色流光层，
+       光斑半径用百分比（32% 27% 等）相对这个盒、模糊固定 blur(40px)、opacity 0.88；
+     · body::after 是两枚固定 px 光晕（1100×620 / 900×500）+ 漂移。
+   搜索窗 760×600 比主窗 1280×840 小得多 → -18% 盒更小，百分比光斑被压进
+   更小面积、叠加 alpha 更集中；40px 模糊与 1100px 光晕在小视口相对更大；
+   搜索窗内容 / 玻璃卡片遮挡少，流光裸露面积更大。收窄只会更明显。
+
+   处理（用户拍板 q-2「搜索窗关掉流光」）：两层都 display:none，搜索窗回到
+   纯色 --bg 底 + 卡片玻璃，观感与主窗非毛玻璃态一致。
+   ★ 只在 data-win='search' 且 data-glass='on' 时生效 ★
+     · data-win 由 src/main.js 从 windowMode.js 的 WINDOW_MODE 写入（单一来源）；
+     · 非毛玻璃模式本就是纯色 --bg-gradient，没有流光层，无需多一条规则；
+     · 主窗 / 托盘窗不带 data-win='search'，观感一字不改（反向锁见契约测试 §4）。
+   ============================================================================ */
+html[data-win='search'][data-glass='on'] body::before,
+html[data-win='search'][data-glass='on'] body::after {
+  display: none;
+}
+
+/* ── 页面级基线：--pg-* 快照 ──
+ *
+ * 【为什么需要这一层间接】
+ *   复位段想写 `--text: var(--text)`，但那是自引用 —— 浏览器实测（Chromium 141）
+ *   直接把该变量当成无效值（computed 为空串），color 退回初始的黑色，
+ *   比不修还糟。`revert` 也不行：它把本元素上的声明撤回到「继承值」，
+ *   而继承值恰好就是侧栏重绑后的错值，实测拿到 #eeeeee（深底用的浅字）。
+ *   故必须有一个**不同的变量名**存页面级值 —— 这就是 --pg-*。
+ *
+ * 【为什么放在这里（文件末尾偏前），而不是 :root 顶部】
+ *   --pg-* 的取值是 `var(--text)`，解析时用的是**同一元素上**的 --text。
+ *   它必须写在所有主题块**之后**，否则抓到的是上一个主题块的值（实测：
+ *   放在最前面时会抓到 light 的 #111，而不是当前主题的 #222）。
+ *   本文件的结构是「各主题块 → 侧栏/浮窗段」，新增主题块时请仍在
+ *   「浮窗复位段」之前插入，有契约测试守着这条顺序。
+ *
+ * 【值为什么不写死】写死等于在主题层复制一份调色板，八套主题各维护一遍 ——
+ *   正是本段要避免的那种清单。快照的形式是「换名不换源」。 */
+:root {
+  --pg-text: var(--text);
+  --pg-text-2: var(--text-2);
+  --pg-text-3: var(--text-3);
+  --pg-border: var(--border);
+  --pg-border-strong: var(--border-strong);
+  --pg-btn-ghost-hover: var(--btn-ghost-hover);
+}

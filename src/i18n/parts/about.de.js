@@ -1,0 +1,56 @@
+export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · 索引追溯：软件说明→帮助文档改名 + 文案纰漏修正，本域批量改动由本行承载。 */
+  logoChar: '档',
+  title: 'Über',
+  subtitle: 'ChillDoc · Offline-Dokumentenerfassungs-Workstation',
+  appName: 'ChillDoc',
+  testBadge: 'Testversion Test',
+  testSuffix: ' (Test)',
+  desc: 'ChillDoc ist eine Offline-Dokumentenverwaltungs-Workstation: Dokumente werden in der zweistufigen Archivierung „Bereich → Kategorie“ organisiert, ergänzt durch globale Tags und benutzerdefinierte Felder für die strukturierte Erfassung. Unterstützt werden Versionsverlauf, Volltextsuche, lückenlose Audit-Kette und AES-256-GCM-Transparenzverschlüsselung; im selben Netzsegment ist schreibgeschützte Freigabe möglich, Dokumente lassen sich außerdem als Paket offline migrieren. Alle Daten werden lokal gespeichert, ohne integrierte Netzwerk- oder Telemetriefunktionen.',
+  guideTitle: 'Hilfe',
+  guideDesc: 'Funktionen und Nutzungsanleitung anzeigen',
+  sponsorTitle: 'Projektinitiator',
+  sponsorAvatar: '粤',
+  sponsorName: '粤威通（东莞）科技有限公司',
+  sponsorNameEn: 'YueWeiTong (Dongguan) Technology Co., Ltd.',
+  leadTitle: 'Entwicklungsleiter',
+  leadAvatar: '叶',
+  leadDesc: 'Vibe-Coding-Leiter · Softwareprojekt erstellt am 20. August 2026',
+  envTitle: 'Laufzeitumgebungsversion',
+  appVerLabel: 'Anwendungsversion',
+  resTitle: 'Referenzierte Ressourcen (Open-Source-Komponenten)',
+  resTiptap: 'Kern des Rich-Text-Editors (ProseMirror-Wrapper)',
+  resAntdIcons: 'Icon-Bibliothek (Quelle gefüllter Icons)',
+  resLucide: 'Icon-Bibliothek (Quelle von Kontur-Icons)',
+  resElectron: 'Plattformübergreifendes Desktop-App-Framework',
+  resVue: 'Progressives Frontend-Framework (Darstellungsschicht)',
+  resVite: 'Frontend-Build-Tool',
+  resSql: 'WASM-Eingebettete Datenbank (Datenschicht)',
+  resSanitize: 'HTML-Whitelist-Bereinigung im Hauptprozess',
+  resPurify: 'Zweiter XSS-Schutz auf Renderer-Seite',
+  toolsTitle: 'Hilfswerkzeuge',
+  toolsAI:
+    'KI-Tool: WorkBuddy (autonomer KI-Agent, treibt alle folgenden Tools für den gesamten Entwicklungsablauf an)',
+  toolsAIScope:
+    '— Anforderungszerlegung, Codegenerierung, Build & Paketierung, Verifikations-Screenshots, Dokumentation',
+  toolsModels: 'KI-Modelle: GLM5.2 · GLM5.3 · Hunyuan3 · Deepseek-V4.1-Flash · Space-Bunny · Step-5-Preview',
+  toolsDev: 'Entwicklung & Debugging (KI-gesteuert): VS Code · Vite DevServer (Hot Reload)',
+  toolsPack: 'Paketierung & Verteilung (KI-gesteuert): electron-builder (NSIS-Installationspaket)',
+  toolsGit: 'Versionsverwaltung (KI-gesteuert): Git',
+  legalTitle: 'Erklärung',
+  privacyTitle: 'Daten & Datenschutz',
+  privacyL1: 'Die Datenbank (eine einzelne SQLite-Datei) wird unabhängig in einem lokalen Verzeichnis gespeichert;',
+  privacyL2: 'keinerlei Telemetrie oder Netzwerkverhalten; das Programm enthält keine Cloud-Synchronisierung.',
+  licenseTitle: 'Lizenzvereinbarung',
+  licenseL1:
+    'Diese Software darf kostenlos ausschließlich für persönliches Lernen, Forschung oder nichtkommerzielle Zwecke verwendet werden; es wird keinerlei ausdrückliche oder stillschweigende Garantie gewährt.',
+  licenseL2:
+    'Der Quellcode dieser Software unterliegt der Lizenz CC BY-NC-SA 4.0 (Creative Commons Namensnennung – Nicht kommerziell – Weitergabe unter gleichen Bedingungen 4.0 International).',
+  licenseL3:
+    'Bei nichtkommerzieller Nutzung ist das freie Kopieren, Modifizieren und Verbreiten gestattet, sofern „ChillDoc“ genannt und abgeleitete Werke unter derselben Lizenz weitergegeben werden.',
+  licenseL4:
+    'Open-Source-Komponenten von Drittanbietern (Electron / Vue 3 / Vite / sql.js / sanitize-html / DOMPurify usw.) werden gemäß ihren jeweiligen Lizenzbedingungen verwendet und unterliegen nicht der Lizenz dieser Software.',
+  contactTitle: 'Fehler & Vorschläge',
+  contactBody: 'Bei Fehlern während der Nutzung oder Funktionsvorschlägen wenden Sie sich bitte an:',
+  contactMailLabel: 'E-Mail: '
+};

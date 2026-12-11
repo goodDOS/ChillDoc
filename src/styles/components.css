@@ -1,0 +1,985 @@
+/* ============ 复合 UI 模式层 ============
+ * 与 base.css 的分工：
+ *   - base.css       原子级通用件（.btn / .card / .input / .badge / .chip / .tbl …）
+ *   - components.css 由原子件组合而成的「复合模式」，跨多个组件复用
+ *
+ * 收录标准：同一套类名/声明在 ≥2 个组件里重复定义。
+ * 类名与原组件内联样式保持一致，组件侧只需删除重复定义，
+ * 差异部分继续用组件 scoped 样式覆盖（scoped 特异性更高，天然生效）。
+ *
+ * 本层已收录（按加入顺序）：
+ *   .sec / .kv(.--form/.--split/.--flush/.--compact) / .btns / .seg / .pwd-row /
+ *   .gate(.gate-card-wrap/.gate-card/.gate-logo/.gate-titlebar) / .err / .dim.warn /
+ *   .fc-title / .empty-row(.center/.pad/.pad-lg) / .share-flag / .lift / .acct-row /
+ *   .region-dot / .switch input / .warn-box(.--warn) / .post-block(.--table/.--flush) +
+ *   正文模块间距变量（--post-pad-* / --tbl-cell-pad-x）
+ *
+ * ★ 新增复合模式务必同步删净组件内同名规则 ★
+ *   scoped 的 [data-v-*] 特异性 (0,2,0) 高于本层 (0,1,0)，
+ *   残留的旧规则会静默获胜，使此后对本层的修改「改了不生效且无任何报错」。
+ */
+
+/* ============ 正文模块的间距契约（单一来源） ============
+ *
+ * 【为什么要有这组变量】
+ *   「同一篇文档」会在三个地方被显示：文章页（查看态）、两种预览弹层、局域共享详情页。
+ *   三处此前各自硬编码内边距，值都不一样：
+ *     · 文章页正文 .body-card     → 4px 18px 14px
+ *     · 文章页字段表 .fld-card    → **一分都没有**（.card 本身不带 padding）
+ *     · 共享页字段表 .pr-fields   → 6px 18px 14px
+ *     · 共享页正文 .pr-body       → 16px 18px
+ *     · 预览弹层 .pv-sheet        → 14px 16px
+ *   结果同一份内容在文章页紧凑、在共享页松垮，用户会怀疑哪一页才是真的。
+ *
+ * 【基准：文章页】用户明确要求「以正文页面为准」，故取它的 4 / 18 / 14。
+ *
+ * 【为什么字段表要减掉 10px】
+ *   表格单元格自带 .tbl td 的 10px 左右内边距，正文段落没有。
+ *   若两者容器 padding 都取 18px，字段名会落在 28px、正文首字落在 18px ——
+ *   差一整格，肉眼就是"两块内容左边没对齐"。所以字段表容器取 18-10=8px，
+ *   由 td 的 10px 补齐，两者首字同在 18px。
+ *   （减的是 --tbl-cell-pad-x，不是魔法数字；改 td padding 时这里自动跟随。）
+ */
+:root {
+  --post-pad-y: 4px; /* 块内上留白 */
+  --post-pad-x: 18px; /* 左右留白 = 正文首字位置 */
+  --post-pad-b: 14px; /* 块内下留白 */
+  --tbl-cell-pad-x: 10px; /* 与 base.css 的 .tbl td padding 左右值保持一致 */
+}
+/* 正文块（文章页 .body-card / 共享页 .pr-body）：文字起点 = --post-pad-x */
+.post-block {
+  padding: var(--post-pad-y) var(--post-pad-x) var(--post-pad-b);
+}
+/* 字段表块（.fld-card / .pr-fields）：自身少 10px，由单元格补齐对齐 */
+.post-block--table {
+  padding: var(--post-pad-y) calc(var(--post-pad-x) - var(--tbl-cell-pad-x)) var(--post-pad-b);
+}
+/* 无外框的块（预览弹层的 .pv-sheet 内）：留白由 sheet 统一给，这里不再叠加 */
+.post-block--flush {
+  padding: 0;
+}
+
+/* ---------- 设置区块（8 个 settings/*Section 复用） ---------- */
+.sec {
+  padding: 18px 20px;
+}
+/* 标题常与 .badge / Icon 并排，统一 flex 垂直居中，避免基线错位 */
+.sec h3 {
+  font-size: 15px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- 键值信息表（6 处复用） ---------- */
+.kv {
+  --kv-label-w: 130px;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.kv-row {
+  display: flex;
+  gap: 14px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.kv-row:last-child {
+  border-bottom: none;
+}
+/* 仅锚定首列标签：用 > span:first-child 而非 .kv-row span，
+   否则会误伤行内嵌套的 span（如单位「篇」、开关滑块 .ball） */
+.kv-row > span:first-child {
+  width: var(--kv-label-w);
+  color: var(--text-2);
+  flex: none;
+}
+.kv-row code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+/* 变体：表单控件行（垂直居中、留白更足） */
+.kv--form .kv-row {
+  padding: 12px 14px;
+  align-items: center;
+}
+/* 变体：标签左 / 控件右，两端对齐 */
+.kv--split .kv-row {
+  padding: 12px 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+/* 变体：紧凑信息行（贴合卡片、字号更小，用于「关于」页规格表） */
+.kv--flush {
+  margin: 0;
+}
+.kv--compact .kv-row {
+  padding: 7px 12px;
+  font-size: var(--fs-sm);
+}
+.kv--compact .kv-row code {
+  font-size: inherit;
+  word-break: normal;
+}
+
+/* ---------- 按钮组（3 处复用） ---------- */
+.btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+/* ---------- 分段切换器（2 处复用） ---------- */
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.seg-btn {
+  border: none;
+  background: var(--surface);
+  padding: 6px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-2);
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+}
+.seg-btn + .seg-btn {
+  border-left: 1px solid var(--border);
+}
+.seg-btn.on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* ---------- 输入框 + 文字按钮并排行：控件等高（单一来源） ----------
+ * ★ CloseBook.402：用户原话「填写框与按钮不等高」。截图里「主机名称」输入框
+ *   比「保存」按钮高一截。根因（chromium 实测计算值）：
+ *     · .input          padding 7px / font 14px → 38.4px
+ *     · .btn-sm         padding 4px / font 12px → 29.2px
+ *     · .btn            padding 7px / font 13px → 36.4px
+ *   行容器写 align-items:center，于是各自保留自己的高度，差 9.2px。
+ *
+ * 为什么用 stretch 而不是写死 height：
+ *   「等高」的本质是「让按钮跟着输入框走」，输入框的 padding / 字号是各主题、
+ *   各页面可调的（例如 LanShare 的 .src-auth-input 是 5px 内边距，SearchFilters 的
+ *   .q 是 10px）。任何写死的 34px / 36px 都会在另一处再次错开，又回到打地鼠。
+ *   align-self:stretch 让文字按钮拉伸到容器高度，容器高度由自然最高的输入框决定，
+ *   零硬编码、随主题自适应，且状态切换（禁用 / loading）不会改变尺寸。
+ *
+ * ★ 只让文字按钮 stretch：.btn-icon 必须保持 32×32 正方形（ui-theme-rules 第 8 条），
+ *   拉伸它会变成长条并破坏纯图标按钮的尺寸契约；下拉、标签等非按钮子项保持居中。
+ *   实测（dark, 标签定宽 flex:none）：input 38.4px / .btn-sm 38.4px / 标签 19.2px 居中。
+ *
+ * 举一反三排查结论（哪些行接入、哪些不接入及理由）见 验收清单-CloseBook.402 第二节。 */
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.field-inline > .btn,
+.field-inline > .btn-sm {
+  align-self: stretch;
+}
+.field-inline > .input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- 令牌显示：值 + 复制 + 重置，一体式组合控件（单一来源） ----------
+ * ★ CloseBook.402：用户示意结构是「一个带边框的整体，左半完整值，右侧两个文字
+ *   按钮，竖线分隔，三者等高」。此前四种令牌显示各写一套，且一次性新码连复制
+ *   入口都没有。这里收成 .token-field，调用方只剩 <TokenField> 一行。
+ *
+ * · align-items:stretch 让值区与按钮等高（按钮是文字按钮，不是 32×32 图标钮，
+ *   拉伸不会破坏正方形契约）；值区 flex:1 min-width:0，按钮 flex:none，
+ *   框宽固定、长令牌在框内横向滚动，不把按钮挤走。
+ * · ★ CloseBook.403：值区从「折行」改为「定宽单行 + 横向滚动」——
+ *   用户原话「令牌框宽度不变，长文在框内，就像输入框宽度不变，内部长文可以往后拉选」。
+ *   折行（normal + overflow-wrap:anywhere）会把 64 位 hex 撑成两行、框高随内容变；
+ *   改成 nowrap + overflow-x:auto 后框高恒定、长文在框内横向拖选（user-select:all
+ *   保留，点一下整串选中）。这正是「输入框宽度不变、内部长文往后拉」的行为。
+ *   上一轮证伪的 ellipsis 仍不用：横向滚动能看全每一位，省略号做不到。
+ * · 重置是破坏性动作（对端全部失效），故按钮给 hover / focus-visible / disabled
+ *   三态，且文案由调用方传完整语义，不用图标省略。 */
+.token-field {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+  min-width: 0;
+}
+.tf-value {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+  /* CloseBook.403：定宽单行 + 横向滚动（宽度不变、长文在框内往后拉选）。
+   * 不再折行（normal+anywhere+break-all 会把框撑高），高度恒定；
+   * overflow-y:hidden 防横向滚动条挤出纵向滚动；user-select:all 保留整串选中。 */
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.tf-act {
+  flex: none;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  padding: 0 12px;
+  font-size: 12px;
+  font-family: inherit;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+}
+.tf-act:hover {
+  background: var(--btn-ghost-hover);
+  color: var(--text);
+}
+.tf-act:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.tf-act:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* 强调变体：一次性操作码（11 位）要一眼看清并抄下，字号放大但结构不变 */
+.tf-hero .tf-value {
+  font-size: 22px;
+  letter-spacing: var(--tracking-code);
+  padding: 12px 16px;
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-act {
+    transition: none;
+  }
+}
+
+/* ---------- 密码输入 + 右侧显隐切换（3 处复用） ---------- */
+/* Beta.285 起 .input:focus 不再画外扩辉光（只换边框色），
+ * 所以这里原先「左右各留 4px 内边距容纳辉光」的 padding+负 margin 已撤除。
+ * 撤除后密码框与同容器其它输入框左右严格对齐，宽度也恢复一致。
+ * 定位与右侧眼睛按钮的位置不受影响：眼睛是 absolute + right:8px，相对本容器的 padding box，
+ * 而容器现在与普通输入框同宽，眼睛按钮的落点恰好回到"输入框内右边缘"这一原始设计。 */
+.pwd-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pwd-row .input {
+  flex: 1;
+  padding-right: 38px;
+}
+.pwd-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-2);
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  /* Beta.291：hover 变色补过渡 */
+  transition: color 0.12s ease;
+}
+.pwd-eye:hover {
+  color: var(--accent);
+}
+
+/* ---------- 门禁页（登录 UserGate / 解锁 UnlockGate 复用） ---------- */
+/* 外观与布局一并收录在此，组件侧不再重复定义。
+ * 删净组件内同名规则是硬性要求：scoped 的 [data-v-*] 特异性 (0,2,0) 高于本层 (0,1,0)，
+ * 残留的旧规则会静默获胜，使此后对本层的修改「改了不生效且无任何报错」。 */
+.gate {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* ★ position: relative 是给门页内部绝对定位元素当包含块 ★
+   *   Beta.348 第十七节在右下角加了语言下拉（UserGate.vue 的 .gate-lang）。
+   *   若不声明定位，absolute 会以**初始包含块（视口）**为基准 —— 现在因为
+   *   .gate 恰好就是 100vh 全屏根节点，看着完全正确，但这是靠巧合：
+   *   一旦 .gate 被嵌进别的容器、或将来出现第二个门禁页变体，语言项就会
+   *   整体飘到视口右下角而不是门页右下角，且不报错、不崩，最难查。
+   *   与 .gate-card-wrap 无关（它是 flex 子项，不参与 absolutely 定位链）。 */
+  position: relative;
+  background:
+    radial-gradient(600px 300px at 20% 10%, var(--accent-weak), transparent),
+    radial-gradient(600px 300px at 85% 90%, var(--accent-weak), transparent), var(--bg);
+  /* ★ Beta.288：登录/解锁门禁页渐显（与 .app-shell 同款）。
+   *   Beta.297：不能用 both（会破坏遮罩模糊采样）；2026-11-05 起统一用 backwards ——
+   *   只在起播前应用 from（避免首帧闪一下、动画看不见），结束后不保留合成状态。
+   *   完整说明见 base.css .app-shell 的注释。 */
+  animation: app-fade-in 0.36s ease-out backwards;
+}
+/* 卡片外层：承担横向居中与滚动。flex:1 + min-height:0 让长表单（注册模式）在卡片内滚动
+ * 而顶栏固定不动。no-drag 是因为它铺满顶栏下方全区，不豁免会挡住整块内容区的点击。
+ *
+ * ★ scrollbar-gutter: stable 与 align-items: center 是【一对】，必须同时存在 ——
+ *   本容器有 overflow-y: auto，滚动条出现时内容盒会窄 8px：
+ *   · 只有 center、没有 gutter → 居中基准左移 4px，卡片在滚动条出现/消失时左右跳（Beta.164 实测 Δ=-4px）；
+ *   · 只有 gutter、没有 center → 卡片永久贴左（Beta.164 首次交付就是这个样子，视觉上明显是坏的）；
+ *   · 两者齐备 → 内容盒宽度恒定，居中基准不动，Δ=0px 且卡片真正居中。实测 Δ=0px（探针 T9b）。
+ *   gutter 的代价：无滚动条时右侧也预留 8px，故卡片中心比「无 scrollbar 的居中」偏左 4px
+ *   （1280 宽窗口下中心 636 而非 640）—— 4px 肉眼不可辨，换取「永不跳」。
+ *   删掉任一条都会退回上述两个坏状态之一，S35/S36 与 T9b 锁死。
+ *
+ * 【不要用 ::-webkit-scrollbar { display: none } 或 overflow: overlay 来「消除缩进」】
+ *   实测（探针 T9d-T9f）：display:none 后 clientWidth 仍比 offsetWidth 少 8px，
+ *   「滚动条不占宽」的前提根本不成立，反而会引入新的 8~9px 跳变；
+ *   overlay 虽能让占宽归零，却会让滚动条浮在内容之上，与右上角「缩放」按钮产生 20px 重叠。 */
+.gate-card-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 16px 24px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  -webkit-app-region: no-drag;
+}
+.gate-card {
+  --gate-card-w: 440px; /* 默认取口令卡宽度；登录页在组件内覆盖为 420px */
+  margin: auto 0; /* 纵向居中（flex column 下 auto 只作用于上下） */
+  width: var(--gate-card-w);
+  max-width: 100%; /* 窄窗口兜底：可用宽度已由 .gate-card-wrap 的 padding 限定 */
+  flex-shrink: 0; /* 防长内容把卡片压扁 */
+  padding: 30px 30px 26px;
+  text-align: center;
+}
+/* 26px 是「方块内放图标」的基线；登录页放汉字「档」，在组件内覆盖为 25px + 加粗（字形光学修正，
+ * 与图标形态的视觉重心不同）。两者不统一是刻意的，不是漂移。 */
+.gate-logo {
+  width: 58px;
+  height: 58px;
+  border-radius: var(--radius-lg);
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 26px;
+}
+.gate-card .sub {
+  color: var(--text-2);
+  font-size: 12px;
+  margin: 6px 0 18px;
+}
+
+/* ---------- 门禁页顶栏（登录 UserGate / 解锁 UnlockGate 复用） ----------
+ * 刻意不复用 .titlebar：后者带 grid-area:tb，是 .app-shell 栅格的专属槽位，
+ * 在门禁页的 flex 列里该属性会静默失效（不报错、不布局），属于「能跑但语义错位」的伪复用。
+ * 本类与 .titlebar 共享全部视觉契约，改其中一个务必同步另一个：
+ *   44px 高 / var(--titlebar-bg) 底 / 1px var(--border) 下边 / -webkit-app-region: drag / 左内边距 12px
+ * 标记结构（<BrandMark /> + .tb-spacer + .gate-winctrl + <WindowControls />）见
+ * src/components/GateTitleBar.vue —— 两页顶栏已抽为同一组件，不再各自复制那段标记。
+ * .gate-winctrl 是该组件的内部实现细节，留在其 scoped 内，不进本层。 */
+.gate-titlebar {
+  flex-shrink: 0;
+} /* 定位层；外观来自 base.css 的 .titlebar-skin */
+
+/* ---------- 状态提示文本（3 处复用） ---------- */
+.err {
+  margin-top: 12px;
+  color: var(--danger);
+  font-size: 12px;
+}
+/* --warn 与 --c-orange 在三套主题下取值一致，统一收敛到语义色 */
+.dim.warn {
+  color: var(--c-orange);
+}
+
+/* ---------- 列表计数行（文档列表 / 搜索 / 回收站 / 局域网共享 复用） ----------
+ * 四处原来各写一份 margin / 字号 / 色阶，其中两处还多抄了 flex + space-between
+ * （容器里只有一个子元素，那三条本就不起作用）。这里只保留四处**真正的共同语义**：
+ * 竖直间距、小字号、次要色，以及「数字用正文色强调」。
+ * 不写 display:flex —— 搜索页这一行内部是文本节点 + span，变 flex 会把一句话拆成多个
+ * 匿名项再按 space-between 撑开，排版反而坏掉。
+ * 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.442 · 四页重复的计数行样式上收一处（四处只挂类） */
+.list-meta {
+  margin: 14px 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.list-meta b {
+  color: var(--text);
+}
+
+/* ---------- 提示框（数据设置 / 安全设置 / 清理设置 复用） ----------
+ * .tip-box 本体原来只在三个 settings 组件里各写一份 scoped，而 themes.css 早已按
+ * 「全局类」给它配了 cs16 / forest / latte / aqua 与毛玻璃覆盖 —— 主题层认它，
+ * 全局却没有定义，这本身就是两处维护同一件事。现收到这里，三个组件不再各写。
+ * 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.442 · .tip-box 三份合一 */
+.tip-box {
+  margin-top: 14px;
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.tip-box b {
+  display: block;
+  margin-bottom: 4px;
+}
+.tip-box code {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+/* ---------- 设备地址对照框（重绑 MAC 弹窗 / 登录页身份卡 复用） ----------
+ * 两处原来逐字相同（只有 margin 差 4px），都靠 scoped 各写一份；
+ * themes.css 同样早已按全局类给它配了毛玻璃覆盖。现收一处，间距统一取 14px。
+ * 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.442 · .mac-box 两份合一 */
+.mac-box {
+  text-align: left;
+  font-size: 12px;
+  background: var(--surface-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin: 14px 0;
+}
+.mac-box div {
+  display: flex;
+  justify-content: space-between;
+  /* 两处原值只差这一条（重绑弹窗有、登录页没有）；单行地址垂直居中更稳，统一取有 */
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+}
+.mac-box b {
+  color: var(--text-2);
+  font-weight: var(--fw-medium);
+}
+/* 值：重绑弹窗用 <code>，登录页用 <span>，两者是同一语义（等宽的设备地址） */
+.mac-box span,
+.mac-box code {
+  color: var(--text);
+  font-family: var(--font-mono);
+}
+/* ---------- 警示框（数据设置 / 解锁页 / 用户选择页 复用） ----------
+ * 此前 DataSection、UnlockGate、UserGate 各写一份，三处字号 12.5 / 11 / 11，
+ * 边框色分别是 danger / warn 混用 —— 同一语义在不同页面长得不一样。
+ * 收敛为单向：危险操作后果用默认（--danger），仅"提示性"场景加 .warn-box--warn。 */
+.warn-box {
+  text-align: left;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--danger);
+  background: var(--danger-weak);
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.warn-box b {
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.warn-box span {
+  color: var(--text-2);
+}
+.warn-box--warn {
+  border-color: var(--warn);
+  background: var(--surface-2);
+}
+.warn-box--warn b {
+  color: var(--warn);
+}
+
+/* ---------- 区块小标题（PostView 字段卡片 / VersionHistory 历史版本 复用） ---------- */
+.fc-title {
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-base);
+  padding: 12px 0 8px;
+}
+
+/* ---------- 折叠开关（区块展开/收起，全局唯一来源） ----------
+ * CloseBook.401 从 SearchFilters 的 .sf-c-toggle 上收，供 CollapseToggle.vue 复用。
+ *
+ * 用户原话：「分区页的各字段统计卡片折叠按钮与全局搜索筛选的折叠按钮同设计」。
+ * 此前两处各长一套：这里（纯箭头 / 40×26 / 透明底 / hover 变色 / 展开翻 180°），
+ * 分区页（整行可点 / 箭头在标题左侧 / 收起转 -90° / 右侧挂「展开·收起」文字 / 无 hover）。
+ *
+ * 取值理由：
+ *   · 40×26 —— 纯图标也要有够用的点击面（比 16px 图标大一圈），
+ *     又不至于变成一块「按钮」（用户要求去掉边框与文字）；
+ *   · 透明底 + hover 才给 --btn-ghost-hover —— 静态时它只是「卡片底部的一个箭头」；
+ *   · 只转 svg —— 转按钮会让 hover 底色块跟着旋，视觉上像块会翻的板子；
+ *   · 展开 180°（不是 -90°）：收起时箭头朝下表示「下面还有」，展开后朝上表示「可以收起」，
+ *     两态同一根轴，比 -90°（朝右）更容易理解。
+ * 布局定位（网格第几列、距离多少）留在各调用方，不在这里写死 —— 那是局部职责。 */
+.collapse-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    color 0.12s ease,
+    background 0.12s ease;
+}
+.collapse-toggle:hover {
+  color: var(--text);
+  background: var(--btn-ghost-hover);
+}
+/* 键盘焦点：base.css 无全局按钮 :focus-visible，显式给可见 outline */
+.collapse-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.collapse-toggle svg {
+  transition: transform 0.16s ease;
+}
+.collapse-toggle.open svg {
+  transform: rotate(180deg);
+}
+/* 关掉过渡但终态 / aria-expanded / 焦点仍正确 */
+@media (prefers-reduced-motion: reduce) {
+  .collapse-toggle svg {
+    transition: none;
+  }
+}
+
+/* ---------- 行内空态（列表/图表/日志无数据时的灰字提示） ----------
+ * 此前在 9+ 处各写一遍「内边距 + 字号 + color: var(--text-3)」：
+ *   LoginStats .lempty / RecentPosts .r-empty / SearchPage / SharePanel .sp-empty·.sp-off /
+ *   RegionNav .sb-empty / RegionView .f-empty / LogView .log-empty / LanShare .b-empty。
+ * 取值有 ±2px 微差但语义完全一致，故收敛到本层：公共部分（灰字）由本类承担，
+ * 各组件的内边距/字号/对齐差异用 scoped 覆盖（scoped 特异性更高，天然生效）。 */
+.empty-row {
+  color: var(--text-3);
+}
+.empty-row.center {
+  text-align: center;
+}
+.empty-row.pad {
+  padding: 12px;
+}
+.empty-row.pad-lg {
+  padding: 40px 16px;
+}
+
+/* ---------- 共享徽标（3 处复用：SharePanel 列表行 / RegionNav 导航 / RegionView 大区页标题） ----------
+ * 固定 14×14 绿框小图标，垂直居中，与旁边的 .region-dot（10×10 色块）同高对齐。 */
+.share-flag {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-green);
+}
+
+/* ---------- 大区色块（5 处复用：RegionNav 导航 / SharePanel 列表 / RegionView 标题 /
+ *             PostView 面包屑 / LanShare 浏览页） ----------
+ * 形制完全一致（圆角方块 + 主题色描边），仅尺寸随场景不同（10/11/12/16）。
+ * 底色由调用方内联绑 :style="{ background: xxx.color }" 注入，本层不管颜色。
+ * 尺寸统一走 --dot，未声明时默认 10px（导航与共享列表的默认档）。 */
+/* ---------- 标识色色块圆角（单一来源，Beta.363） ----------
+ * 10~16px 的小色块若沿用 --radius-sm(8px)，CSS 会把圆角钳到半宽 → 视觉上是正圆，
+ * 与「圆角方块」的形制注释自相矛盾。统一取 4px，明确为圆角方块。
+ * wire（线框）主题所有圆角归零，故覆盖为 0，保持方角语义。
+ * 注意：真正代表状态 / 交互的圆形控件（取色器拖动柄、状态圆点、滑条）不在此列，
+ * 它们继续用 border-radius:50%，不受本变量影响。举一反三时不得误改。 */
+:root {
+  --radius-dot: 4px;
+}
+[data-theme='wire'] {
+  --radius-dot: 0;
+}
+.region-dot {
+  width: var(--dot, 10px);
+  height: var(--dot, 10px);
+  border-radius: var(--radius-dot);
+  border: 1px solid var(--border);
+  flex: none;
+}
+
+/* ---------- 可点卡片 hover 抬升（文档卡片墙 PostCard / 最近更新 RecentPosts 复用） ----------
+ * 悬停时边框转主题色 + 上移 1px，给出「可点」的物理暗示。取值两处完全一致。
+ * 差异（RecentPosts 额外加 --shadow）由组件按需叠加，本类只锁公共交互契约。 */
+.lift {
+  transition:
+    border-color 0.12s,
+    transform 0.12s;
+}
+.lift:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* ---------- 登录/恢复页「当前账户」行（UserGate 选账户 / RecoverForm 顶部身份） ----------
+ * 展示头像 + 姓名 + 次要说明的整行卡片，两处逐字相同。
+ * .uinfo 三段（容器 flex:1 / b 姓名 / i 次要说明）一并收录，避免各写一遍。 */
+.acct-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  /* Beta.291：hover 变色（宿主 .user-row:hover 改边框+底色）补过渡，避免瞬时跳变 */
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+  /* 左对齐：本行是「头像 + 两行文字」的紧凑信息条，文字必须紧贴头像左缘。
+   * 宿主容器常带 text-align: center（如 .gate-card 居中布局），会继承进来把
+   * 姓名/ID 推到行中央，与左侧头像脱节 —— 视觉上就是「歪了」。 */
+  text-align: left;
+}
+.acct-row .uinfo {
+  flex: 1;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 fast-model）· Beta.466 · 名字+徽标同行防换行：
+ * 窄卡片（登录门 420px 内还有头像与清空按钮）下，「AI 测试」四字参与换行会把卡片撑高一倍；
+ * 名字过长用省略号收尾；徽标 inline-block + nowrap 恒不拆字。一条规则覆盖登录门/侧栏两处。 */
+.acct-row .uinfo b {
+  display: block;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acct-row .uinfo i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-3);
+}
+/* 注册顺序序号：单一定义，两处共用（登录门用户行 / 设置页账户表）。
+ * 同机多账户 MAC 与 IP 完全相同，序号是唯一能区分"这台机器上是谁"的线索，
+ * 故与 ID 同排显示、用强调色标出来；字号跟随宿主，不另设（序号是标识不是标题）。 */
+.seq-no {
+  font-style: normal;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent-weak) 70%, transparent);
+}
+
+/* ---------- 滑动开关：隐藏原生 checkbox ----------
+ * SharePanel（共享开关）与 RunlogSection（运行日志开关）都要「藏掉原生 checkbox、
+ * 保留可聚焦/可键盘操作，用视觉滑块表达开关态」。这条「隐藏」声明两处逐字相同，
+ * 故上收本层；尺寸/轨道/滑块外观两处规格不同，继续由各自 scoped 定义。
+ * ★ 组件侧必须删掉同名 .switch input 规则，否则 scoped 特异性更高会静默获胜。 */
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ---------- 滑动开关：全站唯一规格 ----------
+ * 此前这个控件有 4 份实现，互不同源：
+ *   · ThemeSection（毛玻璃开关）：42×24，<i> + ::before，自带一整套尺寸/动画
+ *   · RunlogSection：32×18，<span class="ball">
+ *   · ApiSection / AiCodeSection：<i>，但**没有任何样式** —— 视觉上等于空白，
+ *     只剩一个被隐藏的原生 checkbox（既有缺陷，本次一并修掉）
+ *   · SharePanel：<span class="slider"> 的绝对定位实现（抽屉内独立，保留）
+ *
+ * 用户 2026-11-05：「毛玻璃开关按钮应复用其它按钮代码」。
+ * 故把尺寸/轨道/圆钮/开态/焦点环收敛到这里，标记结构统一为：
+ *   <span class="switch" :class="{ on }"><input type="checkbox"><span class="ball"></span></span>
+ *
+ * 尺寸走 --sw-* 变量，需要大号时加 .switch-lg（42×24，用于标题+描述的大行）。
+ * ★ 组件侧不得再写 .switch / .ball 同名规则：scoped 的 [data-v] 特指度更高，
+ *   会静默压过本层，正是这 4 份实现长期不一致的原因。 */
+.switch {
+  --sw-w: 32px;
+  --sw-h: 18px;
+  --sw-pad: 2px;
+  --sw-ball: 14px;
+  --sw-shift: 14px;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: var(--sw-w);
+  height: var(--sw-h);
+  padding: var(--sw-pad);
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  vertical-align: middle;
+}
+.switch.switch-lg {
+  --sw-w: 42px;
+  --sw-h: 24px;
+  --sw-pad: 3px;
+  --sw-ball: 18px;
+  --sw-shift: 18px;
+}
+.switch .ball {
+  display: block;
+  width: var(--sw-ball);
+  height: var(--sw-ball);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+  transform: translateX(0);
+}
+.switch.on {
+  background: var(--accent);
+}
+.switch.on .ball {
+  transform: translateX(var(--sw-shift));
+}
+/* 键盘可达：原生 checkbox 已隐藏但仍在焦点序列里，焦点环画在圆钮上 */
+.switch input:focus-visible + .ball {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 自绘弹层的透明遮罩 + 弹出/收回动画（DatePicker / ColorPicker 复用） ----------
+ * 透明遮罩仅捕获「点击外部关闭」，不遮挡视觉（无背景色）；弹层进出动画
+ * （上方 4px + 缩放 .98 弹入/淡出）两处逐字相同，故上收本层。
+ * 组件侧以 <Transition name="pop-mask"> / <Transition name="pop"> 引用，
+ * 不得再各自定义同名的 -enter-active / -leave-active / keyframes。 */
+.pop-mask {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+}
+.pop-mask-enter-active {
+  transition: opacity 0.14s ease;
+}
+.pop-mask-leave-active {
+  transition: opacity 0.12s ease;
+}
+.pop-mask-enter-from,
+.pop-mask-leave-to {
+  opacity: 0;
+}
+
+/* Beta.383：关键帧收进 src/styles/animations.css 的 ax-pop-*（与 ctx / dd 同源）。 */
+
+/* ---------- 浮层族基础皮肤（CloseBook.435 收敛 · CloseBook.437 按形态分两档）----------
+ * 【模型：浮层只有两种形态，皮肤按形态分档，不按组件/轮次分】
+ *   · 面板档 panel —— 有标题栏 + 可滚动内容区的内容面板：
+ *       .sk-popup（皮肤浮窗）、.plp-popup（浏览记录浮窗）
+ *   · 菜单档 menu —— 一列动作项、无标题栏的操作菜单：
+ *       .ctx-menu（右键菜单 / 「更多」浮层 / 用户菜单），导出面板（.share-popup）直接挂它，
+ *       **不在这里另列一份** —— 同一档只有一份实现，数值不可能再分叉
+ *
+ * 【为什么 435 把 .plp-popup 并进 .share-popup 是错分类】
+ *   435 的依据是「同一套导出菜单两个落点」。但 PostListPopup 自 Beta.388 起
+ *   只剩浏览记录一种模式（收藏夹已改页面），它从来不是导出菜单，而是一个
+ *   有标题栏、有滚动列表、有待办条的内容面板。用户 2026-12-02：
+ *   「浏览记录浮窗应当使用皮肤浮窗的样式」。
+ *   ⇒ 分类依据是**形态**（有没有标题栏、内容是列表还是动作），不是「谁在哪一轮被谁改过」。
+ *     错分类的代价就是 435 那一版：浏览记录浮窗被迫跟导出菜单一样 8px 圆角 + 72% 厚玻璃，
+ *     而它本来该和皮肤浮窗一模一样（12px 圆角 + 22% 极透玻璃）。
+ *
+ * 面板档五项与 .sk-popup 原值逐项相同（radius / 无外 padding）；
+ * 菜单档不在本文件定义：唯一出处是 ContextMenu.vue 的 `.ctx-menu`（半径 / 4px 内距 / 项高 30）。
+ * 任何一项分叉，用户看到的都是「这个卡片跟那个不一样」。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.435 · 新增浮层族基础皮肤单一出处（导出菜单这类卡片统一走这里） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.437 · 按形态分两档：面板档 .sk-popup + .plp-popup，菜单档 .share-popup；组件侧零皮肤 */
+.sk-popup,
+.plp-popup {
+  /* 面板档：与皮肤浮窗逐项同值 —— 浏览记录浮窗因此和它是同一个东西，不是两种观感 */
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  /* 面板档没有外 padding：内容区自己给 12px（.sk-body / .plp-body），
+     标题栏与滚动条才能贴边，和皮肤浮窗的骨架一致。 */
+  padding: 0;
+  box-sizing: border-box;
+  transform-origin: top left;
+}
+/* 菜单档：动作菜单（导出）——项高固定、无标题栏，圆角与内边距比面板档收紧一档 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.435 · 导出菜单的皮肤在此单列（五项与 .ctx-menu / .dd-popup 同值） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.440 · 用户「导出卡片应当使用更多浮窗同一样式」→ 删除本段第二份菜单皮肤。导出面板（ShareMenu 的 .share-popup）改为**同时挂 .ctx-menu**，底 / 描边 / 圆角 / 阴影 / 内距 / 项高 / 高亮 / wire / 毛玻璃档位全部由那一份实现给出；此处只留一句说明，不再有规则体 —— 没有第二份，就不会再分叉。 */
+/* wire：面板档方角 + 加粗描边（线框语汇）。原先分散写在 SkinPopup / PostListPopup
+   各自的 scoped 样式里，是同一件事的两份来源 —— 面板档的一部分，收回这里。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.437 · wire 方角特例从两个组件上收到面板档一处（组件侧不再有主题分支） */
+[data-theme='wire'] .sk-popup,
+[data-theme='wire'] .plp-popup {
+  border-width: 1.2px;
+  border-radius: 0;
+}
+
+/* ---------- 控件浮层档（CloseBook.442 收敛）----------
+ * 【形态】无标题栏、内容是一整个自绘控件（色板 / 日历 / 时间列 / 表情网格），
+ *   既不是「有标题栏的内容面板」，也不是「一列动作的菜单」—— 这是第三种形态。
+ * 【为什么单独一档而不是并进面板档】面板档的 `padding: 0` 是为了让标题栏与滚动条贴边；
+ *   控件浮层没有标题栏，内距由各控件自己决定，硬并进去反而要再写一条 padding 覆盖。
+ * 【收敛前】.cp-popup / .dp-popup / .tp-popup / .emoji-popup 四个组件各自 scoped
+ *   写了一遍**逐字相同**的 7 条（底 / 字色 / 描边 / 圆角 / 阴影 / 不可选中 / 变换原点），
+ *   外加三份相同的 wire 方角特例 —— 改一处配色要改四处，漏一处就是「这个弹层跟别人不一样」。
+ * 【现在】四处只挂 .pop-sheet，皮肤只在这里定义一份。
+ * 【两条踩过的坑，随皮肤一并收到这里】
+ *   1. **给实底，不给半透明**：--glass-fill-float 早已在 :root 定义，
+ *      `var(--glass-fill-float, var(--surface))` 的回落永不触发 —— 关掉毛玻璃时
+ *      仍是 22% 半透明且没有 blur。毛玻璃态交给 themes.css 的浮层档 A 覆盖。
+ *   2. **本档不写 backdrop-filter**：元素一旦自带滤镜就成了 Backdrop Root，
+ *      浮层内任何子层滤镜都会被它压死（.sk-popup / .plp-popup 已踩过两次）。
+ *   3. 两个结论随皮肤一并上收：Beta.430「非玻璃态必须实底」、Beta.417「wire 方角加粗」。
+ */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.442 · 四个控件浮层的重复皮肤与重复 wire 特例上收到这一档（含 Beta.430 的实底结论、Beta.417 的 wire 方角结论） */
+.pop-sheet {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  /* 控件浮层里的色板 / 日历格 / 时间列拖动时不该选中文字 */
+  user-select: none;
+  transform-origin: top left;
+}
+/* wire：与面板档同一套线框语汇（方角 + 加粗描边），不再由各组件自己写一份 */
+[data-theme='wire'] .pop-sheet {
+  border-width: 1.2px;
+  border-radius: 0;
+}
+.pop-enter-active {
+  animation: ax-pop-in var(--ax-dur-base) var(--ax-ease-out) both;
+}
+.pop-leave-active {
+  animation: ax-pop-out var(--ax-dur-fast) var(--ax-ease-in) both;
+}
+/* ─────────── 浮窗标题栏图标按钮（Beta.471 全局化）───────────
+ * FloatShell 用 <slot name="actions"> 接收调用方按钮（运行浮窗的刷新/打开目录）。
+ * 插槽内容带**定义它的组件**的 data-v-*，命不中 FloatShell scoped 的 .fl-btn ——
+ * 基础样式此前只在 FloatShell scoped 里，导致这些按钮退化成浏览器默认灰底方框，
+ * 与外壳自己的收起/关闭按钮（裸图标）视觉不统一，用户报「图标被改坏」。
+ * 现把基础样式收敛到全局这一份：插槽内外所有 .fl-btn 共用，主题层
+ * themes.css 的 html[data-glass='on'] .fl-btn 覆盖也继续命中，一处定义无处遗漏。 */
+.fl-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.fl-btn:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.fl-btn.close:hover,
+.fl-btn.btn-danger:hover {
+  background: var(--danger-weak);
+  color: var(--danger);
+}
+
+/* ─────────── 旋转指示（Beta.365）───────────
+ * 刷新图标在「进行中」状态下旋转。只作用于挂类的元素自身（通常是 Icon 的 svg），
+ * 不旋转按钮或文字。
+ * ★ 为什么不叫 .spin：FloatLog 的 `.fl-btn.spin :deep(svg)` 是「按钮带类、内部 svg 转」
+ *   的另一套语义；若这里也定义全局 .spin，那个按钮会被整体旋转，等于把两套混成一套。
+ * ★ reduced-motion 下停转：状态仍由 aria-busy / disabled 表达，不靠动画。 */
+.spin-icon {
+  animation: ax-spin 0.7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin-icon {
+    animation: none;
+  }
+}
+
+/* ── 操作码弹窗共用排版（Beta.352 自 OpCodeGate scoped 提升）──
+   OpCodeGate 与 OpCodeResetDialog 是同一个操作码流程的两个弹窗，
+   提示条 / 缩进 / 辅助文字 / 错误文字只此一份，两处不再各写 scoped 副本。 */
+.oc-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border-left: 3px solid var(--warn);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 12px;
+  margin: 0 0 14px;
+}
+.oc-note svg {
+  color: var(--warn);
+  flex: none;
+  margin-top: 2px;
+}
+.oc-l2 {
+  margin-top: 12px;
+}
+.oc-hint {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-2);
+  margin: 8px 0 0;
+}
+.oc-err {
+  color: var(--danger);
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 fast-model）· Beta.466 · .badge-ai 上收共享层（Beta.442 .mac-box 同一手法）：
+ * 登录门与侧栏同用一份，字号取 10px 适配两处窄空间；色值走主题变量随主题联动 */
+.badge-ai {
+  display: inline-block;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--accent);
+  background: var(--accent-weak);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 0 6px;
+  margin-left: 6px;
+  vertical-align: 1px;
+}

@@ -1,0 +1,52 @@
+node_modules/
+dist/
+release/
+screenshots/
+archive/
+*.log
+.DS_Store
+
+# 发布方签名私钥（仅发布者本地持有，绝不能入仓库）
+release-private.pem
+
+# 私钥/证书类文件全局兜底：只靠上面一行「文件名精确匹配」挡不住改名后的私钥，
+# 一旦有人另存为 my-key.pem 就会被提交。这里按扩展名全拦。
+# 注意 pem 也可能用于公钥，但公钥没有保密价值，宁可多拦也不要漏拦私钥。
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# 打包与下载卡片产物（落在产物空间 /workspace/，不进仓库）
+*.zip
+*.exe
+
+# 生成脚本的中间产物：未覆盖清单（跑一次就会重新生成）
+.i18n-missing-*.json
+
+# 崩溃转储与一次性迁移脚本：Electron 崩溃时 core dump 可达上百 MB，
+# 一次性迁移脚本（tmp-*）执行完即弃，都不该进版本控制。
+core
+core.*
+scripts/tmp-*
+
+# 依赖与构建缓存
+.eslintcache
+.vite/
+
+# 演示数据：含真实物理地址（MAC）、用户 ID、审计日志。
+# 由 `npm run seed` / `node scripts/seed-test-data.js` 现场生成，不随仓库分发。
+seed-data/
+seed-verify/
+
+# 废弃文件：版本停在 0.2.0-test、写死沙箱路径、无脚本引用
+build-installer.nsi
+
+# 自用源码仓库：AI 协作上下文是项目资产，随源码一并纳入版本控制，不做排除。
+# 纳入范围：.codebuddy/（协作规矩）、.ai-memory/（开发记忆）、shared/（协作配置）、
+#          验收清单-*.md / dev-lists/（交付清单）、验收截图-*.png / 验收对照-*.png（UI 判断依据）。
+# 口径区分：这是自用仓库 goodDOS/ArchiveStudio；公开仓库 goodDOS/Archbox 仍按白名单排除这些内容。
+# 仍强制排除的只有数据安全硬约束：私钥/证书（上文 *.pem 等）与含真实 MAC 的种子数据（seed-data/、seed-verify/）。
+# 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.459 · 自用仓库同步：撤回 AI 上下文的 ignore，改为随源码纳入版本控制

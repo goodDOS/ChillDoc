@@ -1,0 +1,427 @@
+/**
+ * 交互动画模块（Beta.383）—— 全站唯一来源
+ * ============================================================
+ * 【为什么要有这个文件】
+ *   此前每个交互组件都自己手写一份进出场 @keyframes，大量逐字重复：
+ *     · ctx-in/out（ContextMenu）、dd-in/out（Dropdown）、pop-in/out（components.css）
+ *       三者完全相同；
+ *     · sk-pop/sk-out（SkinPopup）只差 2px；
+ *     · nav-pop-in/out-right/left（NavPopupMenu）是同一套的左右镜像；
+ *     · drawer / modal / mask 各自一份；
+ *     · arc-spin / fl-spin / ls-spin 三条旋转完全相同。
+ *   改一次曲线要改七八个文件，漏一个就「这个面板手感不一样」，且不会报错。
+ *   Beta.365 已把旋转收敛为全局 .spin-icon；本文件把同一口径扩到全部交互动画。
+ *
+ * 【怎么用】
+ *   1) 新组件的进出场：直接 `<Transition name="ax-pop">`（或 ax-fade / ax-rise /
+ *      ax-slide-right / ax-slide-left / ax-drawer / ax-modal），不要再写 @keyframes。
+ *   2) 持续性动效：给元素挂 `.ax-spin` / `.ax-shake` / `.ax-pulse-ring` /
+ *      `.ax-pulse-glow` / `.ax-pulse-fade`。
+ *   3) 需要非默认时长时，用 `var(--ax-dur-base)` / `var(--ax-ease-out)` 这类令牌，不写裸数值。
+ *
+ * 【刻意不在此文件】
+ *   · base.css 的 app-fade-in —— 开屏专用 `backwards` + 起始 0.72，属启动流程特例；
+ *   · themes.css 的 glass-flow / glass-drift / glass-breathe —— 主题材质光斑，非交互动效。
+ *   两者都不是「组件进出场」，强行并入会改变语义。
+ */
+
+:root {
+  /* 时长 */
+  --ax-dur-fast: 0.1s; /* 退场：比入场快一档 */
+  --ax-dur-base: 0.14s; /* 菜单 / 下拉 */
+  --ax-dur-modal: 0.16s; /* 弹窗 */
+  --ax-dur-pop: 0.17s; /* 侧向浮层 */
+  --ax-dur-slow: 0.2s; /* 大面板 / 抽屉 */
+
+  /* 曲线 */
+  --ax-ease-out: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --ax-ease-in: ease-in;
+
+  /* 位移 */
+  --ax-shift-sm: 4px;
+  --ax-shift-md: 6px;
+  --ax-shift-lg: 8px;
+  --ax-drawer: 24px;
+
+  /* 缩放 */
+  --ax-scale: 0.98;
+  --ax-scale-lg: 0.97;
+}
+
+/* ============================================================
+ * 一、规范关键帧
+ * ============================================================ */
+
+/* ── 纯淡入淡出（大面板外层显隐 / 通用） ── */
+@keyframes ax-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ax-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ── 从上方落下（提示条）：只位移不缩放，保留 toast 原本观感 ── */
+@keyframes ax-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── 面板弹出（菜单 / 下拉 / 右键）：向上 4px + 缩放 .98 ── */
+@keyframes ax-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ax-pop-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+/* ── 大面板浮起（皮肤浮层）：6px / .97，幅度更克制，不与模糊信号打架 ── */
+@keyframes ax-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ax-rise-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+/* ── 侧向展开（浮层贴在按钮右侧 / 翻到左侧）：横向滑入，方向必须与展开方向一致 ── */
+@keyframes ax-slide-right-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ax-slide-right-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-5px) scale(0.985);
+  }
+}
+@keyframes ax-slide-left-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ax-slide-left-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(5px) scale(0.985);
+  }
+}
+
+/* ── 侧滑抽屉：方向感来自「滑」，不是「弹」 ── */
+@keyframes ax-drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0.5;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes ax-drawer-out {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+/* ── 弹窗：入 8px / 出 6px（不对称是原设计：退场要「被收走」得更快） ── */
+@keyframes ax-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ax-modal-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+/* ── 遮罩：压暗 + 模糊同时进场（缺一即错，见 base.css Backdrop Root 说明） ──
+ * 注意：这里只动 background-color / backdrop-filter，不动 opacity ——
+ * 遮罩的「变暗」是可访问性的一部分（提示下面不可点），减弱动效时也只关模糊不关暗度。 */
+@keyframes ax-mask-in {
+  from {
+    background-color: rgba(15, 20, 30, 0);
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
+  }
+  to {
+    background-color: rgba(15, 20, 30, 0.45);
+  }
+}
+@keyframes ax-mask-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    background-color: rgba(15, 20, 30, 0);
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
+  }
+}
+
+/* ── 旋转（加载中） ── */
+@keyframes ax-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── 横向抖动（失败反馈） ── */
+@keyframes ax-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.439 · 新增纵向快速跳动（准备到态的闹钟；用户原话「快速跳动」）。
+ * 一轮 0.5s 两次小跳，幅度 2.5px —— 14px 图标上足够被看见，又不会把整行视线带跑。 */
+@keyframes ax-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  28% {
+    transform: translateY(-2.5px);
+  }
+  52% {
+    transform: translateY(0);
+  }
+  68% {
+    transform: translateY(-1px);
+  }
+  84% {
+    transform: translateY(0);
+  }
+}
+
+/* ── 呼吸：三种动画属性不同，必须各留一条，不得合三为一 ── */
+@keyframes ax-pulse-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--c-green-weak);
+  }
+  50% {
+    box-shadow: 0 0 0 7px var(--c-green-weak);
+  }
+}
+@keyframes ax-pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--danger) 20%, transparent);
+  }
+  50% {
+    box-shadow: 0 4px 18px color-mix(in srgb, var(--danger) 40%, transparent);
+  }
+}
+@keyframes ax-pulse-fade {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ============================================================
+ * 二、给新组件直接用的 <Transition> 工具类
+ *   用法：<Transition name="ax-pop"> … </Transition>
+ *   注意：这些类是全局的，组件不再需要 scoped 覆盖。
+ * ============================================================ */
+
+.ax-pop-enter-active {
+  animation: ax-pop-in var(--ax-dur-base) var(--ax-ease-out) both;
+}
+.ax-pop-leave-active {
+  animation: ax-pop-out var(--ax-dur-fast) var(--ax-ease-in) both;
+}
+
+.ax-fade-enter-active {
+  animation: ax-fade-in var(--ax-dur-base) var(--ax-ease-out) both;
+}
+.ax-fade-leave-active {
+  animation: ax-fade-out var(--ax-dur-fast) var(--ax-ease-in) both;
+}
+
+.ax-rise-enter-active {
+  animation: ax-rise-in var(--ax-dur-slow) var(--ax-ease-out) backwards;
+}
+.ax-rise-leave-active {
+  animation: ax-rise-out var(--ax-dur-base) var(--ax-ease-in) both;
+}
+
+.ax-slide-right-enter-active {
+  animation: ax-slide-right-in var(--ax-dur-pop) var(--ax-ease-out) both;
+}
+.ax-slide-right-leave-active {
+  animation: ax-slide-right-out var(--ax-dur-fast) var(--ax-ease-in) both;
+}
+
+.ax-slide-left-enter-active {
+  animation: ax-slide-left-in var(--ax-dur-pop) var(--ax-ease-out) both;
+}
+.ax-slide-left-leave-active {
+  animation: ax-slide-left-out var(--ax-dur-fast) var(--ax-ease-in) both;
+}
+
+.ax-drawer-enter-active {
+  animation: ax-drawer-in var(--ax-dur-slow) var(--ax-ease-out) backwards;
+}
+.ax-drawer-leave-active {
+  animation: ax-drawer-out var(--ax-dur-base) var(--ax-ease-in) forwards;
+}
+
+.ax-modal-enter-active {
+  animation: ax-modal-in var(--ax-dur-modal) var(--ax-ease-out) both;
+}
+.ax-modal-leave-active {
+  animation: ax-modal-out var(--ax-dur-base) var(--ax-ease-in) forwards;
+}
+
+/* ============================================================
+ * 三、持续性动效工具类
+ * ============================================================ */
+
+.ax-spin {
+  animation: ax-spin 0.7s linear infinite;
+}
+.ax-shake {
+  animation: ax-shake 0.35s ease;
+}
+.ax-pulse-ring {
+  animation: ax-pulse-ring 1.6s ease-in-out infinite;
+}
+.ax-pulse-glow {
+  animation: ax-pulse-glow 2s ease-in-out infinite;
+}
+.ax-pulse-fade {
+  animation: ax-pulse-fade 1.2s ease-in-out infinite;
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.472 · 骨架屏微光扫描：左→右扫过的加载高光，
+ * 供图片库缩略图占位（.ii-ph-shine）复用；颜色/几何由调用方给，这里只出动画，纳入下方 reduced-motion 统一收口。 */
+@keyframes ax-shine {
+  from {
+    background-position: 180% 0;
+  }
+  to {
+    background-position: -80% 0;
+  }
+}
+.ax-shine {
+  animation: ax-shine 1.4s linear infinite;
+}
+
+/* ============================================================
+ * 四、减弱动效：统一在这里关，不再各组件各写一份
+ *   只关动效，不关语义态 —— 打开/关闭、焦点、aria-busy 仍由组件表达。
+ * ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .ax-pop-enter-active,
+  .ax-pop-leave-active,
+  .ax-fade-enter-active,
+  .ax-fade-leave-active,
+  .ax-rise-enter-active,
+  .ax-rise-leave-active,
+  .ax-slide-right-enter-active,
+  .ax-slide-right-leave-active,
+  .ax-slide-left-enter-active,
+  .ax-slide-left-leave-active,
+  .ax-drawer-enter-active,
+  .ax-drawer-leave-active,
+  .ax-modal-enter-active,
+  .ax-modal-leave-active,
+  .ax-spin,
+  .ax-shake,
+  .ax-pulse-ring,
+  .ax-pulse-glow,
+  .ax-pulse-fade,
+  .ax-shine {
+    animation: none;
+  }
+}

@@ -1,0 +1,56 @@
+/** Pagina Informazioni */
+export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · 索引追溯：软件说明→帮助文档改名 + 文案纰漏修正，本域批量改动由本行承载。 */
+  logoChar: '档',
+  title: 'Informazioni',
+  subtitle: 'ChillDoc · Postazione documenti offline',
+  appName: 'ChillDoc',
+  testBadge: 'Versione beta',
+  testSuffix: ' (Test)',
+  desc: 'ChillDoc è una postazione documenti offline e monoutente: i documenti sono organizzati su due livelli "Area → Categoria", con tag globali e campi personalizzati per una registrazione strutturata. Supporta cronologia versioni, ricerca full-text, catena di controllo SHA-256 e cifratura trasparente AES-256-GCM; i documenti possono essere condivisi in sola lettura nella rete locale o esportati come pacchetti portatili. Tutti i dati restano sulla tua macchina: nessuna rete integrata, nessuna telemetria.',
+  guideTitle: 'Guida',
+  guideDesc: "Funzioni e istruzioni d'uso",
+  sponsorTitle: 'Sponsor del progetto',
+  sponsorAvatar: '粤',
+  sponsorName: 'YueWeiTong (Dongguan) Technology Co., Ltd.',
+  sponsorNameEn: '粤威通（东莞）科技有限公司',
+  leadTitle: 'Responsabile dello sviluppo',
+  leadAvatar: '叶',
+  leadDesc: 'Mentor Vibe-Coding · Progetto creato il 20 agosto 2026',
+  envTitle: 'Versioni di runtime',
+  appVerLabel: 'Versione app',
+  resTitle: 'Componenti open source',
+  resTiptap: "Nucleo dell'editor rich text (wrapper ProseMirror)",
+  resAntdIcons: 'Libreria di icone (icone piene)',
+  resLucide: 'Libreria di icone (icone a tratto)',
+  resElectron: 'Framework per app desktop multipiattaforma',
+  resVue: 'Framework frontend progressivo (renderer)',
+  resVite: 'Strumento di build frontend',
+  resSql: 'Database embedded WASM (livello dati)',
+  resSanitize: 'Sanitizer HTML con allowlist nel processo principale',
+  resPurify: 'Seconda difesa XSS lato renderer',
+  toolsTitle: 'Strumenti ausiliari',
+  toolsAI: "Strumento AI: WorkBuddy (agente AI autonomo che guida l'intera pipeline di sviluppo)",
+  toolsAIScope: '— analisi requisiti, generazione di codice, build e packaging, screenshot di verifica, documentazione',
+  toolsModels: 'Modelli AI: GLM5.2 · GLM5.3 · Hunyuan3 · Deepseek-V4.1-Flash · Space-Bunny · Step-5-Preview',
+  toolsDev: "Sviluppo e debug (operati dall'AI): VS Code · Vite DevServer (HMR)",
+  toolsPack: "Packaging e distribuzione (operati dall'AI): electron-builder (installer NSIS)",
+  toolsGit: "Controllo di versione (operato dall'AI): Git",
+  legalTitle: 'Note legali',
+  privacyTitle: 'Dati e privacy',
+  privacyL1: 'Il database (un singolo file SQLite) è salvato localmente in una tua cartella;',
+  privacyL2:
+    'nessuna telemetria e nessun accesso di rete; il programma non contiene alcuna funzione di sincronizzazione cloud.',
+  licenseTitle: 'Licenza',
+  licenseL1:
+    'Questo software è gratuito solo per studio personale, ricerca o uso non commerciale, senza alcuna garanzia.',
+  licenseL2:
+    'Il codice sorgente è sotto licenza CC BY-NC-SA 4.0 (Creative Commons Attribuzione-Non commerciale-Condividi allo stesso modo 4.0 Internazionale).',
+  licenseL3:
+    'Puoi copiarlo, modificarlo e distribuirlo per uso non commerciale, purché citi "ChillDoc" e condivida le opere derivate con la stessa licenza.',
+  licenseL4:
+    'I componenti open source di terze parti (Electron / Vue 3 / Vite / sql.js / sanitize-html / DOMPurify ecc.) sono usati secondo le rispettive licenze e non sono coperti da questa licenza.',
+  contactTitle: 'Segnalazioni e suggerimenti',
+  contactBody: 'Se incontri errori o hai suggerimenti, scrivi pure a:',
+  contactMailLabel: 'E-mail:'
+};

@@ -1,0 +1,2261 @@
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.405 · wire 主题 .nav-item.active 用 outline 替代 border，消除「更多弹出时图标抖动」 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.405 · 编辑器工具栏 nowrap + overflow-x:auto 窄屏横滚、按钮宽高/间距走 --tb-* 令牌 */
+/* ============ 基础样式与组件（WorkBuddy 风格：清爽卡片 / 圆角 / 细边框） ============ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+/* ★ Beta.387：托盘弹窗永不滚动 ★
+ * 现象：托盘菜单右侧出现一条竖直滚动条。
+ * 根因：主进程按渲染层上报的 scrollHeight（整数）设置窗口高度，而内容实际高度
+ *   常带小数（行高 1.6 × 13px = 20.8px 这类），setBounds 取整后窗口比内容矮不到 1px，
+ *   body 便判定「溢出」并画出滚动条。
+ * 托盘是固定尺寸的菜单：任何滚动都说明尺寸算错，不该把滚动条当兜底。
+ * 这里以窗口模式（WINDOW_MODE 写到 html[data-win]）为唯一判据收口，
+ * 不去动主窗 / 搜索窗（它们的滚动发生在内部容器，body 本就不滚）。 */
+html[data-win='tray'],
+html[data-win='tray'] body {
+  overflow: hidden;
+}
+
+body {
+  /* 字体栈统一由 themes.css 的 :root 定义（--font-ui），全站只引用变量。
+   * 这里不再写死具体字族：写死的话，换字体要改多处，容易出现「正文变了、组件没变」。 */
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  /* ★ 行高底座（Beta.337）★ 原先 body 没写 line-height，继承 normal（约 1.2–1.4），
+   * CJK 正文偏紧；各组件虽有 83 处显式行高，但未声明的段落会跟着浏览器默认走。
+   * 给 1.6 作全站基线，组件需要更松/更紧时再局部覆盖。 */
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg-gradient);
+  /* ★ 背景层绝对固定（Beta.339）★
+   * 用户要求：「程序背景色应固定，不随滚动才能体现出毛玻璃特性」。
+   * 毛玻璃的本质是「背景不动、内容在其上滑动」；一旦背景随滚动位移，
+   * backdrop-filter 取到的样就一直在变，卡片看着像半透明色块而不是磨砂玻璃。
+   * background-attachment: fixed 把渐变钉在视口上：无论 body 还是内部滚动容器
+   * （.main / .sidebar）滚多远，背景纹理都纹丝不动，卡片的模糊底因此恒定。
+   * 代价：fixed 背景在旧版移动 Safari 有性能/裁切问题；本项目是 Electron
+   * （Chromium 30+ 桌面端），无此限制。 */
+  background-attachment: fixed;
+  /* ★ 不要无脑写 -webkit-font-smoothing: antialiased ★
+   *
+   * 这个属性是给 macOS 用的（让字重看起来更接近设计稿）。在 **Windows** 上它做的是
+   * 另一件事：关掉 ClearType 次像素渲染，退回灰度抗锯齿 —— 结果就是所有文字
+   * **明显发虚、变细、边缘发灰**，小字号（本项目大量 11~12px）尤其糊。
+   *
+   * 用户反馈「自带字体依旧模糊」时，这一行是主因之一：
+   * 本来 Noto Sans CJK 在 14px 下就不算锐利，再叠一层灰度渲染就彻底糊了。
+   *
+   * 按平台分流：macOS 保留 antialiased（那边它确实是正优化），
+   * Windows / Linux 交还给系统默认（ClearType / 灰度由系统按 DPI 决定，比硬关更好）。
+   * 见下方 @media 块。 */
+  overflow-y: auto;
+  user-select: none;
+}
+
+/* macOS（含 iOS 内核）：保留平滑渲染，与设计稿一致 */
+@supports (-webkit-touch-callout: none) {
+  body {
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* 合成字重/斜体交由浏览器默认处理。
+ * 自带字体子系统已移除（默认即系统字体，各平台均带完整字重），
+ * 不再需要按 data-font-mode 开关 font-synthesis。 */
+
+::-webkit-scrollbar {
+  /* 槽宽单一来源见 themes.css 的 --scrollbar-w：滚动条宽度、gutter 预留、
+     固定头部补偿量三者同源，改宽度只改那一处，不在这里再写 8px。 */
+  width: var(--scrollbar-w);
+  height: var(--scrollbar-w);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- 滚动条占位 ----------
+ * 目的：让【会滚动的容器】常驻滚动条槽位，滚动条出现/消失时不再改变内容盒宽度。
+ * 本项目的滚动条是 8px 实占宽度（上面三行 ::-webkit-scrollbar，仅此一处定义）：
+ * 滚动条一旦出现，内容盒就窄 8px —— 对【水平居中】的容器（门禁页卡片）表现为居中基准
+ * 左移 4px、内容左右跳动；对【左右布局】的容器表现为右边界内缩 8px。
+ *
+ * ★★ 为什么是一份显式清单，而不是 [class] / [class] * 这种属性选择器 ★★
+ *
+ * Beta.165 曾用：
+ *     [class], [class] * { scrollbar-gutter: stable; }
+ * 它在 Chromium 124 上造成了 P0 级回归 ——【全库 SVG 图标集体不绘制】。
+ * 根因：`[class] *` 是「后代通配」，会把 scrollbar-gutter: stable 设到
+ *       svg / path / circle / rect 这些元素身上（它们全都在带 class 的元素内部），
+ *       设上之后这些 SVG 元素不再被绘制。
+ * 实测（app 内真实渲染 + CDP 截图像素统计，浅色主题、关闭按钮 44×44 区域）：
+ *     全局规则生效  → 区域内图标像素 = 0        （图标消失）
+ *     规则压回 auto → 区域内图标像素 = 12       （图标恢复）
+ * 同一组件、同一主题、同一视口，唯一变量就是那条规则 —— 因果确凿。
+ * 注意：`[class]` 单独用（去掉 ` *`）同样不安全 —— <svg class="..."> 会被它直接命中。
+ * 也就是说，【任何靠属性存在性/通配符匹配的选择器都无法排除 SVG】，必须显式列举。
+ *
+ * 代价：新增滚动容器时要来这份清单登记一处；断言 S15/S16 会检查清单与真实滚动容器同步
+ * （漏登记即断言失败），所以不会静默漏掉。
+ *
+ * 【不要用 ::-webkit-scrollbar { display: none } 或 overflow: overlay 来「消除缩进」】
+ *   两者都已实测证伪：display:none 会让滚动条彻底消失（丢失「下方还有内容」的提示，
+ *   滚动仍生效属隐性交互）；overlay 在 Chromium 124 已并入 auto，仍占 8px。
+ *   断言 S41/S42 锁死这两种做法。
+ *
+ * 注：html/body/#app 是 overflow-y: auto，无需列入；
+ *     .gate-card-wrap 也自带 scrollbar-gutter（见 components.css），此处不重复，避免双点定义。 */
+.main,
+.sidebar,
+.x-scroll,
+.sp-body,
+.sp-visitors,
+.sec-nav,
+.ls-rail,
+.sb-scroll,
+.wiz-body,
+.fl-body,
+.dd-popup,
+.audit-scroll,
+.runlog-box,
+.draft-list,
+.pv-scroll {
+  scrollbar-gutter: stable;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- 文本可选/可复制（Beta.169 需求 3）----------
+ *
+ * 背景：body 上的全局 user-select:none 是 v1 起就有的（防拖拽误选、让窗口手感像
+ * 原生应用而非网页）。但它把【正文、元数据、日志、表格】一并锁死了 —— 用户没法
+ * 复制文档正文，也没法选中地址/令牌/错误信息。需求 3 就是要求把这层锁按语义放开。
+ *
+ * ★ 为什么必须是一份【显式容器清单】，而不是 * { user-select: text } ★
+ * 与同文件 .main/.sidebar 那份 scrollbar-gutter 清单（见上方大段注释）完全同源：
+ * 通配符/属性选择器会命中 svg / path / circle / rect，在 Chromium 124 上直接
+ * 导致 SVG 不再绘制（Beta.167 的 P0 回归）。本项目已用同一套结论两次 ——
+ * 【凡是"想一网打尽"的选择器，都必须显式列举，绝不写通配】。
+ *
+ * ★ 为什么第二组还要把交互控件【显式收回 none】★
+ * 放开容器 = 容器内所有后代继承 text，这会把按钮文字、导航项、下拉选项一起放开：
+ * 点一下按钮就留下一片蓝色选区，拖一下就把「保存」选中了，观感立刻退化成网页。
+ * 所以放开的同时必须把这些控件收回来 —— 它们本来就是容器清单的下游，只能显式覆盖。
+ *
+ * 下面两组来自对全库的实测扫描（剥注释后提取所有含 cursor:pointer 的规则块，
+ * 共 55 个选择器），不是凭印象罗列：
+ *   · 放开组 = 内容型容器（正文、编辑器、表格、列表、日志、元数据行）
+ *   · 收回组 = 交互型选择器（按钮、导航、标签页、下拉项、开关、整卡可点区域）
+ * 断言 S2/S3/S4 会校验这两组与源码实际类名同步（漏登记即失败），不会静默漂移。
+ */
+.content-selectable,
+.post-content,
+.editor-area,
+.ProseMirror,
+.code-area,
+.preview-body,
+.pv-body,
+.pv-head,
+.pv-title,
+.pv-meta,
+.pv-note,
+.log-line,
+.audit-scroll,
+.runlog-box,
+.tbl,
+.meta-row,
+.ver-info,
+.dim,
+.code,
+.chip,
+.badge,
+.mark,
+.fp-val,
+.author-link,
+.pc-title,
+.draft-item-title,
+.draft-item-meta,
+.home-stat-val,
+.stat-num,
+.ls-ip,
+.sp-v,
+.lan-tip,
+/* ★ Beta.172 需求 5：文档标题需要可选可复制（用户要把标题原文复制出去）。
+ * 只登记 .title-selectable 这一个语义类，**不写 `.page-head h1`** ——
+ * 同一条 .page-head 在编辑模式下是「编辑文档 / 新建文档」，那是界面文案不该被选中，
+ * 后代选择器没法把"文档标题"与"界面标题"区分开。
+ * 登记点仅 PostView.vue 查看模式的 <h1>（编辑模式那个 <h1> 不带此类）。 */
+.title-selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* 收回组：控件与"整块可点"区域一律保持不可选，
+ * 否则点击会留下选区、拖拽会误选按钮文字（拖动窗口标题栏同理会带出选区）。 */
+button,
+.btn,
+.tb-btn,
+.btn-guide,
+.win-btn,
+.nav-item,
+.sec-nav-item,
+.seg-btn,
+.et-tab,
+.modal-close,
+.ca-close,
+.pwd-eye,
+.fb-btn,
+.fb-case,
+.back-top,
+.dd-trigger,
+.dd-option,
+.switch,
+.slider,
+.pc,
+.pc-author,
+.r-item,
+.draft-item,
+.draft-toggle,
+.stats-head,
+.theme-card,
+.src-head,
+.src-region,
+.sp-region,
+.sp-link,
+.sp-update,
+.sh-chip,
+.sh-clear,
+.ls-refresh,
+.user-row,
+.row-click,
+.sb-user,
+.sb-filter-add,
+.sb-filter-clear,
+.note-add,
+.note-del,
+.chip .x,
+.fp-item,
+.skip-toggle,
+.tip a,
+.dim a,
+.dup-target a,
+.author-link.act {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 图片：可选择（Chromium 下 img 被选中即可走「复制图片」），
+ * 但要禁掉原生拖拽 —— 拖图会在 Electron 里起一个拖拽会话，
+ * 稍有不慎就把 data: URI 拖成外部文件，且拖拽期间鼠标指针一直显示禁止状态。 */
+img {
+  user-select: text;
+  -webkit-user-drag: none;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+/* ★ Beta.291：原生控件强调色跟随主题。
+ *   原生 <input type=date> 的日历弹层（选中日/今天高亮）、checkbox/radio/range/progress
+ *   等取 accent-color 绘制，不设则一律 Chromium 默认蓝，暗色主题（如 CS1.6）下突兀。
+ *   日历弹层的底色只能由 color-scheme 控明暗（各主题均已设置），内部配色无法用 CSS
+ *   变量重绘 —— 这是平台边界，accent-color 已是能覆盖的最大范围。 */
+input,
+select,
+textarea,
+button {
+  accent-color: var(--accent);
+}
+
+/* ---------- 布局 ---------- */
+.app-shell {
+  display: grid;
+  height: 100vh;
+  /* ★ Beta.384：多标签栏只跨内容列（D9）——侧栏 sb 跨第 2、3 行通高，
+     导航项 / 分区列表 / 用户区不被 36px 标签栏压缩。
+     标题栏 44px 的品牌区、导航工具栏、窗口按钮完全不动。 */
+  grid-template-areas: 'tb tb' 'sb tab' 'sb main';
+  grid-template-rows: 44px var(--tabbar-h) 1fr;
+  --tabbar-h: 36px;
+  grid-template-columns: 236px 1fr; /* 侧栏固定宽 236px，无 JS 设置点，故用字面量 */
+  /* ★ Beta.288：首次启动（boot 屏 → 主界面）时内容渐显。
+   *   boot 屏与 .app-shell 是 v-if/v-else 瞬时切换，给后者挂入场动画即可
+   *   让主界面从透明淡入，取代「啪一下跳出来」的生硬。
+   *   ★ Beta.297：不能用 fill-mode: both —— both 会让动画永久保持「生效中」状态，
+   *   Chromium 据此维持特殊合成状态，内部被提升的子层会逃出遮罩 backdrop-filter
+   *   的采样范围，弹窗背后部分文字不被模糊、像浮在高一层。
+   *   ★ 2026-11-05：fill 从 none 改为 **backwards** —— 用户反馈「恢复开屏动画」。
+   *   none 时首帧以元素自然状态（opacity:1）绘制，动画起播才跳回起始透明度，
+   *   表现为「闪一下」而非「淡入」，观感上等于没有开屏动画。
+   *   backwards 只在动画开始前应用 from、结束后不保留，既恢复淡入，
+   *   又避开 both 的永久合成状态（这正是 Beta.297 要解决的问题）。
+   *   三屏（.app-shell / .gate / .boot-screen）统一此口径。
+   *   ★ Beta.357：from 由 opacity:0 提到 0.72 —— backwards 会在动画起播前应用 from，
+   *   0 会让整屏透明、只露 body 浅灰白底，即用户反馈「打开/还原动画期间是白屏」。
+   *   0.72 让首帧就有可见界面内容，仍保留 0.36s 淡入到 1 的完整收口。
+   *   ★ 不加 transform：.app-shell 有 position:fixed 后代，transform 会改变其包含块
+   *   （Beta.356 刚修过 SkinPopup 同款坑）。动画声明与 to 一字不改。 */
+  animation: app-fade-in 0.36s ease-out backwards;
+}
+@keyframes app-fade-in {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.475 · 取消 MCP 运行滤镜（用户明确要求）：
+ *   Beta.464 弱 tint → Beta.472 极客风 CRT 滤镜 → 本轮全部撤销。MCP 工作时界面零滤镜，正文不被压暗/染色。
+ *   只删视觉滤镜；mcp-active class / MCP_STATUS 广播作为模式状态标记保留（beta464 契约、台账链依赖），不派生任何视觉效果。
+ *   滤镜产出端的消费端已逐一处理：beta472 契约第 1 节改「已取消」断言、beta464 契约滤镜断言、台账 R464/R472 锚点。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.425 · 沉浸改为「只放大书写模块」：保留标题栏行（窗口最小化/最大化/关闭可用），仅隐藏品牌区/侧栏/标签栏，书写卡片占满主区 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 本块语义改为「整窗写作」：去掉元信息卡/字段侧栏/卡片边框，工具栏变贴顶全宽条，写作区铺满剩余高度（用户：「写作框应当铺满整个窗口，不要有任何边框与标题信息卡片，工具栏变为吸顶栏」） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.446 · 沉浸模式重构（联网对齐定义：隐藏一切与写作无关元素，只留悬浮工具栏+写作板）：① 整窗背景从 body 彩色渐变改为 var(--surface) 纯色纸底 —— 与非沉浸写作区底色一致，全窗一个平面；② 工具栏由贴顶实底条改为悬浮胶囊条（见 .editor-bar 规则）；③ 字段卡用 .fields-side 语义类真正隐藏。用户三拍板：悬浮胶囊条 / 整窗纸色 / 字段卡完全隐藏。 */
+.app-shell.immersive {
+  grid-template-areas: 'tb tb' 'main main';
+  grid-template-rows: 44px 1fr;
+  grid-template-columns: 1fr;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.446 · 整窗纸色：盖掉 body 的 --bg-gradient 彩色渐变，沉浸窗口一个纯色平面，写作区同色（与非沉浸 var(--surface) 一致） */
+  background: var(--surface);
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.425 · 隐藏侧栏/标签栏/回到顶部与品牌区，但保留 .titlebar 本体（内含窗口控制按钮，用户要求「保留窗口缩小、放大、关闭」） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 规则本体未变，仅随本轮整段重写保留追溯链 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.476 · 沉浸态保留返回顶部按钮（用户「沉浸模式应有top按钮」）：
+ * 从 :is() 隐藏列表移除 .back-top，只留 .sidebar/.tabbar。按钮滚动源由 App.vue 的 topScrollTarget 切到 .editor-area。 */
+.app-shell.immersive :is(.sidebar, .tabbar) {
+  display: none;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.476 · 沉浸态返回顶部按钮上移，让出贴底图片尺寸条：
+ * 截图测量（900/1440 宽）显示默认 bottom:28px 时按钮 y=541–585 与贴底 .img-size-bar（高 40px，y=573–613）重叠约 12px。
+ * 沉浸态把 bottom 提到 76px（28+40+8 呼吸），与尺寸条错开；仅作用于沉浸态，独立窗不受影响。 */
+.app-shell.immersive .back-top {
+  bottom: 76px;
+}
+.app-shell.immersive .titlebar .brand {
+  display: none;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.425 · 隐藏编辑页头按钮栏（其吸纳顶栏），沉浸只留书写模块 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 规则本体未变，仅随本轮整段重写保留追溯链 */
+.app-shell.immersive .page-head {
+  display: none;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.425 · 沉浸态 main 去内边距，书写卡片吃满剩余高度 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 追加 overflow:hidden：高度由 grid 的 1fr 决定，滚动只发生在写作区内部 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · 高度链起点改为 flex 纵向容器 + min-height:0：
+ * 旧实现只 padding:0 + overflow:hidden，main 仍是自动高度；子级 .edit-layout 的 height:100% 百分比
+ * 在自动高度父级下解析为 auto，整条沉浸高度链断裂（真实 CSS 探针：editor-area 1723/1723、scrollTop=0，
+ * 页面无法滚动、工具栏被撑出视口）。改为 flex 列 + min-height:0 让子级百分比/flex 有确定高度基准。 */
+.app-shell.immersive .main {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · 新增 post-root 中间层：
+ * PostView 编辑/查看态根 div 现在带 .post-root，它是 .main 的直接子级、.edit-layout 的父级。
+ * flex:1 + min-height:0 把 grid 分配给 main 的确定高度继续向下传递，解开「父级 auto 高度」死结。 */
+.app-shell.immersive .main > .post-root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.425 · 沉浸态 edit-layout 撑满主区（原为 display:block + padding:12px） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 改纵向 flex 单列：工具栏条在上、写作区吃剩余高度；padding 归零，不再有任何外框留白 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.479 · 补 align-items:stretch（用户「工具栏没居中、按钮没水平对齐」）：
+ *   根因：PostView scoped 的 .edit-layout 带 align-items:start（grid 两列时代控制行内垂直对齐），
+ *   沉浸态改成 flex column 后，start 变成**交叉轴（水平）左对齐 + 不拉伸**，.card-stack/.editor-shell 收缩到内容宽
+ *   （1080 窗口下实测只有 619px），胶囊因此贴左、工具栏被挤成两行、退出按钮位置错乱。
+ *   stretch 让子项吃满宽度，胶囊 fit-content + margin:auto 才真正居中；两条问题同源一次修好。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · height:100% → flex:1 + height:auto：
+ * 父级 chain（.main flex + .post-root flex:1）已提供确定高度，这里改用 flex:1 参与分配，
+ * height:auto 避免百分比在中间层再次退化。min-height:0 允许内部 .editor-area 收缩出滚动条。
+ * 真实 CSS 探针验证：修复后 editor-area 574/1723、scrollTop 可达 1149（正文可滚动），工具栏归位。 */
+.app-shell.immersive .edit-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  gap: 0;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 沉浸只写正文：元信息卡与字段侧栏整块不显示（用户「不要有任何…标题信息卡片」）。字段侧栏用结构选择器（第二个 .card-stack）定位，不按组件名硬编码 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.446 · 修复字段卡未隐藏：原「.card-stack + .card-stack」选不中 FieldRenderer（其根是 .card.fields-side，不是 .card-stack），截图里字段卡在沉浸态仍显示。改用语义类 .fields-side 直接定位，字段卡在沉浸态完全隐藏（用户拍板：退出沉浸才能编辑字段）。 */
+.app-shell.immersive .edit-layout > .card-stack > .meta-card,
+.app-shell.immersive .edit-layout .fields-side {
+  display: none;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 元信息卡隐藏后仍占「相邻兄弟」位置：.card-stack 的 .card + .card 会给书写卡留 16px 顶距（display:none 的元素照样参与 + 选择器）→ 沉浸态卡片间距归零，工具栏才真正贴顶 */
+.app-shell.immersive .edit-layout > .card-stack > .card + .card {
+  margin-top: 0;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 左列改成撑满的 flex 列（只有一张书写卡时，它就是整列）；min-height:0 让内部写作区能真正收缩出滚动条 */
+.app-shell.immersive .edit-layout > .card-stack {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 书写卡在沉浸态退化成「无边框容器」：去边框/圆角/底色/阴影/内边距，只作为 flex 列容器把工具栏与写作区串起来 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.446 · 悬浮胶囊条定位参照：书写卡加 position:relative（悬浮工具栏相对它 top 居中定位）；整窗纸色由 .app-shell.immersive 提供，书写卡仍透明，写作区单独用 var(--surface) */
+.app-shell.immersive .edit-layout .card.editor-shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 工具栏条 = 沉浸态唯一「UI 带」：贴顶、全宽、有底色与下分隔线。它不在滚动容器内（滚的是下面 .editor-area），所以正文再长也滚不走 —— 这就是「吸顶」的实现方式，不靠 position:sticky 硬钉 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.446 · 工具栏改悬浮胶囊条（用户拍板）：从贴顶实底通栏条改为圆角+阴影+浮在写作区上方居中的胶囊。absolute 相对 .editor-shell 定位、top 留白、left:50% 居中；底色用 --surface（与纸底一致）、描边 --border、阴影浮起。写作区用 padding-top 给它让位，正文不被遮挡。窄屏 max-width 限制 + .editor-toolbar 横滚兜底。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.464 · 胶囊窄屏兜底：max-width 触顶时由本容器横向滚动，
+ * 子工具栏 flex:none 自然撑开、不被裁；overflow-y:hidden 防横向滚动条带出纵向滚动。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.475 · 隐藏胶囊原生滚动条视觉（用户反馈横滚条）：
+ *   联网对齐 Payload/Lexical + Telerik Kendo：工具栏窄屏主流=单行横滚、不换行（换行会 push content down、破坏胶囊）。
+ *   像素取证：829px 下 15 按钮全可见、间距均匀，滑块占轨道约 95%，仅溢出约 5% → 无隐藏块、无挤压，滚动条是视觉噪音。
+ *   scrollbar-width:none + ::-webkit-scrollbar display:none 双通道隐藏视觉，overflow-x:auto 保留横滚能力（不换行）。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.477 · 胶囊回到文档流并支持换行（用户「写作工具栏改为换行，取消横滚」）：
+ *   换行后胶囊高度随行数变化，此前的 absolute + .editor-area 固定 padding-top:72px 让位必然压住正文（魔法数字跟不上行数）。
+ *   改为 .editor-shell flex 列里的流内项：width:fit-content 宽屏贴合内容、max-width:calc(100% - 28px) 窄屏限宽并留 14px 呼吸；
+ *   高度由内容自然撑开，.editor-area 用 flex:1 吃剩余高度。滚动仍只发生在 .editor-area 内部 → 胶囊天然吸顶，正文滚不走。
+ *   999px 全圆角改 --radius-lg：两行时 999px 会把胶囊拉成两端半圆的椭圆。
+ *   同时删除 Beta.475 的 overflow-x:auto + scrollbar-width:none + ::-webkit-scrollbar display:none（无横滚即无滚动条可隐藏）。 */
+.app-shell.immersive .editor-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: none;
+  width: fit-content;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.477 · max-width 保留 calc(100% - 28px)：
+   * 换成 100% 实测窄屏胶囊会贴到窗口边缘（左右 0 间隙），此处语义已不是「绝对定位补偿」而是「左右各留 14px 呼吸」。 */
+  max-width: calc(100% - 28px);
+  margin: 14px auto 8px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  /* 用主题令牌 --shadow-lg（线框主题自动为 none），不硬编码颜色，随主题走 */
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-sticky);
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.464 · 修复沉浸书写胶囊显示错误：父级 .editor-bar 是 width:max-content，
+ * 子元素若 flex:1 + min-width:0 + overflow-x:auto 会在 max-content 收缩语境里塌缩为 0 宽，按钮全被裁掉，
+ * 只剩末位沉浸图标 → 改 flex:none 让工具栏按内容自然宽、overflow:visible 不裁按钮；
+ * 按钮过多超出 max-width 时由父级 .editor-bar 横向滚动兜底，胶囊保持单行不折行。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.469 · 沉浸胶囊防御性加固：显式重置 min-width:auto + width:max-content。
+ * 基础 .editor-toolbar（第 2095 行）带 flex:1 + min-width:0 + overflow-x:auto，其 min-width:0 在 max-content 父级
+ * 的收缩语境里会让工具栏按 min-content 塌缩（用户截图「只剩撤销/重做+滚动条、胶囊极小」即此形态）。
+ * Beta.464 已改 flex:none/overflow:visible，但漏了 min-width；本条把 min-width 显式归位 auto、宽度钉为内容宽，
+ * 从设计上杜绝任何收缩塌缩，按钮再多也只由父级 .editor-bar 横向滚动兜底，胶囊不再缩成一条。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.477 · 子工具栏改回可收缩（用户「改为换行，取消横滚」）：
+ *   Beta.469 的 flex:none + width:max-content 会按单行内容撑开，父级再窄也不换行（必然溢出成横滚）；
+ *   改 flex:1 + min-width:0，由基础规则的 flex-wrap:wrap 在胶囊限宽内换行。Beta.464 的 overflow:visible 保留（不裁按钮）。 */
+.app-shell.immersive .editor-bar .editor-toolbar {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.425 · 沉浸按钮条原由 absolute 定位贴卡片右上角（本轮废弃，按钮改并入工具栏行） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 本条取代 425 的 absolute 定位：按钮作为 .editor-bar 的末位 flex 项贴右端，靠父级 align-items 与工具按钮同基线 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.477 · 换行后按钮条顶部对齐：
+ *   胶囊 align-items:center 时，工具栏两行（高 60+）会把 28px 的退出按钮垂直居中，视觉上掉到第二行；
+ *   align-self:flex-start 让退出按钮始终贴第一行右端（单行时与 center 等价，无副作用）。 */
+.app-shell.immersive .editor-bar .editor-immersive-bar {
+  position: static;
+  flex: none;
+  align-self: flex-start;
+  margin: 0;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.425 · 沉浸态书写区改由主块 height + overflow-y:auto 决定，此处解除 424 的 calc 上限（424 的 max-height 仍对常态生效） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 改为 flex:1 撑满 + 去边框/去圆角/透明底，左右留白只用 clamp 内边距（文字不贴窗边），滚动条贴窗口右侧 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.446 · 写作区底色改 var(--surface)（用户拍板：与非沉浸模式一致，不再透明露渐变）；顶部 padding 22→72px 给悬浮胶囊条让位（top:14 + 胶囊高约 40 + 呼吸），正文第一行不被悬浮条压住；滚动仍在本区自己滚 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.477 · 顶部让位从固定 72px 收回 8px：
+ *   胶囊已在文档流内（见 .editor-bar），高度随换行行数自动撑开，写作区无需再为悬浮条预留魔法数字。
+ *   左右 clamp 与底部 40px 不变。 */
+.app-shell.immersive .editor-area {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  padding: 8px clamp(16px, 4vw, 56px) 40px;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 图片尺寸条在沉浸态改为贴底工具条：去外框、只留上分隔线，与无框写作区同一平面 */
+.app-shell.immersive .editor-shell .img-size-bar {
+  flex: none;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface-2);
+  padding: 6px 12px;
+}
+.main {
+  grid-area: main;
+  overflow-y: auto;
+  padding: 20px 24px 40px;
+  min-width: 0;
+  /* 吸顶页头高度：定义在共同祖先 .main 上，供页头自身与右侧「历史版本」侧栏共用。
+   *   若定义在 .page-head.sticky-head 上，.versions 是它的兄弟（不在其后代树内），
+   *   CSS 变量不继承 —— 侧栏取不到值会 fallback，两处又脱节。
+   *   ★ Beta.248 由 51 改为 43：页头的 padding-bottom 从 10px 收到 2px，
+   *     目的是让页头底部分割线与左侧导航栏图标行的分割线（.nav-toolbar）对齐 ——
+   *     两条线原本相差 8px，右侧明显低一截，看起来像"没对齐"。
+   *   ★ Beta.251：padding 改为 11/11 对称后，本值仍为 43px ——
+   *     它 = 内容高 32 + 下 padding 11（上 padding 由 sticky 抵消，不计入可见高度之外）；
+   *     旧式"内边距 8 + 行高 32 + 内边距 2 + border 1"是 20/2 时代的写法，已作废。
+   *     栏体可见高恒为 55px（= 11 + 32 + 11 + 1），未随本次改动变化。 */
+  --sticky-head-h: 43px;
+  /* 卡片之间的统一间距。定义在 .main 上而不是只写在 .card-stack 里，
+   *   是因为「页头 ↔ 首卡」这段间距不归 .card-stack 管（页头不是它的子元素），
+   *   而两处数值必须相等，故提升为共同祖先上的单一数据源。 */
+  --card-gap: 16px;
+  /* 历史版本侧栏吸附（sticky）时让开的距离。
+   *
+   * 【为什么不能心算】sticky 的 top 相对滚动容器的 **padding box** 解析，
+   *   而 .main 有 padding-top:20px —— padding box 顶在容器顶下方 20px 处。
+   *   早期写过 51+16=67px 这种"想当然的加法"，结果元素在**静止态**就被多推 8px，
+   *   看上去像"版本栏没跟正文卡片对齐"。
+   *   （页头自己写 top:-20px 正是为了抵消这 20px，同一个道理。）
+   *
+   * 【必须同时满足两个状态】这个值有两个约束，取交集才有唯一解：
+   *   ① 静止态（未滚动）：值取得过大，会把版本栏从自然位置往下推 —— 实测临界在 50px，
+   *      从 52px 起每 +1px 就多出 1px 空隙。
+   *   ② 吸附态（滚动后）：版本栏吸在 top 线上，实测 gap = top − 35，
+   *      要得到 16px 的间距，top 必须**恰好** 51px。
+   *   两者交集 → 唯一解 51px。这是算出来的，不是试出来的：
+   *     静止 51px→16/16 ✓  52px→17/17  53px→18/18 …
+   *   ★ Beta.251 修正：页头 padding-top 由 20px 改为 11px **不影响本值**，仍是 51px。
+   *     踩过的坑：当时按"55 − padding-top(11) + 16 = 60"心算改成 60px，结果静止态
+   *     版本栏被下推 9px（实测 gap 25），与正文首卡明显错位。
+   *     错因是把"页头自己的 padding-top"和"吸附基准用的 .main padding-top(20px)"混为一谈 ——
+   *     前者只影响页头内容排版，后者才是 sticky 换算的基准，两者互不相干。
+   *     ★ 教训：--sticky-rail-top 的换算基准是 **.main 的 padding-top(20px)**（恒定），
+   *       与页头自身的 padding 无关；页头 padding 变化**不需要**改本值。
+   *       实测关系：静止态 gap = 本值 − 35。
+   *
+   * 【历史教训】上一版的注释写「0~64px 全部恒定 115，无临界点」，那是**错的** ——
+   *   扫参时历史版本面板是折叠的（.versions 不在 DOM 里），读到的 verTop 是别的节点，
+   *   于是得出一条与实际无关的"安全区"。真实临界点就在 50px 附近。
+   *   ★ 教训：扫参前必须先确认被测节点真的存在（v-if 为真），否则得到的是假数据。
+   *   ★ 将来若调整**页头可见高度(55px)** 或 --card-gap(16px)，这个值要重新扫参确认。 */
+  --sticky-rail-top: 51px;
+}
+
+/* ---------- 标题栏皮肤（主界面 .titlebar 与门禁页 .gate-titlebar 共用） ----------
+ * ★ 层职责：本层只管「长相」（高度 / 底色 / 下边线 / 拖拽 / 左内距 / 按钮高度），
+ *   不管「定位」。定位由各自的类单独声明：
+ *     .titlebar      → grid-area: tb      （.app-shell 栅格的槽位）
+ *     .gate-titlebar → flex-shrink: 0     （门禁页 flex 列的首项）
+ *   这样「视觉契约」只有一份，改一处即两处生效，不存在漂移可能。
+ *
+ * 【为什么必须拆开】.titlebar 曾把 grid-area 与外观写在同一条规则里，
+ * 于是门禁页无法复用（grid-area 在非栅格父级下静默失效 → 看着像对的但完全错位），
+ * 只能把外观逐字复制一份到 components.css 的 .gate-titlebar，靠双份注释互相指路 +
+ * 断言 + 探针实测来防漂移 —— 那是妥协，不是设计。
+ *
+ * ★ 必须 box-sizing: border-box ★
+ * 主界面栅格行高固定 44px（.app-shell 的 grid-template-rows），若不声明 border-box，
+ * content-box 语义下总高 = 内容 44px + 下边框 1px = 45px，**超出槽位 1px**。
+ * 溢出的那 1px 正好把 border-bottom 让给了子元素：.win-btn 是 44×44 的整块，
+ * 背景绘制在边框之上，于是「窗口控制按钮 hover 时，色块盖住标题栏下方的分隔线」
+ * ——正是用户上报的现象（尤其 maximize 按钮 hover 最明显）。
+ * border-box 下 44px 含边框 → 内容区 43px，总量恰好等于槽位，不再溢出。 */
+.titlebar-skin {
+  box-sizing: border-box;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--titlebar-bg);
+  border-bottom: 1px solid var(--border);
+  -webkit-app-region: drag;
+  padding-left: 12px;
+}
+/* 按钮高度不参与撑高：高度收敛为「槽位 44px − 下边框 1px = 43px」，与内容区等高的同时
+ * 保证背景块不会越过那条边框线。宽度仍为 44px（点击热区横向下不受影响）。 */
+.titlebar-skin .win-btn {
+  height: 43px;
+}
+/* no-drag 豁免：与 .titlebar-skin 同源，故两处标题栏下的交互元素一并生效。
+ * 主界面品牌区是 cursor:default 的可点区域，门禁页品牌区无交互元素 —— 均无副作用。 */
+.titlebar-skin .no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* ---------- 标题栏（仅主界面）----------
+ * 定位层：只声明栅格槽位，外观全部继承 .titlebar-skin。
+ * 标记写法：<header class="titlebar titlebar-skin"> */
+.titlebar {
+  grid-area: tb;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: var(--fw-semibold);
+}
+.brand .logo {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.brand .ver {
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: var(--fw-normal);
+}
+.tb-spacer {
+  flex: 1;
+}
+.win-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-2);
+}
+.win-btn:hover {
+  background: var(--btn-ghost-hover);
+}
+.win-btn.close:hover {
+  background: var(--danger);
+  color: var(--accent-text);
+}
+
+/* ---------- 侧边栏 ---------- */
+.sidebar {
+  grid-area: sb;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 12px;
+  overflow-y: auto;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-2);
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow-y: auto;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+}
+/* Beta.342：未选中项的 hover 用「选中态的浅色版」——
+ * 同一 accent-weak 色相、更淡一档，不再用中性灰（--btn-ghost-hover）。
+ * :not(.active) 保证选中项 hover 不发生变化（用户明确要求）。 */
+.nav-item:hover:not(.active) {
+  background: color-mix(in srgb, var(--accent-weak) 60%, transparent);
+  color: var(--text);
+}
+.nav-item.active {
+  background: var(--accent-weak);
+  color: var(--accent);
+  font-weight: var(--fw-semibold);
+}
+.nav-item.active svg {
+  color: var(--accent);
+}
+/* Beta.101：移除 .nav-item.c-*.active 硬编码多色，激活态统一用主题 --accent；
+ * 此前 .c-blue/.c-teal/.c-purple/.c-green 在 light/dark 等主题下会让"所有文档"等高亮
+ * 强制显示固定蓝/紫/绿，与主题无关。现在侧栏主导航激活态完全跟随主题强调色。 */
+/* 黑白线框主题的激活项：Beta.341 用户要求「按钮不要斜线」，故不再用 --fill-line，
+ * 改浅灰底（--accent-weak 在 wire = #f2f2f2）+ 墨框；文字保持 --text（墨色）。
+ * ★ Beta.405：墨框从 border 改为 outline —— 「更多」浮层弹出时本按钮切 .active，
+ *   border 会从 none 变成 1px 把图标/文字挤动 1px（实测高度 +2px），即用户说的
+ *   「图标抖动」。outline 不参与盒模型、不占布局空间，观感仍是 1px 墨框但零位移。 */
+[data-theme='wire'] .nav-item.active {
+  background: var(--accent-weak);
+  color: var(--text);
+  outline: 1px solid var(--text);
+  outline-offset: -1px;
+}
+[data-theme='wire'] .nav-item.active svg {
+  color: var(--text);
+}
+.nav-item svg {
+  flex: none;
+  align-self: center;
+}
+/* 文字 span 的 line-height 收紧到 1，避免与 SVG 几何中心算法差异造成视觉错位 */
+.nav-item > span {
+  line-height: 1;
+}
+.nav-item .cnt {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.sb-title {
+  font-size: 11px;
+  color: var(--text-3);
+  padding: 12px 10px 6px;
+  letter-spacing: var(--tracking-wide);
+}
+.sb-user {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background 0.12s ease;
+}
+.sb-user:hover {
+  background: var(--btn-ghost-hover);
+}
+/* 圆形头像：全项目唯一来源（4 处复用：侧栏用户区 / 登录与找回页账户行 /
+ * 关于页作者）。尺寸走 --av，默认 30px；flex: none 必须保留 —— 缺了它在
+ * flex 行里会被长文字挤压变形（登录页曾因组件内自写副本漏了这条而出问题）。 */
+.avatar {
+  --av: 30px;
+  width: var(--av);
+  height: var(--av);
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--av) * 0.43);
+  font-weight: var(--fw-semibold);
+  background: var(--accent-weak);
+  color: var(--accent);
+}
+.sb-user .info b {
+  display: block;
+  font-size: 13px;
+}
+.sb-user .info i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* ---------- 通用组件 ---------- */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.419 · 新增全局 :focus-visible 焦点环：低特异性 :where() 兜底，只给「没有任何自定义焦点样式」的原生可聚焦元素补可见环，已有环的组件自然覆盖 */
+/* ★ Beta.419 P0 无障碍：全局键盘焦点环兜底 ★
+ * 过去只有部分组件自带 :focus-visible，原生 button / a / role=button / tabindex
+ * 容器在键盘聚焦时没有任何可见指示 —— 这是纯键盘用户看不见「焦点在哪」的硬伤。
+ *
+ * 为什么用 :where() 包选择器：:where() 的特异性恒为 0，整条规则特异性仅 (0,1,0)
+ * （只有 :focus-visible 一个伪类）。全仓 26+ 处组件自带的 :focus-visible
+ * （.tab / .dd-trigger / .sch-row / .note-card / .btn-icon …）特异性都 ≥ (0,1,1)，
+ * 会自然覆盖本规则，不会出现「全局环 + 组件环」双描边。
+ *
+ * 为什么用 outline 而非 box-shadow：outline 不参与盒模型、不被祖先 overflow 裁切，
+ * 延续 Beta.285 去除外扩辉光的结论（box-shadow 画在边框盒外，会被弹窗裁平）。
+ * outline-offset:2px 让环与控件之间留一口气，不与 1px 边框黏在一起。
+ *
+ * 已用 box-shadow 画焦点环的 .tab / .tabbar-btn（tabs.css）在本规则之上补了
+ * outline:none 抑制全局环（见该处注释），避免双重描边。 */
+:where(a[href], button, [role='button'], [tabindex]):focus-visible {
+  outline: var(--focus-ring-width, 2px) solid var(--focus-ring, var(--accent));
+  outline-offset: 2px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* 卡片垂直堆叠时的统一间距：给容器加 .card-stack 即可
+   仅作用于直接相邻的 .card 子元素——不用全局 .card + .card，
+   否则会误伤 grid/网格内的卡片（如文档卡片墙的 grid-2），造成行间距错乱。
+   ★ 数值来自 .main 上的 --card-gap（页面级单一数据源）：
+     吸顶页头与首卡之间的间距、右侧历史版本栏的吸附线都按同一个值计算，
+     若这里另写一个字面量，将来只改一处就会出现「首卡 16px、后续卡 20px」的错位。 */
+.card-stack {
+  --card-gap: 16px;
+}
+.card-stack > .card + .card {
+  margin-top: var(--card-gap);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+  /* hover 渐变反馈。transform 只做位移，不碰会触发重排的属性；
+     （Beta.289：应用户要求移除按下微缩动画） */
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--btn-ghost-hover);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: var(--fw-medium);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+/* Beta.341：主按钮 hover 不再铺斜线，改浅灰底 + 墨字（与 nav 激活项同一语汇） */
+[data-theme='wire'] .btn-primary:hover {
+  background: var(--accent-weak);
+  color: var(--text);
+}
+.btn-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.btn-danger:hover {
+  background: var(--danger-weak);
+}
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+}
+.input,
+textarea.input {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  width: 100%;
+  transition: border-color 0.12s;
+}
+/* ★ 输入框焦点态：只换边框颜色，不画外扩辉光（Beta.285 用户决定：去除所有辉光效果）
+ *
+ * 去掉的是原来这句：
+ *     box-shadow: 0 0 0 3px var(--accent-weak);
+ *
+ * 为什么删，而不是继续修缓冲：
+ *   box-shadow 不参与布局、画在边框盒之外，祖先里任何一个 overflow:hidden
+ *   都会把它切平。项目里弹窗、卡片、滚动区大量使用 overflow:hidden，
+ *   于是「给每个容器留够余量」变成一场打地鼠：留了 4px，换个更窄的容器又不够；
+ *   为某个组件加了内缩，又和同级块左沿对不齐（用户已两次反馈）。
+ *   边框变色同样能表达焦点，且**完全在盒内、任何 overflow 都裁不到**，
+ *   从根上消除这一类问题，也不再需要任何"为辉光预留的空间"。
+ *
+ * 可访问性没有削弱：焦点仍然有可见指示（边框由 --border 变 --accent），
+ * 对比度足够；input 本身还有光标与 placeholder 消失作为辅助提示。 */
+.input:focus {
+  border-color: var(--accent);
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.413 · 单行输入统一高度走 --ctrl-h，上下 padding 归零避免撑高；textarea 保持自然高 */
+/* ★ Beta.413：单行 <input class="input"> 与下拉/日期/搜索框同高（--ctrl-h=34px）。
+ * 只锁单行 input、不碰 textarea —— 多行输入高度随内容增长，固定高会截断。
+ * 上下 padding 归零、靠 line-height 的浏览器默认 vertical-align 居中：
+ *   原先 padding:7px 上下 + 14px 字号把单行 input 撑到约 38px，比 34px 的下拉高一截；
+ *   归零后 height 才真正等于 --ctrl-h（border-box 下含 1px 上下边框）。
+ * 横向 padding 仍继承上面 .input 的 10px，故只覆盖纵向两值。 */
+input.input {
+  height: var(--ctrl-h);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+/* ★ Beta.352：.select 死样式整块删除 ★ 全仓原生 <select> 已清零
+   （OpCodeGate / OpCodeSection 的重置下拉改用自建 Dropdown 组件），
+   调用点清零后死代码不留（no-duplicate-code）。 */
+select option,
+select optgroup {
+  background: var(--surface);
+  color: var(--text);
+}
+/* 复选/单选：勾选态用主题 accent 色 */
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+}
+.input::placeholder {
+  color: var(--text-3);
+}
+/* 操作码输入框：保留字距与自动大写，**不用等宽字体**。
+   曾用 --font-mono「方便 8 位定长核对」，但等宽栈不含汉字，placeholder
+   「8 位操作码，如 AB3K-9XQZ」里的中文逐字符回落浏览器默认 monospace
+   （Windows 上是宋体），与界面黑体系割裂；且操作码已 normalize 为大写、
+   用于手抄对照，等宽对齐的诉求本不成立。等宽字体统一改界面字体 --font-ui。
+   放在公共层：设置页「操作码」与注册页「操作码」是同一个控件的两种入口，
+   各自写一份 scoped 样式会出现两处漂移（字号/字距对不上）。 */
+.input.op-mono {
+  font-family: var(--font-ui);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+}
+label.field-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-2);
+  margin: 12px 0 5px;
+}
+/* 必填星号：全库唯一的 .req 定义，刻意【不限定祖先】。
+ * 曾经写作 `label.field-label .req`，只覆盖「label.field-label 的后代」—— 而全库 16 处 .req 里
+ * 有 2 处不在该结构内，于是它们既拿不到红色、也拿不到 2px 间距，静默继承父级文字色：
+ *   · UserGate.vue    :46  <div class="sec-qa-title">安全问答…<span class="req">*</span></div>  → 继承 var(--text) 深色
+ *   · FieldRenderer.vue:15 <label class="fp-item">…<span class="req">*</span></label>          → 继承 var(--text-2) 灰
+ * （实测证据：探针 R2/R3 —— 修复前两处为 rgb(28,35,51)，修复后为 rgb(229,72,77)；
+ *   R6 反向对照用不带 class 的裸 span 验证同位置仍为 rgb(28,35,51)，证明红色确由本规则带来。）
+ * 放宽为 .req 后两处同时归位。特异性仍是 (0,1,0)，不升 —— 故组件内若再写 scoped .req，
+ * scoped 的 (0,2,0) 依旧会赢；组件内因此【不得】重复定义本类（断言 S56 锁死）。
+ * 代价：.req 成为全库保留类名，今后任何位置用 .req 都会是红色 —— 这正是「必填标记」该有的语义。 */
+.req {
+  color: var(--danger);
+  margin-left: 2px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  font-size: 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+/* ★ 变体一律走变量（Beta.337）★
+ * 底色取 --c-*-weak、文字取 --c-*，两者成对。这样主题只需重定义那一对变量就能整体换掉该变体，
+ * 不必再写 `[data-theme='x'] .badge.ok { … }` 这类选择器。
+ * 实际收益：wire 主题把 --c-*-weak 定义成斜线纹理后，四个变体同时变成「斜线底 + 墨字」，
+ * 与全站线框语汇一致，而这里一行都不用改。
+ * 边框显式描边（而非 transparent）：斜线底是浅色纹理，没有边线时与卡片底黏在一起。 */
+.badge.acc,
+.badge.ok,
+.badge.warn,
+.badge.info,
+.badge.danger {
+  border-color: var(--border);
+}
+.badge.acc {
+  background: var(--c-blue-weak);
+  color: var(--c-blue);
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.420 · 徽标字色走 *-text 变量加本色 fallback：light 用暗化字色（弱底可读），深色/森林/拿铁/碧水未定义 *-text 自动回退本色 */
+/* ★ Beta.420 P1：字色走暗化变量 + fallback。底色仍是 c-系列弱底（不变），
+ * 只把字色从本色换成 *-text 变量（以本色为 fallback）：
+ *   light 定义了 *-text → 用暗化值；其余主题未定义 → 回退 c-系列本色（本就够亮/够暗）。 */
+.badge.ok {
+  background: var(--c-green-weak);
+  color: var(--ok-text, var(--c-green));
+}
+.badge.warn {
+  background: var(--c-orange-weak);
+  color: var(--warn-text, var(--c-orange));
+}
+.badge.info {
+  background: var(--c-teal-weak);
+  color: var(--info-text, var(--c-teal));
+}
+.badge.danger {
+  background: var(--danger-weak);
+  color: var(--danger-text, var(--danger));
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.419 · 徽标形状双编码：给 ok/warn/info/danger 加 ::before 几何形状（勾/三角/圆/方），颜色之外再靠形状区分语义，色盲可辨；不改既有 --c-*-weak/--c-* 成对配色 */
+/* ★ Beta.419 P0 无障碍：徽标形状双编码 ★
+ * 原来四个语义徽标只靠颜色（绿/橙/青/红）区分，红绿色盲无法分辨 ok 与 danger。
+ * 这里给每个变体的 ::before 画一个几何形状，颜色 + 形状双通道：
+ *   ok 对勾 / warn 三角 / info 圆 / danger 方块 —— 四种形状互不相同，灰度下也能分辨。
+ * 用 currentColor 继承徽标文字色，随主题自动走，不新增色值（沿 theme-single-source）。
+ * 只给带有语义 class 的徽标加形状；中性 .badge / .badge.acc 不变，避免满屏符号。 */
+.badge.ok::before,
+.badge.warn::before,
+.badge.info::before,
+.badge.danger::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  flex: none;
+  background: currentColor;
+}
+.badge.ok::before {
+  /* 对勾：右下开口的折线 */
+  clip-path: polygon(14% 52%, 0 68%, 42% 100%, 100% 20%, 85% 6%, 40% 72%);
+}
+.badge.warn::before {
+  /* 三角：警告 */
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.badge.info::before {
+  /* 圆：信息 */
+  border-radius: 50%;
+}
+.badge.danger::before {
+  /* 方块：危险/错误 */
+  border-radius: 1px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 12px;
+  border: 1px solid transparent;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease,
+    border-color 0.12s ease;
+}
+.chip .x {
+  cursor: pointer;
+  font-weight: var(--fw-bold);
+}
+.chip .x:hover {
+  color: var(--danger);
+}
+
+/* ★ 裸 <mark>（编辑器「文字背景」高亮 / 正文里用户自己写的 mark）字色交还给继承 ★
+ *
+ * 【用户报的缺陷】「编辑框的文字添加背景后，文字改色依旧不生效」（Beta.336 之后仍复现）。
+ * 【根因】Chromium UA 样式表给 mark 内置了 `color: MarkText`（html.css 可查，约等于黑色）。
+ *   Tiptap 里用户字色落在 mark **外层**的 textStyle span 上（PM 序列化顺序：
+ *   textStyle 优先级 101 > highlight 100 → <span style="color:..."><mark style="background-color:...">），
+ *   文字在 mark 内部，靠**继承**拿到外层 span 的颜色 —— 而 UA 声明永远赢过继承，
+ *   于是 mark 里的字被 UA 钉死在 MarkText 黑色，改字色自然「没反应」。
+ *   Beta.336 只删了主题级 mark color（同层叠位置的作者声明），UA 这层一直都在，
+ *   所以「依旧不生效」。
+ * 【修法】作者级 `color: inherit` 压过 UA（层叠：作者 > UA），字色恢复跟随外层 span/正文。
+ * 【为什么不连 background 一起动】背景没有 UA 困扰（setHighlight 总会写 inline
+ *   background-color，inline 永远赢）；主题仍保留 background 兜底（见 themes.css）。
+ * 【为什么用元素选择器而不是 .editor-content mark】查看态正文、预览弹层、历史版本
+ *   预览渲染的是同一份 HTML，同样有 span 外层 + mark 内层结构 —— 一处声明全局生效，
+ *   免得逐容器补（同源根因一次修干净）。搜索命中 <mark class="mark"> 不受影响：
+ *   类选择器特异性更高，.mark/.pf-hit 自己的 color 照常生效（base.css:791）。 */
+mark {
+  color: inherit;
+}
+
+/* 高亮语言（Beta.324 起三处同一份）：列表关键词 .mark（PostCard 搜索）、
+   查看态正文查找 .pf-hit（postFind）、编辑态正文查找 .pf-hit（editorFind 装饰）。
+
+   ★ 为什么必须半透明 + 不许外扩环（用户报「不透明大色块」）★
+ *  原先 .pf-hit / .fo-hit 用**实心** --mark-bg、active 用实心 --accent，
+ *  且都带 box-shadow: 0 0 0 1px（同色向外扩 1px）。两个后果：
+ *    ① 遮字 —— .fo-hit 是画在 <input> 之上的覆盖层（输入框自己的文字在下面画），
+ *       实心底色把字整个盖住，用户原话「不透明大色块」；
+ *    ② 连片 —— 1px 外扩让相邻命中（如搜 "e"）首尾相接，糊成一大块。
+ *  现在统一 color-mix 半透明（Electron 30 / Chromium 124 起支持），
+ *  文字从底色透出来；外扩环全部拆除。
+ *  active 与 inactive 的区分**不能只靠换色**：cs16 主题的 accent 与 mark-bg
+ *  同为 #988632，换色等于没换。故补不依赖色相的线索 —— 正文用下划线，
+ *  覆盖层（无自身文字）用 inset 描边：画在盒内，不外扩、不连片。
+ *
+ * ★ Beta.369 → Beta.372：高亮「逐通道反相」+「反相字色」（用户两次拍板）★
+ *   Beta.369 原话：「高亮色应是背景的反相色，文字色是高亮色的反相色」；基准 = --surface。
+ *   Beta.372 追加「高亮色相也要反」：改用 --accent 作反相源（它带色相），逐通道 255-c
+ *   在 HSL 下正好是色相 +180°、饱和度不变、亮度反转，故得到主题强调色的互补彩色块。
+ *   q-1 文字色仍「= 高亮色的反相色」（= accent 本色），用户明知 8/9 套低于 AA 4.5
+ *   仍保留、不接受黑白兜底；低对比作为已知限制如实记录（见 themes.css 该段注释）。
+ *
+ *   色值由 themes.css 的 :root 四个派生变量给出（--mark-bg / --mark-text /
+ *   --mark-find-bg / --mark-find-text），写成 `rgb(from var(--accent) calc(255 - r) …)`
+ *   相对颜色语法 —— 反相是 --accent 的纯函数，换主题自动跟随且自带主题色相。
+ *
+ *   【为什么 .mark 与 .pf-hit 用两组变量而不是一组】色值相同（同一反相口径），
+ *   语义不同：前者服务搜索结果列表，后者服务查看/编辑态页内查找。拆开后各自可独立调整
+ *   （比如将来给查找态加一点透明度），不会一处改动误伤另一处。
+ *   【为什么不再有描边】Beta.366/367 的 accent 弱底 + 1px 描边是在用「一个框」冒充
+ *   「一块高亮」；彩色实心块相对卡片底的 ΔE 最低 5.9（wire），本身就足够醒目。
+ *   【输入框覆盖层】.fo-hit 仍需半透明（它的字是 <input> 自己画在下面的，实心会盖住）。
+ *   契约：beta369（反相语义/落地）+ beta372（色相恒等式/已知限制）*/
+.mark {
+  background: var(--mark-bg);
+  color: var(--mark-text);
+  border-radius: 2px;
+}
+.pf-hit {
+  background: var(--mark-find-bg);
+  color: var(--mark-find-text);
+  border-radius: 2px;
+}
+.pf-hit.pf-hit-active {
+  background: color-mix(in srgb, var(--accent) 66%, transparent);
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+/* 编辑态输入框的命中覆盖层（src/utils/findOverlay.js，Beta.316）。
+ *
+ * 为什么必须单独一套而不是复用 .pf-hit：那一套是给真实 DOM 文本节点用的
+ * （包 <mark>），而这里是一层浮在 <input>/<textarea> 之上的镜像 div。
+ * 两者配色口径保持一致，但覆盖层要额外满足三条：
+ *   ① 绝不接收鼠标事件 —— 否则会挡住用户点进输入框改字；
+ *   ② 必须能盖住控件自身的文字（z-index 高于控件），但低于弹层；
+ *   ③ 命中块用 inline 背景色，字体度量与控件完全一致（由 JS 复制 computed style）。
+ * 配色只引用主题变量，切主题自动跟随，不写死颜色。
+ *
+ * ★ Beta.324：底色改半透明、拆掉外扩环 ★
+ *   这层的文字是**输入框自己画在下面**的（.fo-layer 整体 color:transparent），
+ *   实心背景会把字盖住 —— 用户报的「不透明大色块」。半透明后文字透出。
+ *   active 的 inset 描边画在盒内：既标识当前项，又不向外扩 1px 与相邻命中连片。
+ *   （cs16 主题 accent==mark-bg，没有这道描边就分不出当前项。） */
+.fo-layer {
+  position: absolute;
+  pointer-events: none;
+  overflow-y: auto;
+  z-index: 1;
+  color: transparent; /* 只画背景，文字由控件自己渲染，避免重影 */
+  /* ★ white-space / overflow-wrap 不在这里定死：
+     单行 <input> 与多行 <textarea> 的折行规则不同，由 findOverlay.js 的
+     mirrorStyle() 按控件类型逐个写入内联样式（input 强制 pre，textarea 复制 pre-wrap）。
+     在此写死 pre-wrap 会让超长标题在镜像层折成两行、高亮整体错位。 */
+  border-style: solid;
+  border-color: transparent;
+  border-radius: var(--radius-sm);
+  line-height: inherit;
+}
+.fo-scroller {
+  display: block;
+  white-space: inherit;
+  overflow-wrap: inherit;
+  will-change: transform;
+}
+.fo-hit {
+  /* Beta.369 → Beta.372：底色跟随高亮反相口径（--mark-find-bg = 反相 --accent，色相 +180°），
+     但**必须**保持半透明 —— 这一层的字是 <input> 自己画在下面的，
+     实心会把正在输入的文字整个盖住（Beta.324 用户报的「不透明大色块」）。 */
+  background: color-mix(in srgb, var(--mark-find-bg) 55%, transparent);
+  color: transparent;
+  border-radius: 2px;
+}
+.fo-hit.fo-hit-active {
+  background: color-mix(in srgb, var(--accent) 66%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+table.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tbl th {
+  text-align: left;
+  font-weight: var(--fw-semibold);
+  color: var(--text-2);
+  font-size: 12px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.tbl td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.tbl tr:hover td {
+  background: var(--surface-2);
+}
+
+.empty {
+  text-align: center;
+  color: var(--text-3);
+  padding: 40px 0;
+  font-size: 13px;
+}
+/* 空态卡片：列表区没有内容时占一整块，与大区页/收藏夹的文档网格同宽。
+ * 内部留白由本规则统一给出 —— 原先大区页写行内 `padding: 34px`，
+ * 收藏夹若也照抄一份就成了两个来源，改一处忘一处。 */
+.empty.card {
+  padding: 34px;
+}
+
+/* 横向滚动容器：窄窗口下包裹表格，避免列被挤压换行（与 .audit-scroll/.pv-scroll 同思路） */
+.x-scroll {
+  overflow-x: auto;
+}
+.x-scroll > .tbl {
+  min-width: 560px;
+}
+
+/* ---------- 弹窗 ---------- */
+
+/* ============ 遮罩层：变暗 + 模糊 + 入退场动画（Beta.286） ============
+ *
+ * 【为什么不再只是"变暗"】
+ *   纯半透明黑把背景压暗了，但底下的文字、卡片边缘仍然清晰可辨，
+ *   眼睛会自动去读那些内容，导致弹窗"沉不下去"。加一层模糊后，
+ *   背景退成色块，焦点自然落到弹窗上 —— 这是 Apple / macOS 一直用的做法。
+ *
+ * 【为什么 blur 写成变量】
+ *   backdrop-filter 的代价与半径成正比。八套主题里线框（wire）主题的遮罩是
+ *   80% 白，背景本来就几乎看不见，再叠 10px 模糊纯属白烧 GPU；
+ *   而暗黑主题背景细节多，需要更实的模糊。所以半径交给主题变量，基础样值给 10px。
+ *
+ * ★ 【必须知道的两个渲染特性，改这块前务必读】
+ *   ① backdrop-filter 只会"取"它身后的东西 —— 前提是祖先链上不能有
+ *      filter / opacity / transform 之类的合成属性，否则会被拉进独立的
+ *      合成层，模糊对象变成"已经栅格化的兄弟节点"，表现为模糊失效或糊成一块。
+ *      本遮罩是 #app 的直接子节点（position:fixed + inset:0），祖先只有 body/#app，
+ *      两者都不带这些属性 —— 这是它能正常工作的前提，不要往 body/#app 上加 filter。
+ *   ② 遮罩**自身**不做 opacity 过渡，只过渡 background-color。
+ *      给带 backdrop-filter 的元素做 opacity 动画，Chromium 会逐帧重新计算
+ *      背景模糊，1080p 下能掉到 20fps，而且中途会出现"模糊先到位、暗度还没上去"的割裂感。
+ *      用 background-color 过渡既便宜又线性，视觉上就是"慢慢暗下去、同时慢慢糊起来"。
+ *
+ * 【动画口径】
+ *   入场 .18s / 退场 .14s（退场略快：用户点关闭后不想等）。
+ *   入场走 CSS animation，退场无法走 —— 组件卸载是瞬时发生的，
+ *   动画没机会播完元素就没了。退场由 JS 在卸载前插 `.is-leaving`，
+ *   等 animationend / 超时兜底后再真正移除，见 Modal.vue 与 SharePanel.vue。
+ *   没有 JS 兜底时（例如直接 v-if 掉），元素直接消失，**仍是可用的**，
+ *   只是没有退场动画 —— 这是刻意留的安全网。
+ */
+/* 遮罩的**外观**（层级/暗度/模糊/动画）三处共用：弹窗、侧滑抽屉之外的看图器也要它。
+ * ★ Beta.322：把外观与布局拆开 ★
+ *   外观对三者相同，布局不同：弹窗用 grid 居中（卡片），看图器必须 block 铺满。
+ *   原先外观和 grid 混在 .modal-mask 一条规则里，看图器借用时只能整条继承，
+ *   于是连 grid 居中一起继承 —— 这正是「关闭按钮位置错误」的根因。
+ */
+.modal-mask,
+.iv-mask {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.416 · 目标浮窗分层：elevated 的浮窗盖在普通 modal（操作码验证门等）之上，不再靠 App.vue 里 DOM 顺序决定谁在上 */
+.modal-mask.modal-elevated {
+  z-index: var(--z-modal-top);
+}
+/* ★ 遮罩的「压暗 + 轻糊」必须挂在 ::before 上，不能挂在遮罩自身 ★
+ *
+ * Chromium 的 Backdrop Root 规则（Filter Effects L2）：一个元素一旦有
+ * backdrop-filter，它就成为新的 Backdrop Root，**其内部所有后代的 backdrop-filter
+ * 一律失效**（Chromium 主动阻止嵌套叠加，Safari/Firefox 行为不同）。
+ *
+ * 弹窗结构是 .modal-mask > .modal，抽屉是 .sp-mask > .sp-drawer。
+ * 遮罩自身带 backdrop-filter 时，浮层那条 blur(24px) 实际完全不生效 ——
+ * 结果就是「浮层比遮罩背后的背景还清楚」，这正是用户反馈
+ * 「浮层面板的 blur 应比失焦 blur 更糊」的根因，不是数值调小了。
+ *
+ * 伪元素没有子元素，它成为 Backdrop Root 也不会阻断兄弟节点 .modal 的采样，
+ * 因此两层可以同时生效：伪元素轻糊（--mask-blur）＋ 浮层重糊（--glass-blur-thick），
+ * 于是浮层内部看到的是「已轻糊的页面再重糊一次」，必然比浮层外更糊。
+ *
+ * 同时去掉原 animation 的 fill-mode: both —— both 会让 Chromium 维持特殊合成状态，
+ * 同样会干扰后代采样（Beta.344 在 .app-shell 上踩过同一个坑）。
+ */
+.modal-mask::before,
+.iv-mask::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgba(15, 20, 30, 0.45);
+  -webkit-backdrop-filter: blur(var(--mask-blur));
+  backdrop-filter: blur(var(--mask-blur));
+  /* 落在遮罩自身内容之下、页面内容之上；遮罩已建 stacking context，
+   * 故 -1 不会漏到更外层去 */
+  z-index: -1;
+  pointer-events: none;
+  animation: ax-mask-in var(--mask-in) ease-out backwards;
+}
+/* 弹窗布局：grid 居中 + 留白（看图器不吃这条） */
+.modal-mask {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+/* 看图器布局：铺满视口，内层自己负责排布（见 ImageLightbox.vue） */
+.iv-mask {
+  display: block;
+  padding: 0;
+}
+/* 退场态：由 JS 在卸载前挂上。只做颜色与模糊半径的过渡，理由见上。 */
+.modal-mask.is-leaving {
+  pointer-events: none; /* 退场中不再接收点击，避免连点穿透到「关闭」以外的交互 */
+}
+/* ★ Beta.429：.sp-mask 由 SharePanel 的 scoped 样式迁来。
+   遮罩根节点现在由 Mask.vue Teleport 到 body，Vue 的 scopeId 只写到**组件根元素**上，
+   根元素变成 Teleport 后不再落到 .mask 节点 → 使用方 scoped 写的 .sp-mask 会整条失效
+   （抽屉掉回普通文档流、遮罩不铺满）。遮罩类样式按本文件既有分工统一放在这里，
+   使用方只负责抽屉内部（.sp-drawer 及其子元素仍在 SharePanel 里，作用域不受影响）。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.429 · .sp-mask 迁移至此（遮罩根节点已 Teleport，使用方 scoped 失效） */
+.sp-mask {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  display: flex;
+  justify-content: flex-end;
+}
+/* 与 .modal-mask 同源：压暗 + 轻糊必须挂在 ::before 上。
+ * 遮罩自身带 backdrop-filter 会成为 Backdrop Root，令 .sp-drawer 的
+ * blur(24px) 完全失效（Chromium 阻止嵌套），抽屉因此「看着不糊」。
+ * 伪元素无子元素，不会阻断兄弟节点 .sp-drawer 的采样。 */
+.sp-mask::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.32);
+  -webkit-backdrop-filter: blur(var(--mask-blur));
+  backdrop-filter: blur(var(--mask-blur));
+  z-index: -1;
+  pointer-events: none;
+  animation: ax-mask-in var(--mask-in) ease-out backwards;
+}
+.sp-mask.is-leaving {
+  pointer-events: none;
+}
+/* 退场统一由 .is-leaving 承载，两个遮罩层共用同一套时序。
+ * 作用对象是 ::before（真正画压暗与模糊的那一层），遮罩本体已无外观可动画。
+ * Beta.383：入场/退场关键帧收进 src/styles/animations.css 的 ax-mask-in/out。 */
+.modal-mask.is-leaving::before,
+.iv-mask.is-leaving::before,
+.sp-mask.is-leaving::before {
+  animation: ax-mask-out var(--mask-out) ease-in forwards;
+}
+/* 线框主题：遮罩是 80% 白，背景已近不可见，模糊没有意义且耗性能 → 关掉 */
+[data-theme='wire'] .modal-mask {
+  --mask-blur: 0px;
+}
+[data-theme='wire'] .modal-mask::before {
+  background-color: rgba(255, 255, 255, 0.8);
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  /* 左右 22px。曾为补偿 .modal-body 的 4px 内缩改成 18px，
+   * Beta.285 去掉辉光后 .modal-body 已无内缩，补偿一并撤除 —— 恢复原值，
+   * 保证正文宽度与历史版本逐像素一致。两处永远成对改，见 .modal-body 上方说明。 */
+  box-shadow: var(--shadow-lg);
+  padding: 20px 22px;
+}
+.modal h3 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.modal .sub {
+  color: var(--text-2);
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+  flex: none;
+}
+
+/* 弹窗统一头部：图标 + 标题 + 关闭 */
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -6px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+.modal-head .modal-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--accent-weak);
+  color: var(--accent);
+}
+.modal-head .modal-icon.danger {
+  background: var(--danger-weak);
+  color: var(--danger);
+}
+.modal-head .title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  flex: 1;
+  line-height: 1.3;
+}
+.modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-2);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.modal-close:hover {
+  background: var(--btn-ghost-hover);
+  color: var(--text);
+}
+/* 弹窗主体：flex 列布局 → 子元素可分别 "固定" 或 "占满滚动"。modal-head 在 body 外、绝对固定在 modal 顶部 */
+/*
+ * ★ 这里曾经有一整套「为焦点辉光预留空间」的补丁，Beta.285 全部撤除 ★
+ *
+ * 历史包袱（记下来免得有人再加回去）：
+ *   早期 `.input:focus` 带 `box-shadow: 0 0 0 3px`，阴影画在边框盒之外，
+ *   被 `.modal-body` 的 overflow:hidden 裁平。为救它，这里先后试过：
+ *     · `padding: 4px; margin: -4px`   → 负 margin 把内容推回裁剪线，缓冲实际为 0
+ *     · `padding: 4px`（不加负 margin） → 内容真实内缩，但搜索框与同级块错位
+ *     · 各组件自己加内缩（.tc-toolbar 6px / .row-2 4px / .pwd-row 4px）
+ *        → 越修越碎：每个弹窗各自算余量，且组件内一缩就和兄弟块左沿对不齐
+ *   用户连续两次反馈「辉光被裁切」「宽度没对齐」，最后定案：**去掉辉光本身**。
+ *
+ * 现在的口径：
+ *   `.input:focus` 只改边框颜色，不画任何外扩阴影（见 .input:focus 上方说明）。
+ *   既然没有东西溢出边框盒，这里就**不需要**任何额外内边距来容纳它。
+ *   于是回到最朴素的写法：不加 padding、不加负 margin，
+ *   弹窗内所有子块共享同一条内容边界，天然左右对齐。
+ *
+ * 注意 .modal 的左右 padding 已随之从 22px 恢复为 22px ——
+ * 上一版为了补偿 4px 内缩改成了 18px，现在没有内缩了，补偿也必须撤掉，
+ * 否则正文会比历史版本窄 8px。**这两处永远是成对的**，改一处必须改另一处。
+ */
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  /* ★ Beta.352：hidden → auto ★ 内容超高时出滚动条，而不是直接裁掉
+   * （重置操作码这类长表单曾把「再输一次」截出屏幕外）。footer 不再长在
+   * 默认插槽里 —— 走 Modal 的 foot 具名插槽（.modal-foot-fixed），固定不滚。
+   * 取舍：不登记 scrollbar-gutter:stable —— 大多数弹窗内容不超高，stable 会
+   * 常驻 8px 空槽；正文与标题右边界差 ≤8px 属流文本可接受，与列表/卡片
+   * 「右边界对齐」诉求（Beta.351）不是同形态。 */
+  overflow-y: auto;
+}
+
+/* ★ Beta.352：foot 具名插槽容器 ★ 渲染在 .modal-body 之后（.modal 是纵向 flex），
+ * flex:none 固定不滚 —— 长表单滚动时主按钮不跟着滚走。
+ * 无 foot 的存量弹窗不传该插槽（Modal 里 v-if="$slots.foot"），行为零变化；
+ * 插槽传了但内容全部 v-if 掉时（如验证弹窗的 no-login 态），用 :has 兜底隐藏，
+ * 避免渲染出一条只有分隔线的空 footer（:not(:has(*)) 对纯注释节点也成立）。 */
+.modal-foot-fixed {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.modal-foot-fixed:not(:has(*)) {
+  display: none;
+}
+
+/* 弹窗进入动效
+ * 与遮罩的分工：遮罩负责"背景退远"（变暗+模糊），这里负责"弹窗靠近"（位移+缩放）。
+ * 两者同时开始，.16s 与遮罩的 .18s 基本同步 —— 弹窗略早到位，收尾更利落。
+ * fill-mode 用 both：入场后停在 to 帧，不会闪回初始态。 */
+/* Beta.383：关键帧收进 src/styles/animations.css 的 ax-modal-in/out。 */
+.modal {
+  animation: ax-modal-in 0.16s var(--ax-ease-out) both;
+}
+/* 退场：与遮罩同向收缩（往下沉、略微缩小），比入场快 20ms，视觉上"被收走"而不是"自己消失"。
+ * 由 .modal-mask.is-leaving 触发，见 Mask.vue / Modal.vue 的退场时序。 */
+.modal-mask.is-leaving .modal {
+  animation: ax-modal-out var(--mask-out) cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* 尊重系统「减弱动态效果」（Windows：设置 → 辅助功能 → 视觉效果 → 动画效果 → 关闭）
+ * 无动画、无模糊：这两个都是前庭敏感的诱因。**只关动效，不关暗度** ——
+ * 遮罩的变暗是可访问性的一部分（提示"下面不可点"），不能一起删掉。 */
+@media (prefers-reduced-motion: reduce) {
+  .modal-mask,
+  .modal-mask::before,
+  .iv-mask::before,
+  .modal,
+  .modal-mask.is-leaving,
+  .modal-mask.is-leaving::before,
+  .modal-mask.is-leaving .modal,
+  .sp-mask,
+  .sp-mask::before,
+  .sp-drawer {
+    animation: none !important;
+  }
+  /* 模糊半径置 0：这里必须靠 --mask-blur 生效，而不是 !important 覆盖 backdrop-filter ——
+   * 后者会连带把「渐进模糊」也关成跳变。 */
+  .modal-mask,
+  .sp-mask {
+    --mask-blur: 0px;
+  }
+  /* 提示层的位移淡入同样关掉：它对「降低动效」的用户没有信息价值，
+   * 直接呈现反而更快读到文案。 */
+  .app-tip-enter-active,
+  .app-tip-leave-active {
+    transition: none;
+  }
+  .at-top.app-tip-enter-from,
+  .at-top.app-tip-leave-to,
+  .at-bottom.app-tip-enter-from,
+  .at-bottom.app-tip-leave-to {
+    transform: none;
+  }
+  /* 主题切换交叉淡入同样关掉：降低动效用户不需要换肤渐变（applyThemeAnimated 也已
+   * 在 JS 层直接跳过 startViewTransition，此处为 CSS 兜底，双保险）。 */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* 主题切换整页交叉淡入（View Transitions API，Chromium ≥111）。
+ * 仅自定义时长/缓动，沿用浏览器默认交叉淡入语义；不动 ::view-transition 的 group/root
+ * 结构，避免影响其它可能的过渡。配合 theme.js applyThemeAnimated 的 reduced-motion 守卫。 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: ease-out;
+}
+
+/* ---------- Toast ---------- */
+.toast-wrap {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+}
+.toast {
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  animation: ax-drop-in 0.18s ease;
+}
+.toast.ok {
+  color: var(--ok);
+}
+.toast.err {
+  color: var(--danger);
+}
+
+/* ---------- 自建悬停提示层（Beta.324，#437） ----------
+ * 由 src/composables/useTooltip.js 算位置、AppTooltip.vue 渲染，全站单例。
+ * 位置以 JS 内联的 left/top 为准（fixed 定位），这里只管长什么样。
+ *
+ * 【为什么 z-index 取 --z-toast 而不是 --z-hint】
+ *   --z-hint 的注释是「只读气泡 / 回到顶部」，那一档低于弹窗（3000）。
+ *   但提示层必须能盖住弹窗与下拉：设置页的弹窗里到处是带 title 的图标按钮，
+ *   提示若被弹窗底色压住就等于失效。全站只有 toast（操作结果反馈）该盖住提示，
+ *   故取 --z-toast 同级、排在 toast 之前的层序位置，仍在统一刻度内，不写裸数字。
+ *
+ * 【为什么用 --surface-3 而非 --surface】
+ *   light 下 --surface 与页面底几乎同色，提示贴在白卡片上会「糊成一片」看不清边界；
+ *   暗色下 --surface-3 也比 --surface 略亮，浮起感更明确。
+ *
+ * 【箭头用 border 三角而不是伪元素背景旋转】
+ *   旋转法要处理圆角接缝，且 rotate 后一半边框被父级裁剪，8 套主题下容易出现横线。 */
+.app-tip {
+  position: fixed;
+  z-index: var(--z-toast);
+  max-width: 280px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface-3) 82%, transparent);
+  /* ★ Beta.340：提示层背景收敛为**唯一一种 blur 模式** ★
+   * 用户要求「全主题 tips 背景收敛为 blur 单一模式」——不论哪套主题、不论是否开启
+   * 毛玻璃模式，悬浮提示都走这一条规则，不再有「玻璃主题一套、其它主题另一套」的分叉。
+   * 半径 14px 比卡片（18px）小一档：提示条面积小、文字更密，过大的半径会把底下内容
+   * 糊成一片色块，反而不如小半径好看。饱和 +60% 让背后的彩色强调色透上来一点。 */
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  color: var(--text);
+  /* 取消实色线框：改用半透明背景 + 阴影做区隔 */
+  border: none;
+  box-shadow: var(--shadow-lg);
+  font-size: 12px;
+  line-height: 1.5;
+  /* title 里可能有换行（如「用户 张三\n点击切换」），保留换行但限制最多显三行。
+   * ★ Beta.356：这里必须是 hidden，不能是 auto/scroll ★
+   *   -webkit-line-clamp 把文本「视觉截到 3 行」，但被截掉的内容仍算在盒内
+   *   （scrollHeight > clientHeight）。配 overflow-y:auto 就会画出一条滚动条，
+   *   而本层是 pointer-events:none —— 这条滚动条根本拖不动，纯视觉噪声
+   *   （实机截图：白色圆角气泡右侧一条浅灰蓝粗竖条）。
+   *   与 PostCard .pc-snip 的 line-clamp 写法对齐：hidden 截断、不生成滚动容器。 */
+  white-space: pre-line;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  /* 提示层纯展示，不参与命中测试 —— 否则鼠标划到它上面会触发 mouseout 把它抖掉 */
+  pointer-events: none;
+  word-break: break-word;
+}
+/* 箭头：朝上放置时箭头在底部指向目标 */
+.app-tip::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 5px solid transparent;
+}
+.app-tip.at-top::after {
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-top-color: color-mix(in srgb, var(--surface-3) 82%, transparent);
+  border-bottom-width: 0;
+}
+.app-tip.at-bottom::after {
+  bottom: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-bottom-color: color-mix(in srgb, var(--surface-3) 82%, transparent);
+  border-top-width: 0;
+}
+
+/* 入场/退场：与全站浮层一致走淡入 + 轻微位移。
+ * 位移方向按 placement 分开 —— 出现在上方时从下往上浮，出现在下方时从上往下落，
+ * 视觉上「从目标处生长出来」而不是凭空闪现。 */
+.app-tip-enter-active {
+  transition:
+    opacity 0.14s ease,
+    transform 0.14s ease;
+}
+.app-tip-leave-active {
+  transition:
+    opacity 0.1s ease,
+    transform 0.1s ease;
+}
+.app-tip-enter-from,
+.app-tip-leave-to {
+  opacity: 0;
+}
+.at-top.app-tip-enter-from,
+.at-top.app-tip-leave-to {
+  transform: translateY(4px);
+}
+.at-bottom.app-tip-enter-from,
+.at-bottom.app-tip-leave-to {
+  transform: translateY(-4px);
+}
+
+/* ---------- 页面通用 ---------- */
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.page-head h1 {
+  font-size: 20px;
+  font-weight: var(--fw-bold);
+}
+.page-head .desc {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.page-head .spacer {
+  flex: 1;
+}
+
+/* 文档详情页页头吸顶（Beta.242 需求：顶部标题与按钮悬浮跟随滚动）。
+ *
+ * 【为什么必须补背景】position:sticky 只是让元素「停在原地」，
+ *   后面的正文滚上来时会从它下方向上穿过，若背景不透明就会文字重叠成一团。
+ * 【z-index 取 --z-hint】全局刻度里 --z-hint:1000 是「辅助悬浮控件」那一档，
+ *   正好低于抽屉/弹窗/查找条/下拉/Toast —— 页头吸顶不该盖住任何浮层。
+ *
+ * 【必须向上吃掉 .main 的 padding-top，否则"没贴顶"】
+ *   .main 的 padding 是 20px 24px 40px。position:sticky 只约束「元素自身边距盒」
+ *   的吸附位置：若只写 top:0，元素停在内容区顶部（容器顶 + 20px），
+ *   上方那 20px 仍属 .main 内边距 —— 页面滚动时正文会从那道缝里透出来，
+ *   看起来就是「悬浮栏没贴顶、上面漏了一条」。
+ *   ⇒ 用 margin-top:-20px 把自身提到容器顶，同时 padding-top 补回 20px 撑住高度，
+ *     元素边距盒于是覆盖满整条，吸附时严丝合缝。
+ * 【左右同理 -24px】抵消 .main 左右 padding，让分隔线贴到容器边缘。
+ *
+ * 【背景必须用 --surface（卡片底），不能用 --bg（外层底）】
+ *   下方内容首块是卡片（--surface）。若吸顶栏用 --bg，暗色/森林等主题下
+ *   --bg 与 --surface 差异明显，栏与卡片就分成两层色，像"悬浮栏没跟卡片同底"。
+ *   改成 --surface 后两者同底，1px 分隔线即为内容区顶界，视觉连续。
+ * 【margin-bottom 必须等于卡片间距（Beta.247 修正）】
+ *   上一版把 margin-bottom 收成 0，理由是「同底后无需留缝」——那个判断是错的：
+ *   .page-head 是 .main 的**普通子元素**，.post-layout 是紧跟其后的兄弟，
+ *   两者之间除了这条 margin 再无任何间距来源（.post-layout 的 gap 只作用于
+ *   它内部的 grid 项目，管不到它与页头之间）。
+ *   于是正文首卡直接压在页头分隔线上（实测 -1px），
+ *   而卡片之间是 16px —— 视觉上首卡明显"贴住页头"。
+ *   分隔线只负责「分隔」，不负责「留白」；留白得由间距给。 */
+/* 吸顶栏高度见 .main 上的 --sticky-head-h（两处共用，保持单一数据源）。 */
+.page-head.sticky-head {
+  position: sticky;
+  /* ★ top 必须取负的 padding-top 值(-20px)，不能取 0。
+   *   .main 是 overflow:auto 滚动容器，sticky 的吸附基准是它的 padding box，
+   *   而 padding box 顶部在容器内又下移了 padding-top(20px)。
+   *   只写 top:0 = 停在 y=(容器顶+20px)，上方 20px 露出 .main 内边距 → 内容从缝里透出。
+   *   写 top: 0 正好把吸附线提到容器真正的最顶端。 */
+  top: -20px;
+  z-index: var(--z-hint);
+  background: var(--surface);
+  /* 上边距吃掉 .main 的 padding-top(20px)，让栏体上沿与吸附线(容器顶)对齐。
+   * ★ Beta.251 起这个 -20px 是**固定值**，不再随 padding-top 变化 ——
+   *   它只负责"贴顶"，内容居中由上下 padding 的对称性负责，两件事解耦（详见下方注释）。 */
+  margin-top: -20px;
+  /* 左右负边距抵消 .main 的左右 padding，让底板与分隔线贴到内容区边缘。 */
+  margin-left: -24px;
+  margin-right: -24px;
+  /* 与下方卡片间距同值：正文首卡、右侧历史版本卡都从这条线往下 16px 起排。
+   * 字面量 16px 与 .card-stack 的 --card-gap 默认值一致 —— 此处不能写 var(--card-gap)，
+   * 因为它是定义在 .card-stack 元素上的局部变量，页头不是 .card-stack 的后代，取不到。 */
+  margin-bottom: var(--card-gap, 16px);
+  padding-left: 24px;
+  padding-right: 24px;
+  /* ===== Beta.251：内容垂直居中（用户要求「悬浮栏内容上下居中」）=====
+   *
+   * 【问题】旧值是 padding: 20px 24px 2px（上 20 / 下 2），严重不对称：
+   *   按钮高 32px，实测 top=64 / bottom=96
+   *   ⇒ 感知区 [44, 99]（可见高 55px）内，上方留白 20px、下方仅 2px。
+   *   左右并排看更明显：右侧图标中心 y=80，比左侧导航图标中心 y=75 还低 5px。
+   *   观感就是"内容沉在栏底、上面空一大块" —— 正是用户说的"没上下居中"。
+   *
+   * 【为什么旧值会写成 20/2 这种怪比例】两个历史包袱叠加：
+   *   ① padding-top:20px 原本是拿来"抵消 .main 的 padding-top 20px"的，
+   *      好让 sticky 吸附时栏体上沿贴住容器顶（配合 margin-top:-20px）；
+   *   ② padding-bottom:2px 是 Beta.248 为了把底部分割线从 y=107 压到 y=99、
+   *      与左侧 .nav-toolbar 的分割线对齐而特意收窄的。
+   *   这两条各自都成立，凑在一起就把内容挤成了"上 20 下 2"。
+   *
+   * 【正确的解】把"抵消父级 padding"这件事**完全交给 margin-top**，
+   *   padding-top 就只剩"内容盒起点"这一个职责，而它是自由的：
+   *     栏体上沿 = .main 内容区顶(64) + margin-top(-20) = 44   ✓ 贴顶
+   *     栏体底   = 上沿 + padding-top + 32 + padding-bottom + 1
+   *   要让底边仍锁在 99（保住与左栏的分割线对齐）：
+   *     padding-top + padding-bottom = 99 - 44 - 32 - 1 = 22
+   *   要让内容在这 22px 里**上下均分**：
+   *     padding-top = padding-bottom = 11  ✓
+   *   ⇒ padding: 11px 24px 11px，栏体高 = 11+32+11+1 = 55px（与旧值等高，底边纹丝不动）
+   *     内容中心 = 44 + 11 + 16 = 71，感知区中心 = (44+99)/2 = 71.5
+   *     （差 0.5px 是 55px 奇数高的固有半像素，无法再消除，肉眼不可辨。）
+   *
+   * 【为什么不能改 padding-bottom 之外随便调】曾试过"减小 padding-top、加负 margin 补回"，
+   *   但那只会在栏体**外部**腾挪，栏体高度随之变化 → 底边跟着漂 → 分割线失准。
+   *   唯一自洽的做法是保持 padding-top + padding-bottom ≡ 22，让两者对称。
+   *
+   * 【连带影响：--sticky-rail-top **不需要**改】
+   *   一度以为要按"页头可见高 55 − padding-top + --card-gap 16"重算成 60px，是错的：
+   *   那个换算的基准是 **.main 的 padding-top(20px)**（sticky 吸附基准），
+   *   不是页头自身的 padding-top。页头 padding 只决定它内部内容怎么排，
+   *   与右侧版本栏的 sticky 偏移毫无关系。实测改成 60px 后版本栏被下推 9px、错位明显。
+   *   ⇒ 结论：本值保持 51px 不变（实测关系：静止态 gap = 本值 − 35）。 */
+  padding-top: 11px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* 纯图标按钮（Beta.242 需求「按钮只留图标」）。
+ * 现有 .btn 的左右 padding 是按「图标 + 文字」设计的，去掉文字后
+ * 按钮会变成一个横向很宽的方块 —— 故这里用正方形 padding + 居中。
+ * 尺寸取 32px 是为了与旁边 34px 高的输入框/下拉触发器视觉对齐。 */
+.btn.btn-icon {
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.grid {
+  display: grid;
+  gap: 14px;
+}
+.grid-2 {
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+}
+.grid-4 {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.section-title {
+  font-size: 14px;
+  font-weight: var(--fw-semibold);
+  margin: 22px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dim {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.code {
+  background: var(--surface-3);
+  padding: 1px 7px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 正文内容渲染 ---------- */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.421 · 查看态正文行宽 72ch：宽屏下一行长文难读，收窄到 72 字符并居中；只作用于 .post-main 查看态，编辑态/预览弹层不误伤 */
+/* ★ Beta.421 P2：排版学硬规范 —— 正文行宽 60–75ch 最易读。宽屏下 .post-main 铺满，
+ * 一行可能上百字，眼睛回扫困难。给查看态正文加 72ch 上限并居中。
+ * 选择器限定 .post-main 后代：编辑态 .editor-area 与预览弹层 .pv-body.post-content
+ * 都不在 .post-main 内（PostView 注释确认），故不受影响。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.431 · 行宽约束从「类派生」改为「结构派生」：旧注释假设编辑态不渲染 .post-main 属误判，用户实测正文被缩成 72ch 居中的窄条；改为 .post-main 内非 .editor-area 的内容 */
+/* ★ Beta.431：上面那段的「编辑态不在 .post-main 内」是**误判**。
+ *   PostView 里 v-if="!editing" 只罩住页头那一段，紧接着的 .post-layout / .post-main
+ *   是**编辑与查看两态共用**的容器（编辑态的 .edit-layout 就挂在 .post-main 里）。
+ *   于是写作框同时满足「.post-main 后代」与「.post-content」
+ *   → 被压成 72ch 居中的窄条，用户看到「文章内容缩到中间」、右侧大片空白。
+ *   怎么改才不再犯：**不用类名去猜「当前是哪一态」，用结构表达** ——
+ *   加一个承载语义的类 .prose-main（可读正文主块），挂在哪块内容上就收窄哪块；
+ *   写作卡不挂它，于是与「是不是编辑区」「有几个祖先」「别人加了什么类」全部无关。
+ *   选择器只有一句：`.post-main .prose-main .post-content`。将来新增可读正文页
+ *   只要挂同一个类，不必再来这里加特例 —— 问题在结构上不再可能发生。
+ *   宽度抽成 --reading-measure（themes.css :root），阅读档只此一份。
+ *   ★ 为什么不用 `.post-block`：它是「留白」语义（正文块 / 字段表 / 预览都用），
+ *     两类语义绑在一个类上会互相牵连，见 components.css 里 .post-block 的说明。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.445 · 取消查看态正文收窄：用户两次反馈「正文内容收窄到中间」（截图只读文档右侧大片空白），要求铺满。去掉阅读行宽的 max-width 上限与 margin-inline:auto，正文铺满卡片。保留 .prose-main 语义类（模板/台账多处依赖，删除牵连过广），但它不再承担收窄职责；阅读行宽变量随之删除。Beta.421/431 的「阅读行宽最易读」设计被用户明确推翻，属需求口径变更（同 Beta.444 反转 wrap 断言）。 */
+.post-main .prose-main .post-content {
+  box-sizing: border-box;
+  width: 100%;
+}
+.post-content {
+  line-height: 1.85;
+  color: var(--text);
+  user-select: text;
+}
+.post-content p {
+  margin: 10px 0;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.421 · 正文标题字号走 --fs-* 阶梯 token 并统一行高：消除 UA 默认 h1=2em/h2=1.5em 等阶梯外值（21/16.4px 不在 11 档阶梯），行高 1.4 避免大字号继承 body 1.6 过松 */
+/* ★ Beta.421 P2：正文用户内容里的 h1-h4 原依赖浏览器默认字号（2em/1.5em/1.17em/1em
+ * → 28/21/16.4/14px），其中 21/16.4 是阶梯外值。统一收进 11 档阶梯，行高 1.4（标题紧凑，
+ * 正文仍继承 body 1.6）。文档自身标题（PostView 的 h1.title-selectable）不在此规则内，不受影响。 */
+.post-content h1 {
+  font-size: var(--fs-2xl);
+  line-height: 1.4;
+  margin: 18px 0 8px;
+}
+.post-content h2 {
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+  margin: 18px 0 8px;
+}
+.post-content h3 {
+  font-size: var(--fs-lg);
+  line-height: 1.4;
+  margin: 18px 0 8px;
+}
+.post-content h4 {
+  font-size: var(--fs-base);
+  line-height: 1.4;
+  margin: 18px 0 8px;
+}
+/* ★ Beta.322：尺寸条改为「像素 + 锁定比例」后，宽高由内联 style 表达（见 utils/imageSize.js）。
+     max-width:100% 仍保留作为兜底 —— 用户把窗口拉得比图还窄时，图会跟着收，
+     不会在正文里横向溢出；锁定比例时高度也一并受 max-height 约束（见下行）。 */
+.post-content img {
+  max-width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  /* ★ Beta.316：可点击看原尺寸（需求 4）。正文图片在 markSelectableMedia 里被标了
+     data-img-zoom="1"，光标给放大镜，让"能点"这件事先于用户尝试就被看见。
+     外链图不打标记，故不受影响。 */
+}
+.post-content img[data-img-zoom] {
+  cursor: zoom-in;
+}
+.post-content blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 4px 14px;
+  color: var(--text-2);
+  margin: 10px 0;
+  background: var(--surface-2);
+  border-radius: 0 8px 8px 0;
+}
+.post-content ul,
+.post-content ol {
+  padding-left: 24px;
+  margin: 8px 0;
+}
+.post-content hr {
+  border: none;
+  border-top: 1px dashed var(--border-strong);
+  margin: 14px 0;
+}
+.post-content a {
+  color: var(--accent);
+}
+.post-content code {
+  background: var(--surface-3);
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.424 · 书写框独立滚动条：max-height + overflow-y:auto，长文档在框内滚动，不把整页撑长 */
+.editor-area {
+  min-height: 360px;
+  /* Beta.424 需求②：书写框加入滚动条。没有 max-height 时 overflow 不生效，
+   * 长正文会把 .main 撑得很长、吸顶栏跟着滚；给上限后正文在框内滚，页头稳定。 */
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  outline: none;
+  line-height: 1.85;
+  user-select: text;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+/* 正文编辑器内联图：限制最大宽度，避免撑破编辑框（查看模式已有同名规则，这里补齐编辑态）
+ *
+ * ★ Beta.322：height:auto 不能无条件写 ★
+ *   锁定比例时，高度是由宽度换算出的像素值、写在 img 的内联 style 上。
+ *   若这里无条件 height:auto，它会参与「同属性不同来源」的比较 —— 行内声明
+ *   虽然优先，但这条规则会让「只设了宽度、高度留给浏览器按原比例算」的图片
+ *   与「显式锁比例」的图片行为混在一起，排查时极难分辨。故拆成两条：
+ *   默认按原比例自适应；一旦内联里出现 height，就交给行内值说了算。
+ */
+.editor-area img {
+  max-width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  /* 编辑态点图同样开原尺寸浮窗（Beta.316）：与查看态同一光标线索，
+     否则同一种图在两种模式下长得一样却行为不同，用户会以为"编辑时点不动"。 */
+  cursor: zoom-in;
+}
+/* 未显式设定高度时，高度按原始比例自适应（与历史行为一致） */
+.editor-area img:not([style*='height']) {
+  height: auto;
+}
+/* 选中图片（ProseMirror 给选中节点挂 ProseMirror-selectednode）：给个高亮边框，
+   让用户知道下方尺寸条此刻作用于哪张图。 */
+.editor-area img.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Tiptap（ProseMirror）编辑区结构：EditorContent 外层 .editor-area 负责边框/底色，
+ * 内层 .ProseMirror 负责文档排版。二者分离，避免把 UI 边框与文档内容搅在一起。 */
+.editor-area > .ProseMirror {
+  min-height: 330px;
+  outline: none;
+}
+.editor-area > .ProseMirror > :first-child {
+  margin-top: 0;
+}
+.editor-area > .ProseMirror > :last-child {
+  margin-bottom: 0;
+}
+/* 编辑器焦点态：同 .input，只换边框不画辉光（原因见 .input:focus 上方说明） */
+.editor-area:focus {
+  border-color: var(--accent);
+}
+
+/* ── 编辑态块级排版（Beta.319）────────────────────────────────────
+   ★ 症状与根因 ★
+   用户反馈「有/无序列表应用下的文字太贴边」「引用模式无样式显示」。
+   根因是同一件事：上面 .post-content 里那套 ul/ol/blockquote 样式只服务于
+   **查看态**，编辑态容器是 .editor-area，此前一条列表/引用规则都没写。
+   于是编辑时列表退化成浏览器默认（list-style-position 贴到文字上、无左内边距），
+   引用退化成裸段落（既无左侧竖线也无底色）—— 看起来就是「没生效」。
+   这里把查看态那套补齐到编辑态，两态所见即所得。 */
+.editor-area ul,
+.editor-area ol {
+  /* 与 .post-content 完全同值（24px）：两态缩进必须一致，
+     否则编辑时看着合适、发布后变样。且 padding 而非 margin，缩进才落在列表盒内。 */
+  padding-left: 24px;
+  margin: 8px 0;
+}
+/* 列表项内部段落不额外撑高：ProseMirror 的 listItem > paragraph 会吃 p 的 margin，
+   否则一项内多段会拉出一大段空白 */
+.editor-area li > p {
+  margin: 2px 0;
+}
+.editor-area li > p:first-child {
+  margin-top: 0;
+}
+.editor-area li > p:last-child {
+  margin-bottom: 0;
+}
+/* 引用：与 .post-content blockquote 同一形制（左侧 accent 竖线 + 弱底色 + 右圆角） */
+.editor-area blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 4px 14px;
+  color: var(--text-2);
+  margin: 10px 0;
+  background: var(--surface-2);
+  border-radius: 0 8px 8px 0;
+}
+.editor-area blockquote > p {
+  margin: 2px 0;
+}
+/* 举一反三：同样只在查看态有样式的块级元素，一并在编辑态补齐 ——
+   hr / 行内代码 / 代码块，否则编辑时它们也是「没生效」的样子。 */
+.editor-area hr {
+  border: none;
+  border-top: 1px dashed var(--border-strong);
+  margin: 14px 0;
+}
+.editor-area code {
+  background: var(--surface-3);
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+.editor-area pre {
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin: 10px 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.editor-area pre code {
+  background: none;
+  padding: 0;
+}
+/* 对齐（TextAlign 扩展写 inline style text-align）：块级元素 inherit 即可，
+   无需额外规则；此处不设 text-align，避免与用户设置的对齐方式互相打架。 */
+.editor-area[data-readonly='true'] {
+  background: var(--surface-2);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.editor-area[data-readonly='true']:focus {
+  border-color: var(--border);
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.425 · 书写模块内的沉浸按钮条：常态靠右，沉浸态贴书写卡片右上角常驻 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 该「常态靠右独占一行 + 沉浸态 absolute」整体废弃：按钮并入 .editor-bar 与工具栏同行；本段新建 .editor-shell/.editor-bar 常态几何（padding 从模板内联收进类里） */
+.editor-shell {
+  padding: 16px;
+}
+/* 工具栏行：工具栏吃满、沉浸入口固定在最右。两态同一结构 —— 沉浸态只是把这一行
+ * 变成贴顶全宽条（见上方 .app-shell.immersive .editor-bar），按钮始终与工具按钮同基线。 */
+.editor-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.425 · 书写模块内的沉浸按钮条：常态靠右，沉浸态贴书写卡片右上角常驻 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 去掉 margin-bottom 与「独占一行」：并入 .editor-bar 后由父级 gap 控制间距（原先两处 8px 叠加会把工具栏与正文拉开） */
+.editor-immersive-bar {
+  display: flex;
+  flex: none;
+  margin: 0;
+}
+/* ★ Beta.405 工具栏排版：按钮宽高/间距抽成局部令牌（单一来源）。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.477 · 单行横滚改为换行（用户要求「写作工具栏改为换行，取消横滚」）：
+ *   Beta.405 的 flex-wrap:nowrap + overflow-x:auto 把超出按钮藏在横滚条后；改 flex-wrap:wrap，按钮按可用宽换行、全部可见
+ *   （联网对齐 Syncfusion Toolbar MultiRow：wrap / 高度自适应 / no horizontal scrolling；Chrome 官方指南：可能溢出即用 wrap）。
+ *   同步删除 overflow-x:auto 与 scrollbar-width:thin，并去掉只为横滚条留位的 padding-bottom:2px。
+ *   flex:1 + min-width:0 保留 —— 这是窄屏能收缩、从而真正触发换行的前提。 */
+.editor-toolbar {
+  --tb-btn-h: 28px;
+  --tb-btn-w: 30px;
+  --tb-gap: 4px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tb-gap);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.477 · 换行行距单独放宽到 6px：
+   * gap 简写仍是 var(--tb-gap)（列间距 4px 不变），row-gap 覆盖行间距；4px 时两行 28px 按钮贴得过紧。 */
+  row-gap: 6px;
+  /* 间距交给 .editor-bar：原先工具栏自带 margin-bottom，包进一行后若保留会与
+     .editor-immersive-bar 的间距叠加成两倍，导致工具栏行与正文之间忽宽忽窄。 */
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.tb-btn {
+  flex: none;
+  min-width: var(--tb-btn-w);
+  height: var(--tb-btn-h);
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.tb-btn:hover {
+  background: var(--btn-ghost-hover);
+  color: var(--text);
+  border-color: var(--border);
+}
+/* 工具栏按钮激活态（光标所在格式命中该工具）：与 hover 同族反馈但带主题弱底色，一眼可辨 */
+.tb-btn.on {
+  background: var(--accent-weak);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.tb-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.tb-btn:disabled:hover {
+  background: transparent;
+  color: var(--text-2);
+  border-color: transparent;
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.426 · 新增 .pbar：全站进度条几何唯一来源（radius-sm + surface-3 + 外层裁形），用户要求储存进度条复用首页卡片样式 */
+/* ── 进度条 / 占比条：几何唯一来源（Beta.426）──────────────────
+ * 用户要求「储存进度条复用首页卡片的进度条样式」。
+ *
+ * 【为什么抽到全局】原来全站有 5 份几乎相同的轨道实现：
+ *   .cat-bar（首页待整理）/ .sd-bar（统计详情）/ .h-track（大区分类）/
+ *   .u-bar（数据存储）/ .pg-track（导入进度）。
+ *   前三个是「10px + radius-sm + surface-3」，后两个是「10px + 999px + inset 描边」，
+ *   同一个控件两种外观 —— 用户看的正是设置页与首页不一致。
+ *   按 no-duplicate-code：几何只在这里定义一次，各组件只保留自己的配色/宽度。
+ *
+ * 【几何形态】外层裁形、段内不裁：两端圆角由 .pbar 的 radius + overflow 决定，
+ *   填充块一律 border-radius:0 且彼此无 gap（接缝是直的，两端才是圆的）。
+ *   这是 Beta.330 两轮反馈收敛出的唯一正确形态。
+ *   唯一例外是**单段**：只有一个子元素时它就是"整条填充"，末端圆头才是首页卡片
+ *   的原观感（见 :only-child 规则）；多段仍必须是直角，否则接缝处出现圆角断层。
+ *
+ * 【配色不在这里】段色属于信息编码（数据库蓝 / 其它绿 / 剩余淡灰），
+ *   各组件按语义自取 --c-* / --accent；线框主题的斜线填充也由各组件给出。 */
+.pbar {
+  display: flex;
+  height: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.pbar > * {
+  display: block;
+  height: 100%;
+  flex: 0 0 auto;
+  border-radius: 0;
+  transition: width 0.3s ease;
+}
+/* 单段填充 = 首页卡片那种「圆头进度」：只有一个子元素时给它圆角，
+   多段（数据存储）仍是接缝直角 —— 用 :only-child 表达结构，不按组件名逐个特判。 */
+.pbar > *:only-child {
+  border-radius: var(--radius-sm);
+}
+/* 线框主题：整条走墨线描边（实心轨道在纸上是一片灰，描边才读得出"还有多少"） */
+[data-theme='wire'] .pbar {
+  box-shadow: none;
+  border: 1px solid var(--text);
+}
+
+/* ── 文本方向（RTL 语言：阿拉伯语）──────────────────────
+   骨架永远 LTR —— 见 src/i18n/index.js 的 syncHtmlLang() 注释。
+   这里只让「读的文字」按语言方向排列，不碰 flex 主轴 / margin 左右 /
+   弹层锚定边 —— 那些一翻就散架（Beta.318 整树镜像的教训）。
+   unicode-bidi: plaintext：让每段文字按自身首强字符定方向，
+   中英混排、数字、标点仍各自正确，不把拉丁技术名词也拉到右边。 */
+[data-text-dir='rtl'] :is(p, li, h1, h2, h3, h4, h5, h6, td, th) {
+  direction: rtl;
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+[data-text-dir='rtl'] input:not([type='number']):not([type='checkbox']):not([type='radio']),
+[data-text-dir='rtl'] textarea {
+  direction: rtl;
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+/* 居中类输入（题注、页码、每页条数等）保持居中 */
+[data-text-dir='rtl'] input[type='number'],
+[data-text-dir='rtl'] .ps-input {
+  text-align: center;
+  direction: ltr;
+}
