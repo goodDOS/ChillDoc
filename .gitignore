@@ -28,8 +28,10 @@ release-private.pem
 
 # 崩溃转储与一次性迁移脚本：Electron 崩溃时 core dump 可达上百 MB，
 # 一次性迁移脚本（tmp-*）执行完即弃，都不该进版本控制。
-core
-core.*
+# 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.499 · core 加根路径限定（/core、/core.*）。
+# 根因：裸 core 规则误伤 electron/db/core.js（源码），新建仓库 git add 时漏跟踪，CI clone 后 34 测试连锁失败。
+/core
+/core.*
 scripts/tmp-*
 
 # 依赖与构建缓存
