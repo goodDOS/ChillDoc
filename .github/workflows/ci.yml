@@ -21,13 +21,14 @@ jobs:
   verify:
     name: lint / build / test
     runs-on: ubuntu-latest
+    # 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.499 · 本仓库为 SHA-256 对象格式（public preview）。
+    #   actions/checkout@v4 内部用默认 SHA-1 初始化本地仓库，fetch SHA-256 远端时报
+    #   "mismatched algorithms: client sha1; server sha256"。设置 GIT_DEFAULT_HASH=sha256
+    #   让 runner 的 git 以 SHA-256 初始化，与远端一致（actions/checkout issue #1843 社区验证方案）。
+    env:
+      GIT_DEFAULT_HASH: sha256
     steps:
-      # 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.499 · 本仓库为 SHA-256 对象格式（public preview），
-      #   actions/checkout@v4 默认按 64 位 commit SHA 去 git fetch 会报 "couldn't find remote ref"；
-      #   显式指定分支名 ref，让 checkout 按 refs/heads/<branch> 拉取，绕开该限制。
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-node@v4
         with:
