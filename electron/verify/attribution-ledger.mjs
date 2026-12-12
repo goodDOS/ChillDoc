@@ -147,7 +147,11 @@ export const ROUND_MODEL = Object.freeze({
   495: 'hy4flash-free',
   496: 'hy4flash-free',
   497: 'hy4flash-free',
-  498: 'hy4std'
+  498: 'hy4std',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 登记 499 轮写下时的型号（沉浸模式正文居中、工具栏遮挡、沉浸按钮对齐） */
+  499: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 登记 500 轮写下时的型号（问答缺问题归一化 + 浮窗位置记忆） */
+  500: 'hy4flash-free'
 });
 /* 一条改动段 = { 文件, 锚点, 轮次, 写下时的型号 }；轮次没登记型号 → modelId 为 undefined，由门禁报红 */
 const seg = (file, anchor, round) => ({ file, anchor, round, modelId: ROUND_MODEL[round] });
@@ -1928,6 +1932,42 @@ const R498 = [
   ['scripts/run-tests.mjs', "'electron/verify/beta498-five-fixes.test.mjs',"]
 ].map(([file, anchor]) => seg(file, anchor, 498));
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 沉浸模式三处 UI 缺陷（正文居中 / 工具栏投影遮挡 / 沉浸按钮对齐）
+ * 锚点取 Beta.499 追溯注释紧邻的下一行声明，保证 traceAbove 就近判据能定位。 */
+const R499 = [
+  // 项1 尺寸令牌上提到共同祖先（.editor-bar）+ 子级删重复定义
+  ['src/styles/base.css', '  --tb-btn-h: 28px;'],
+  ['src/styles/base.css', '  width: 100%;'],
+  // 项2 沉浸按钮 align-self 与父级一致
+  ['src/styles/base.css', '  align-self: center;'],
+  // 项3 顶部让位 36px 避投影
+  ['src/styles/base.css', '  padding: 36px clamp(16px, 4vw, 56px) 40px;'],
+  // 历史契约反转
+  ['electron/verify/beta477-editor-toolbar-wrap.test.mjs', '  ok(/align-self:\\s*center/.test(imm)'],
+  ['electron/verify/beta432-immersive-fullscreen-writing.test.mjs', '    const top = (/padding:\\s*(\\d+)px\\s+clamp\\(/.exec(ea) || [])[1];'],
+  // 契约 + 注册
+  ['electron/verify/beta499-immersive-write.test.mjs', "import { readFileSync } from 'node:fs';"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta499-immersive-write.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 499));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 问答「缺少问题」归一化（单一入口）+ 浮窗位置记忆
+ * 锚点取 Beta.500 追溯注释紧邻的下一行声明，保证 traceAbove 就近判据能定位。 */
+const R500 = [
+  // 项1 问答归一化：字符串数组 → [{q}]
+  ['src/composables/useSecurityQuestions.js', 'function normalizeQuestions(qs) {'],
+  ['src/composables/useSecurityQuestions.js', '      questions.value = normalizeQuestions(qs);'],
+  // 项2 浮窗位置持久化
+  ['src/components/FloatShell.vue', 'function posStorageKey() {'],
+  ['src/components/FloatShell.vue', 'function clampPos(x, y) {'],
+  ['src/components/FloatShell.vue', 'function loadPos() {'],
+  ['src/components/FloatShell.vue', 'function savePos() {'],
+  ['src/components/FloatShell.vue', '  savePos();'],
+  ['src/components/FloatShell.vue', '  loadPos();'],
+  // 契约 + 注册
+  ['electron/verify/beta500-qa-question-and-float-pos.test.mjs', "import { readFileSync } from 'node:fs';"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta500-qa-question-and-float-pos.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 500));
+
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.480 · i18n 段与 LEDGER 同处：
  * 语言集合从磁盘派生（homeI18nFiles），每文件只登记一条 headerOnly 段——追溯由文件头索引行承载；
  * 旧做法「每键一段」把同一键复制 12 份，键密集处注释注定贴不住（Beta.469 起 16 条长期报红）。 */
@@ -2039,5 +2079,7 @@ export const LEDGER = [
   ...R495,
   ...R496,
   ...R497,
-  ...R498
+  ...R498,
+  ...R499,
+  ...R500
 ];

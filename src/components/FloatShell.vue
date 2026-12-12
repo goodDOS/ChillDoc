@@ -90,6 +90,12 @@ const MAX_H = computed(() => Math.max(MIN_H, window.innerHeight - 8));
 function storageKey() {
   return props.sizeKey ? `float-size:${props.sizeKey}` : '';
 }
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 运行浮窗位置记忆（用户「每次开启都重置位置」）：
+ *   联网对齐 AKS1st/dock 的 float-geometry 双层持久化 —— 位置几何记忆键关闭时不清除，下次开落回上次位置。
+ *   与尺寸共用 sizeKey 命名空间，另开 float-pos:* 键，两个浮窗（runlog/mcp）位置互不覆盖。 */
+function posStorageKey() {
+  return props.sizeKey ? `float-pos:${props.sizeKey}` : '';
+}
 function clampSize(w, h) {
   return {
     w: Math.max(MIN_W, Math.min(w, MAX_W.value)),
@@ -121,6 +127,39 @@ const body = ref(null);
 const collapsed = ref(false);
 const dragging = ref(false);
 const pos = reactive({ x: null, y: null });
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 浮窗位置持久化三件套：
+ *   clampPos 把读回/视口变化后的位置钳在视口内（防窗口变小后浮窗卡在屏外）；
+ *   loadPos 挂载时读回（与 loadSize 并列）；savePos 拖拽结束写回（与 saveSize 同构）。
+ *   pos.x/y 为 null 表示「未拖过，用 defaultRight/Bottom 停靠」——首次打开行为零变化。 */
+function clampPos(x, y) {
+  const w = size.w;
+  const h = size.h;
+  return {
+    x: Math.max(4, Math.min(x, window.innerWidth - w - 4)),
+    y: Math.max(4, Math.min(y, window.innerHeight - h - 4))
+  };
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 挂载时读回上次位置 */
+function loadPos() {
+  const key = posStorageKey();
+  if (!key) return;
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) || 'null');
+    if (raw && Number.isFinite(raw.x) && Number.isFinite(raw.y)) {
+      const p = clampPos(raw.x, raw.y);
+      pos.x = p.x;
+      pos.y = p.y;
+    }
+  } catch (e) {}
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 拖拽结束写回位置 */
+function savePos() {
+  const key = posStorageKey();
+  if (!key || pos.x == null || pos.y == null) return;
+  try {
+    localStorage.setItem(key, JSON.stringify({ x: Math.round(pos.x), y: Math.round(pos.y) }));
+  } catch (e) {}
+}
 const posStyle = computed(() => {
   const base =
     pos.x != null
@@ -164,6 +203,8 @@ function endDrag() {
   dragging.value = false;
   window.removeEventListener('pointermove', onDrag);
   window.removeEventListener('pointerup', endDrag);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 拖拽结束记住位置（核心：不再每次开启重置） */
+  savePos();
 }
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.471 · resize：拖拽与键盘共用 clampToViewport（Beta.475 重写为四边）
@@ -239,9 +280,11 @@ function onResizeKey(e) {
 }
 /* 视口变化：重新 clamp（窗口缩小后浮窗不留在屏外） */
 function onViewportResize() {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 视口 clamp 复用 clampPos（读回/拖拽/缩放同一套边界判据，单一来源） */
   if (pos.x != null) {
-    pos.x = Math.max(4, Math.min(pos.x, window.innerWidth - size.w - 4));
-    pos.y = Math.max(4, Math.min(pos.y, window.innerHeight - size.h - 4));
+    const p = clampPos(pos.x, pos.y);
+    pos.x = p.x;
+    pos.y = p.y;
   }
   const s = clampSize(size.w, size.h);
   size.w = s.w;
@@ -249,6 +292,8 @@ function onViewportResize() {
 }
 onMounted(() => {
   loadSize();
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 挂载读回上次位置（重启/重挂后不重置） */
+  loadPos();
   window.addEventListener('resize', onViewportResize);
 });
 onBeforeUnmount(() => {

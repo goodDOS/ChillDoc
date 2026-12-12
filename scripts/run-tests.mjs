@@ -654,6 +654,10 @@ const TESTS = [
   'electron/verify/beta497-switch-audit-fix.test.mjs',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · 注册五项未竟之事契约 */
   'electron/verify/beta498-five-fixes.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 注册沉浸模式正文居中/工具栏遮挡/沉浸按钮对齐契约 */
+  'electron/verify/beta499-immersive-write.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 注册问答缺问题归一化与浮窗位置记忆契约 */
+  'electron/verify/beta500-qa-question-and-float-pos.test.mjs',
   'electron/verify/standardize.test.mjs'
 ];
 

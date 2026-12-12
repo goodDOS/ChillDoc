@@ -75,7 +75,11 @@ section('3. 沉浸子工具栏：可收缩、跟着父级换行');
   ok(!/width:\s*max-content/.test(tb), '★★ 不再 width:max-content（Beta.469 的固定内容宽，永不换行）');
   ok(!/overflow-x:\s*auto/.test(tb), '★ 不引入横滚');
   const imm = rule('.app-shell.immersive .editor-bar .editor-immersive-bar');
-  ok(/align-self:\s*flex-start/.test(imm), '★ 退出按钮 align-self:flex-start —— 两行时仍贴第一行右端（center 会掉到第二行）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 反转：align-self flex-start → center。
+   * 原断言「两行时仍贴第一行右端」的顾虑，在 Beta.499 把尺寸令牌上提到 .editor-bar 后消失 ——
+   * 退出条与工具栏按钮同高（28px）、父级 align-items:center，两侧都 center 才在同一水平线；flex-start 会贴行顶差 2–3px。 */
+  ok(/align-self:\s*center/.test(imm), '★★ 退出按钮 align-self:center —— 与父级 align-items 一致，与同行按钮同轴（Beta.499 反转 477）');
+  ok(!/align-self:\s*flex-start/.test(imm), '★★ 不再 flex-start（贴行顶，中心比同行高 2–3px）');
 }
 
 section('4. 隐藏滚动条的两条规则已随横滚一起删除');

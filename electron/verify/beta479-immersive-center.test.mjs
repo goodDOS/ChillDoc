@@ -72,7 +72,12 @@ section('4. 退出沉浸按钮与工具按钮同一水平线');
 {
   const imm = rule('.app-shell.immersive .editor-bar .editor-immersive-bar');
   ok(!!imm, '★ 退出按钮条规则存在');
-  ok(/align-self:\s*flex-start/.test(imm), '★★ align-self:flex-start —— 两行时仍贴第一行右端（Beta.477 语义）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 反转：flex-start → center。
+   * Beta.479 这条只回答「落在一行里」，没校验「是否与同行按钮同一水平线」—— 父级 align-items:center 而自身 flex-start，
+   * 退出按钮贴行顶，深度探针实测中心比工具栏按钮高约 2.6px；用户第二轮截图仍在同一位置圈红「没有水平对齐」。
+   * Beta.499 把尺寸令牌提到 .editor-bar（退出条与工具栏按钮同高 28px）后，两侧统一 center 才真正同轴。 */
+  ok(/align-self:\s*center/.test(imm), '★★ align-self:center —— 与父级 align-items 一致，与同行按钮同一水平线（Beta.499 反转 477/479）');
+  ok(!/align-self:\s*flex-start/.test(imm), '★★ 不再 flex-start（贴行顶，中心比同行按钮高约 2.6px）');
   ok(/flex:\s*none/.test(imm), '★ 不参与拉伸');
   ok(!/position:\s*absolute/.test(imm), '★ 不是 absolute（Beta.432 已改流内，位置由 flex 决定）');
 }

@@ -124,7 +124,15 @@ section('4. 写作区：flex 撑满、无边框、纸色底、自己滚');
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.446 · 写作区底色断言由 transparent 改为 var(--surface)：用户拍板「与非沉浸模式一致」，非沉浸 .editor-area 底色是 var(--surface) */
   ok(/background:\s*var\(--surface\)/.test(ea), '★★ 纸色底 var(--surface)，与非沉浸写作区一致（不再透明露渐变）');
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.477 · 顶部让位 72px → 8px：胶囊改流内后高度自适应，无需魔法数字 */
-  ok(/padding:\s*8px clamp/.test(ea), '★ 顶部 8px（胶囊已在流内，不再需要 72px 让位）、左右 clamp 留白（Beta.477）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 反转：顶部让位 8px → ≥32px。
+   * 原断言只保证「不再是 72px 魔法数」；但 8px 时胶囊的 --shadow-lg（32px）投影压进写作区裁切边界，正文第一行上半被切。
+   * 改为断言「顶部让位 ≥ 投影半径 32px」——校验的是不遮挡这条语义，而不是某个具体数字。 */
+  {
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 取顶部 padding 数值，校验「≥ 投影半径」而非具体数字 */
+    const top = (/padding:\s*(\d+)px\s+clamp\(/.exec(ea) || [])[1];
+    ok(top !== undefined && Number(top) >= 32, `★★ 顶部让位 ${top}px ≥ 胶囊投影半径 32px（正文第一行不被阴影压住，Beta.499）`);
+    ok(!/padding:\s*72px/.test(ea), '★ 仍非 72px 魔法数（按投影实际半径取值，不回到旧固定值）');
+  }
   ok(!/reading-measure/.test(ea), '★ 沉浸写作区自身不设阅读行宽');
 }
 

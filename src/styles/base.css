@@ -498,7 +498,11 @@ button {
 .app-shell.immersive .editor-bar .editor-immersive-bar {
   position: static;
   flex: none;
-  align-self: flex-start;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · flex-start → center（修「沉浸按钮没水平对齐」）：
+   *   父级 .editor-bar 是 align-items:center，本条却写 flex-start → 退出按钮贴行顶、与同行其他按钮中心差 2–3px。
+   *   Beta.477 当时写 flex-start 是为了「两行时按钮仍贴第一行」；但两侧都 center 后，退出条高与按钮同高（28px，
+   *   令牌已上提），单行/多行下都与所在行居中对齐，不再掉到第二行 —— 原先的顾虑随令牌修复一并消失。 */
+  align-self: center;
   margin: 0;
 }
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.425 · 沉浸态书写区改由主块 height + overflow-y:auto 决定，此处解除 424 的 calc 上限（424 的 max-height 仍对常态生效） */
@@ -507,6 +511,12 @@ button {
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.477 · 顶部让位从固定 72px 收回 8px：
  *   胶囊已在文档流内（见 .editor-bar），高度随换行行数自动撑开，写作区无需再为悬浮条预留魔法数字。
  *   左右 clamp 与底部 40px 不变。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 顶部让位 8px → 36px（修「写作工具栏背面有多余遮挡」）：
+ *   胶囊带 --shadow-lg（themes.css，32px 大阴影），投影向下溢出约 32px；而本区顶部只有 8px padding，
+ *   且它是自己的滚动容器（overflow-y:auto），超出部分被裁切 —— 正文第一行正好落进「阴影覆盖带 + 裁切边界」，
+ *   表现为文字上半被切（用户截图红框内文字只在 y=82..95 有像素，y=35..81 空白）。
+ *   36px = 投影半径 32px + 4px 呼吸：让被浮层投影覆盖的那一带变成 padding，内容永不顶进阴影。
+ *   （联网对齐 Material 3 / Apple HIG：浮层与其投影不得遮挡正文可读区域。） */
 .app-shell.immersive .editor-area {
   flex: 1;
   min-height: 0;
@@ -516,7 +526,27 @@ button {
   border: 0;
   border-radius: 0;
   background: var(--surface);
-  padding: 8px clamp(16px, 4vw, 56px) 40px;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 顶部让位 36px 避胶囊投影（详见上方说明） */
+  padding: 36px clamp(16px, 4vw, 56px) 40px;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 沉浸态正文收成居中可读列宽（修「文本应该要靠中间」）：
+ *   【联网对齐】可读行宽业界建议 ≤ 80 字符（WCAG 1.4.8 AAA 建议、Butterick《Typography for Lawyers》），
+ *     Ulysses / iA Writer / Bear / Typora 的专注写作模式也都是「居中窄栏」；「沉浸=专注写作」的权威语义含限宽居中，
+ *     不是全宽铺满。（用户原话「文本应该要靠中间方便读写」与之同向。）
+ *   【为什么用 ch + 令牌】ch 随正文字号自适应，换主题/改字号时列宽同步缩放，不写死 px；
+ *     列宽值定义在沉浸容器 .editor-shell 上（--prose-col-w），只在此处消费 —— 单一来源，查看态不受影响。
+ *   【为什么 width:100% 打底】窄屏时先吃满可用宽，再由 max-width 封顶；只写 max-width 在某些 flex 语境下
+ *     会被压成内容宽，反而左右不均。
+ *   【边界】本规则只作用于沉浸编辑态 .editor-area > .ProseMirror；查看态 .post-main .post-content 仍按 Beta.445 铺满，
+ *     beta421 契约（查看态正文不得有 max-width）不受影响 —— 这是沉浸态专属口径，不是全局回退。 */
+.app-shell.immersive .editor-shell {
+  --prose-col-w: 78ch;
+}
+.app-shell.immersive .editor-area > .ProseMirror {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 打底吃满可用宽，再由 max-width 封顶（窄屏不截断） */
+  width: 100%;
+  max-width: var(--prose-col-w);
+  margin-inline: auto;
 }
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.432 · 图片尺寸条在沉浸态改为贴底工具条：去外框、只留上分隔线，与无框写作区同一平面 */
 .app-shell.immersive .editor-shell .img-size-bar {
@@ -2123,7 +2153,18 @@ table.tbl {
 }
 /* 工具栏行：工具栏吃满、沉浸入口固定在最右。两态同一结构 —— 沉浸态只是把这一行
  * 变成贴顶全宽条（见上方 .app-shell.immersive .editor-bar），按钮始终与工具按钮同基线。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 工具栏尺寸令牌上提到共同祖先（修「沉浸按钮没水平对齐」）：
+ *   根因是令牌作用域断链 —— Beta.405 把 --tb-btn-h/--tb-btn-w 定义在 .editor-toolbar 上，
+ *   Beta.447 让沉浸按钮复用 .tb-btn 类，但 .editor-immersive-bar 是 .editor-toolbar 的**兄弟**（不在其子树内），
+ *   CSS 自定义属性沿 DOM 继承，兄弟取不到 → .tb-btn 的 height:var(--tb-btn-h) 在沉浸按钮上失效、退化为内容高。
+ *   探针实测：immBtn.h=22.8 / toolbar.h=28，中心相差约 2.6px，即用户看到的「没水平对齐」。
+ *   令牌定义移到两者共同的父级 .editor-bar，一处定义、两个子容器都继承 —— 从结构上杜绝同类断链（功能联动点规矩）。
+ *   同时补 --tb-gap 一并上提：间距也属于这一套排版令牌，不该一半在父、一半在子。 */
 .editor-bar {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 尺寸令牌定义在胶囊的两个子容器的共同父级 */
+  --tb-btn-h: 28px;
+  --tb-btn-w: 30px;
+  --tb-gap: 4px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2142,10 +2183,9 @@ table.tbl {
  *   （联网对齐 Syncfusion Toolbar MultiRow：wrap / 高度自适应 / no horizontal scrolling；Chrome 官方指南：可能溢出即用 wrap）。
  *   同步删除 overflow-x:auto 与 scrollbar-width:thin，并去掉只为横滚条留位的 padding-bottom:2px。
  *   flex:1 + min-width:0 保留 —— 这是窄屏能收缩、从而真正触发换行的前提。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 尺寸令牌已上提到父级 .editor-bar（见该规则上方说明），
+ *   此处只删掉重复定义、保留消费（gap:var(--tb-gap)），不再在子级重复声明同一份数据。 */
 .editor-toolbar {
-  --tb-btn-h: 28px;
-  --tb-btn-w: 30px;
-  --tb-gap: 4px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
