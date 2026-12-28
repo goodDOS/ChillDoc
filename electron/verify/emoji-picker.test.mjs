@@ -114,8 +114,9 @@ ok(
 /* ---------- 6. 宿主接入 ---------- */
 section('6. PostView 接入');
 ok(/import EmojiPicker from '\.\.\/components\/post\/EmojiPicker\.vue'/.test(postViewSrc), 'PostView 已引入');
-ok(/<EmojiPicker[\s\S]{0,120}@pick="onEmojiPick"/.test(postViewSrc), '已挂 pick 事件');
-ok(/<EmojiPicker[\s\S]{0,120}:disabled="!store\.writable"/.test(postViewSrc), '★ 只读态禁用（与其它工具栏按钮同口径）');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · EmojiPicker 改为 v-for 内渲染（多 :ref/:data-tb-id/v-show 属性），匹配窗口放宽；只读禁用叠加源码模式 */
+ok(/<EmojiPicker[\s\S]{0,280}@pick="onEmojiPick"/.test(postViewSrc), '已挂 pick 事件');
+ok(/<EmojiPicker[\s\S]{0,280}:disabled="!store\.writable(?: \|\| viewMode === 'source')?"/.test(postViewSrc), '★ 只读态禁用（与其它工具栏按钮同口径；Beta.546 起源码模式同样禁用）');
 /* 插入走 chainRun：自动进撤销栈，与加粗/列表等命令同一条路径 */
 const onPick = (/async function onEmojiPick\(([\s\S]*?)\n\}/.exec(postViewSrc) || [null, ''])[1];
 ok(/chainRun\(c => c\.insertContent\(emoji\)\)/.test(onPick), '★ 插入走 chainRun + insertContent（进撤销栈）');

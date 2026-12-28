@@ -73,24 +73,22 @@ section('3. 问题一联动：四个消费端全部仍读 q.q（composable 修�
   }
 }
 
-section('4. 问题二修复：FloatShell 位置持久化（与尺寸同构的双层记忆）');
+section('4. 问题二（Beta.505 反转）：FloatShell 位置不持久化 —— 每次开启重置为默认停靠');
 {
   const src = read('src/components/FloatShell.vue');
   const code = strip(src);
-  /* 位置键：复用 sizeKey 命名空间，另开 float-pos:*（与 float-size:* 并列） */
-  ok(/float-pos:/.test(code), '★★ 有 float-pos: 位置持久化键（与 float-size: 尺寸键并列，复用同一 sizeKey）');
-  ok(/JSON\.parse\(localStorage\.getItem/.test(code), '★ 挂载时从 localStorage 读回位置');
-  ok(/localStorage\.setItem/.test(code), '★ 拖拽结束时写回位置');
-  /* 保存时机：拖拽结束（endDrag）必须存；不应只在 resize 存 */
+  /* Beta.505 用户明确「运行浮窗每次开启要重置位置，免得跑出区域外」：
+   * 撤销 Beta.500 的 float-pos 持久化（posStorageKey / loadPos / savePos 已删），
+   * 断言反转 —— 不再有位置读写，避免旧位置把浮窗拽到屏外。 */
+  ok(!/float-pos:/.test(code), '★★ 无 float-pos: 位置持久化键（已撤销，每次开启重置）');
+  ok(!/loadPos\(\)/.test(code), '★★ 无 loadPos() 挂载读回（不再恢复上次位置）');
+  ok(!/savePos\(\)/.test(code), '★★ 无 savePos() 拖拽写回（位置不落盘）');
+  /* 拖拽结束与挂载的出处仍需存在（结构未被误删） */
   const endDrag = /function endDrag\(\)\s*\{([\s\S]*?)\n\}/.exec(code);
   ok(!!endDrag, '★ endDrag() 存在');
-  ok(endDrag && /savePos\(\)/.test(endDrag[1]), '★★ 拖拽结束调用 savePos()（位置被记住，不再是「每次开启重置」）');
-  /* 读回时机：onMounted 里 loadPos（与 loadSize 并列） */
-  const mounted = /onMounted\(\(\)\s*=>\s*\{([\s\S]*?)\n\}\)/.exec(code);
-  ok(!!mounted, '★ onMounted 存在');
-  ok(mounted && /loadPos\(\)/.test(mounted[1]), '★★ onMounted 调 loadPos()（重启/重挂后恢复上次位置）');
-  /* 读回位置要过视口 clamp，防止窗口变小后浮窗卡在屏外（联网对齐 dock 的每视图几何校验） */
-  ok(/function clampPos\(/.test(code), '★ 有 clampPos()（读回/视口变化时把位置钳在视口内）');
+  ok(!!endDrag && !/savePos\(\)/.test(endDrag[1]), '★ endDrag() 内不再 savePos');
+  /* 视口 clamp 仍保留：拖拽/窗口缩小后浮窗始终不出视口 */
+  ok(/function clampPos\(/.test(code), '★ 有 clampPos()（拖拽/视口变化时把位置钳在视口内，防跑出区域外）');
 }
 
 section('5. 台账与编排');

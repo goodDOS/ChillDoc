@@ -205,4 +205,12 @@ export default {
   errWriteChannelOwner: '编辑通道已被占用，请勿多人同时编辑',
   errWriteChannelPaused: 'MCP 编辑通道已暂停',
   errWriteChannelStale: '编辑通道已过期，请重试',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移包错误文案（12 语同步） */
+  errMigrateUnknownFormat: '알 수 없는 이전 패키지 형식입니다: 이 앱에서 내보낸 것이 아닙니다',
+  errMigrateNewerVersion: '이전 패키지가 더 새로운 버전({ver})에서 생성되었습니다. 먼저 앱을 업데이트한 후 가져오세요',
+  errMigrateNotPackage: '선택한 파일은 이 앱의 이전 패키지나 전체 백업이 아닙니다',
+  errMigratePickFirst: '가져오기 전에 이전 패키지를 선택하세요',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 迁移包导出口令必填错误文案（12 语同步） */
+  errMigratePassRequired: '마이그레이션 패키지를 내보내려면 암호가 필요합니다'
 };

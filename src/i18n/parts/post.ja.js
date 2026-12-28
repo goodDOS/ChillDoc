@@ -103,6 +103,9 @@ export default {
   tbQuote: '引用',
   tbHr: '区切り線',
   tbImage: '画像を挿入（ローカルファイル、base64で本文に埋め込み）',
+  tbTaskList: 'タスク一覧',
+  tbTable: '表を挿入',
+  outlineUntitled: '（無題）',
   image: '画像',
   imageInserted: '画像を挿入しました。保存後に正式に格納されます',
   tbClearFormat: '書式をクリア',
@@ -300,4 +303,21 @@ export default {
   remindBadge: 'リマインダー設定済み',
   errRemindTime: 'リマインダーの日付と時刻を両方選んでください',
   emojiCat: '表情分类',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复：链接按钮/弹窗 8 键（12 语同步） */
+  tbLink: 'リンクを挿入',
+  linkDialogTitle: 'リンクを挿入',
+  linkUrlLabel: 'リンク先',
+  linkUrlPlaceholder: 'https://example.com',
+  linkHint: 'テキストを選択していない場合は、アドレス自体をリンクテキストとして挿入します。http://、https://、mailto: のみ対応しています。',
+  linkInvalid: '有効なリンク先を入力してください（http://、https:// または mailto: で始まるもの）',
+  linkApply: '確定',
+  linkRemove: 'リンクを解除',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出（12 语同步） */
+  exportStdMd: '標準 Markdown をエクスポート',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏折叠/源码视图 3 键（tbMore / tbRichMode / tbSourceMode；12 语同步） */
+  tbMore: 'その他のツール',
+  tbRichMode: 'リッチテキスト表示',
+  tbSourceMode: 'ソース表示',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  backlinksTitle: 'バックリンク（{n}）'
 };

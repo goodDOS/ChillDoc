@@ -33,7 +33,17 @@
         <Icon v-if="node.state === 'checked'" name="check" :size="12" />
         <Icon v-else-if="node.state === 'mixed'" name="minus" :size="12" />
       </button>
-      <span class="dt-label" :title="node.label">{{ node.label }}</span>
+      <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.529 · 搜索高亮：节点带 parts 片段时按匹配片段包 <mark>（VIEW 层，不改 label 本身） -->
+      <span class="dt-label" :title="node.label">
+        <template v-if="node.parts">
+          <template v-for="(p, i) in node.parts" :key="i">
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.529 · 命中片段高亮 -->
+            <mark v-if="p.hit" class="dt-hl">{{ p.text }}</mark>
+            <template v-else>{{ p.text }}</template>
+          </template>
+        </template>
+        <template v-else>{{ node.label }}</template>
+      </span>
     </div>
     <div v-if="isBranch && isOpen" role="group">
       <DocTreeNode
@@ -76,4 +86,6 @@ const isOpen = computed(() => props.expanded[props.node.key] !== false); // 默�
 .dt-check { flex: none; width: 18px; height: 18px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--surface); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .dt-check.is-checked, .dt-check.is-mixed { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 .dt-label { flex: 1; min-width: 0; font-size: var(--fs-sm); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.529 · 搜索命中片段高亮：强调色弱底，沿用主题 token */
+.dt-hl { background: color-mix(in srgb, var(--accent) 26%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
 </style>

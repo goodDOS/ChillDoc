@@ -296,7 +296,8 @@ section('5. 接线（入口 / 状态 / 两处界面）');
 {
   const server = read('electron/api/server.js');
   const observeAt = server.indexOf('mcpPeer.observe(req, msg)');
-  const dispatchAt = server.indexOf('await dispatch(msg)');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · dispatch 调用补 era 实参（双时代信封），判据改用前缀定位不写死完整调用 */
+  const dispatchAt = server.indexOf('await dispatch(msg');
   ok(observeAt > 0 && dispatchAt > observeAt, '★ 入口先认人再 dispatch（顺序不能反）');
 
   /* dispatch 与 auditCall 必须在同一个 actorCtx.run 里：只包 dispatch 会让审计丢印记 */

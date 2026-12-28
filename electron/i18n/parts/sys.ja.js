@@ -1,6 +1,12 @@
 'use strict';
 
 module.exports = {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 索引追溯：新增 mcpDescExportLibrary（export_library 长任务工具描述，12 语逐语写入）；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 索引追溯：check_archive 长任务进度通知 3 键（mcpDescCheckArchive/mcpArgBatch/mcpArgDelayMs）+ 报告导出文案 11 键（aiReport 系列 / chainOkSys / chainBadSys） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：浏览器阅读页 17 键（lanWeb*）+ 根页补充提示 1 键（lanPageBrowserHint） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：mcpConfirmSuffix 补「成功后返回体带 confirmed{via,title}，据此转述；被拒/超时不执行、不重试」；删除死键 mcpConfirmPending */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：MCP Resources/Prompts 15 个新键 + 5 条工具描述补「使用时机」；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 索引追溯：删除旧网站导出/主题 token/站点预览工具专用 21 键（随旧网站导出工具移除） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.485 · 索引追溯：新增 mcpSelfIntro（要求接入模型自报家门），由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.453 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
@@ -109,7 +115,7 @@ module.exports = {
   metaCreated: '作成',
   metaUpdated: '更新',
   metaAuthor: '作成者',
-  exportFooter: '書き出し日時：{time} · 全 {n} 件のドキュメント · {app} が生成',
+  exportFooter: '書き出し日時：{time} · 全 {n} 件のドキュメント · {app} {ver} が生成',
   packZipLabel: 'ドキュメントパック ZIP ',
   importRegionName: 'インポート大域',
   emptyTitle: '（無題）',
@@ -155,15 +161,13 @@ module.exports = {
   mcpNeedQuery: 'query パラメータがありません',
   mcpNeedId: 'id パラメータがありません',
   mcpPostGone: '文書 {id} は存在しないか削除されています',
-  mcpDescSearch:
-    'キーワードで文書を検索します。対象は文書タイトル、カスタム項目の値、本文テキストです。一致した文書の要約（本文なし）を返します。本文を読むときは get_post を使ってください。',
+  mcpDescSearch:'キーワードで文書を検索（タイトル、カスタムフィールド値、本文テキスト）。本文なしの要約を返します。先にこれで文書を特定し、全文が必要なときや書き込み前に get_post で読んでください。',
   mcpArgQuery: 'キーワード。中国語と英語に対応',
   mcpArgLimit10: '返す件数。既定 10、最大 50',
   mcpDescGetPost:
     '1 篇の文書の全内容を読み取ります。タイトル、ゾーン、分類、タグ、カスタム項目、作成者、時刻、そして本文（Markdown）。本文中のインライン画像は〔画像〕のプレースホルダで示されます。',
   mcpArgPostId: '文書 ID（search_posts または list_posts で取得）',
-  mcpDescListPosts:
-    'ゾーン／分類／タグ／状態／項目値で文書一覧を絞り込みます。ページング対応。要約のみで本文は含みません。',
+  mcpDescListPosts:'分区/分類/タグ/状態/フィールド値で文書を絞り込み、ページングします（要約のみ、本文なし）。regionId/categoryId/tagId/fieldCode を渡す前に list_regions / list_tags / list_fields で ID とコードを取得してください。',
   mcpArgRegionId: 'ゾーン ID（list_regions 参照）',
   mcpArgCatId: '分類 ID（list_regions 参照）',
   mcpArgTagId: 'タグ ID（list_tags 参照）',
@@ -181,41 +185,20 @@ module.exports = {
   mcpDescStats: '文書ライブラリ全体の統計：文書数、ゾーン数、分類数、タグ数、項目数、ユーザー数、直近 7 日の追加数、下書きとごみ箱の件数。',
   mcpNeedTitle: 'title パラメータがありません（文書にはタイトルが必要です）。',
   mcpNeedRegion: 'regionId がないか、その分区が存在しません。list_regions で利用可能な分区を確認してください。',
-  mcpDescSavePost: '新しい文書を文書庫に書き込みます。新規作成のみで、既存文書の変更・削除、分区/分類の構造変更、データベースの切り替えはできません。code パラメータ（AI 専用操作コード）が必須で、無い場合は拒否されます。本文は Markdown（# 見出し、- リスト、**太字**、`コード`）で、画像とリンクは未対応です。',
+  mcpDescSavePost: '新しい文書を 1 件作成します（新規のみ、既存文書は変更しません）。保存前に list_regions で regionId、list_fields でフィールドコード、list_tags でタグ名の重複を確認してください（存在しないタグは自動生成）。code パラメータ（AI 操作コード）が必須です。本文は Markdown で、画像とリンクは保持されません。',
   mcpArgTitle: '文書タイトル、必須、最大 200 文字',
   mcpArgBodyMd: '文書本文（Markdown）。画像とリンクは未対応のため保持されません。',
   mcpArgRegionIdReq: '分区 ID、必須（list_regions 参照）',
   mcpArgTags: 'タグ名の配列。存在しないタグは自動的に作成されます',
   mcpArgCode: 'AI 専用操作コード、8 桁の英数字。ユーザーに尋ねてください。復唱せず、過去の会話の古いコードも使わないでください。',
   // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · MCP export_site 工具文案（12 语）
-  mcpDescExportSite: 'ドキュメントライブラリを静的サイトとして書き出します（ツールページと同じ実装）。範囲・サイト設定・スキントークンを指定でき、code パラメータ（AI 専用アクセスコード）が必須です。出力ファイルのみを書き込み、ドキュメントは変更しません。',
-  mcpArgOutDir: '出力ディレクトリの絶対パス（例: D:\\site または /home/user/site）。相対パスは拒否されます。',
-  mcpArgScope: '書き出し範囲: all=すべてのドキュメント、ids=選択したドキュメント、one=1 件のみ。既定値は all。',
-  mcpArgIds: 'scope が ids または one のときに必須のドキュメント ID 配列（最大 500 件）。',
-  mcpArgSiteOpts: 'サイト設定オブジェクト。ツールページと同じ形で siteTitle/siteDesc/withHome/withCats/showMeta/perPage/domain/accent/useSkin などを指定します。完全な形はツールページで生成した引き継ぎプロンプトに記載されます。',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题参数只读工具的 12 语描述与参数说明 */
-  mcpDescThemeTokens: 'アプリのテーマライブラリのスタイルパラメータを読み取ります（9 テーマの CSS 変数、操作コード不要）。mode=list でテーマ一覧、mode=get で指定テーマの全トークン（css 生値 + dtcg 交換形式）、mode=css で貼り付け用 CSS テキストのみ。サイト書き出し時は list→css の順で呼び出してください。',
-  mcpArgThemeMode: '読み取りモード：list=テーマ一覧（既定）、get=指定テーマの全トークン、css=貼り付け用 :root CSS テキストのみ。',
-  mcpArgThemeName: 'テーマ key（mode=get/css では必須）。先に mode=list で light/dark/wire 等の有効な key を取得してください。',
-  mcpArgThemeKeys: 'mode=get のとき取得する CSS 変数名だけ指定（例 ["--bg","--accent"]）。省略時は全部。',
-  mcpThemeBadMode: 'mode は list / get / css のいずれかです。',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题读取的错误与提示文案（用户可见中文必须走字典） */
-  mcpThemeNoCss: 'themes.css に [data-theme] ブロックが見つかりません。空の一覧は返しません（fail closed）。',
-  mcpThemeUnknown: '未知のテーマ {theme}。利用可能：{keys}',
-  mcpThemeNoToken: 'テーマ {theme} にトークン {key} はありません',
-  mcpThemeNext: '全トークンは get_theme_tokens({ mode: "get", theme: "<key>" }) で取得。CSS テキストのみなら mode="css"。',
-  mcpArgThemeTokens: 'アプリのテーマを再現するスキン CSS 変数（--bg/--surface/--text/--accent/--radius など）。省略時はニュートラルな配色を使います。',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.458 · 新增 export_site 的 theme 参数说明（全量 token 从 themes.css 现场解析）
-  mcpArgExportTheme: "テーマ key（任意）。指定すると themes.css からそのテーマの全スタイル参数を解析して独立した theme.css に書き出します。先に get_theme_tokens の mode=list で利用可能な key を取得してください。未指定なら themeTokens または中立配色を使います。",
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.459 · export_site 的 opts.themeKeys 手动裁剪说明（usage 派生 / 数组 / all）
-  mcpArgExportThemeKeys: "opts.themeKeys: theme.css に残す token。省略時 = site.css が参照するものだけ（最小）；配列 = 明示的な保持リスト；'all' = 全トークン。",
-  mcpArgClean: '以前の書き出しで残った、このツールの生成マークを持つ古いページを削除します。既定値は true で、ユーザーのファイルは決して削除しません。',
-  mcpNeedOutDir: 'outDir パラメータがありません（出力ディレクトリの絶対パス）',
-  mcpOutDirAbsolute: 'outDir は絶対パスである必要があります。相対パスは確実に解決できないため拒否しました',
-  mcpNoPostsToExport: '書き出せるドキュメントがありません（scope と ids を確認してください）',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · MCP 全量工具文案（ja） */
-  mcpDescUpdatePost: '既存の文書を更新します（タイトル・本文・リージョン/カテゴリ・タグ・カスタムフィールド・ステータス）。本文は上書きされ、更新のたびに履歴バージョンが残ります。code パラメータ（AI 専用操作コード）が必須です。省略したフィールドは現在値のままです。',
-  mcpDescDeletePost: '文書をごみ箱へ移動します（復元可能。完全削除ではありません）。code パラメータが必須です。全権デバッグモードでも削除系は code が必要です。',
+  mcpDescUpdatePost: '既存の文書を変更します（タイトル、本文、分区/分類、タグ、カスタムフィールド、状態）。本文は上書きされ、履歴が自動作成されます。先に get_post で原文を読み、変更しない項目は省いてください。code（AI 操作コード）が必須です。',
+  mcpDescDeletePost: '文書をゴミ箱へ移動します（復元可能）。先に get_post または search_posts で対象を確認してください。呼び出すとアプリ内に確認ダイアログが出て、ユーザーが「許可」を押した場合のみ実行されます。code（AI 操作コード）が必須です（全権デバッグでも同様）。',
   mcpDescPurgePost: '文書とそのタグ・フィールド・全履歴バージョンを完全に削除します。**復元できません。** code と、現在の正確なタイトルを confirm_title に指定する必要があります（先に get_post）。',
   mcpDescRestorePost: 'ごみ箱の文書を通常一覧へ復元します。code パラメータが必須です。',
   mcpDescRestoreVersion: '文書を過去のバージョンへ戻します（新しいバージョンとして保存され、現在の内容も履歴に残ります）。code が必須です。',
@@ -276,14 +259,63 @@ module.exports = {
   mcpUiStale: '画面が変わったため、この ref は無効です。ui_controls を再呼び出ししてください。',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 删除确认：AI 需人确认文案 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 文案对齐实际行为：発想は「呼び出し時に確認ダイアログ」であり「一度失敗して再試行」ではない */
-  mcpConfirmSuffix: '。削除操作はユーザーの確認が必要です：呼び出すとアプリ内に確認ダイアログが開き、ユーザーが「許可」を押した場合のみ実行されます。拒否または 2 分間操作がない場合は削除されません。',
+  mcpConfirmSuffix: '。削除操作はユーザーの確認が必要です：呼び出すとアプリ内に確認ダイアログが開き、ユーザーが「許可」を押した場合のみ実行されます。拒否または 2 分間操作がない場合は削除されません。成功時は結果に confirmed: { via: \'ask\' | \'token\', title } が付きます。ユーザーが確認したこととオブジェクト名を伝えてください。拒否やタイムアウトの場合は実行されません。再試行しないでください。',
   mcpArgConfirmToken: 'アプリ内で確認された後に発行される一度限りの確認チケット（この対象に紐づく）',
   mcpNeedConfirm: 'この操作にはアプリ内での確認が必要です：確認ダイアログが開き、ユーザーの「許可」を待っています。拒否またはタイムアウトの場合は実行されません。繰り返し再試行しないでください。',
-  mcpConfirmPending: 'ユーザーに確認を求めています。アプリ内で「許可」を押すと完了し、拒否またはタイムアウトの場合は実行されません。',
   aiTestName: 'AIテスト',
   idxNeedKey: '请先设置操作码',
   idxNotOpen: '数据库未打开',
   mcpSelfIntro: '初回接続時に名乗ってください：リクエストヘッダーまたは _meta でプログラム名（x-mcp-client / clientInfo.name）とモデル名（x-mcp-model / _meta.model）を宣言し、接続ツールとモデルを正確に表示できるようにしてください。',
   mcpArgAiCode: 'AI専用コード（業務パラメータ code とは別に渡す認証用）',
   mcpUnknownFieldCodes: '未定義のフィールドコード：{codes}（先に save_field で作成してください）',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · MCP Resources + Prompts 新键 */
+  mcpResSiteInfo: 'サイトとライブラリの概要（アプリ版、現在のユーザー、文書/分区/分類/タグ/フィールド/メモ/下書き/ゴミ箱の件数）',
+  mcpResTaxonomy: '分類体系のスナップショット（分区と分類、タグ、カスタムフィールド定義）',
+  mcpResRecent: '最近更新された 10 件の文書の要約',
+  mcpResourceMissing: '不明なリソース URI：{uri}',
+  mcpPromptMissing: '不明なプロンプトテンプレート：{name}',
+  mcpPromptWrite: '執筆アシスタント：重複確認と分区/タグ/フィールドの取得後、下書きして AI 操作コードで新規保存',
+  mcpPromptNotes: 'メモを文書化：メモを読み、要点をまとめた草稿を作り、確認後に保存',
+  mcpPromptReview: '内容レビュー：本文を読み、タイトル・構成・タグ・フィールドを確認して修正案を提示',
+  mcpPromptHealth: 'ライブラリ健康診断：空の分区/分類、未使用タグ、待機中の下書き、重複文書を確認',
+  mcpPromptTranslate: '文書翻訳：本文を読み、Markdown 構造を保って対象言語へ翻訳',
+  mcpPromptArgTopic: '書きたいテーマまたはタイトル（任意）',
+  mcpPromptArgNoteIds: '整理するメモ ID（カンマ区切り、任意）',
+  mcpPromptArgPostId: '文書 ID（任意。省略時は AI が確認）',
+  mcpPromptArgLang: '対象言語（任意）',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器阅读页文案（浏览器端 JS/HTML 经 sys 域取词） */
+  lanWebTitle: 'ChillDoc · 局域共有閲覧',
+  lanWebSearchPh: '共有文書を検索…',
+  lanWebSearch: '検索',
+  lanWebRegions: '共有分区',
+  lanWebLoading: '読み込み中…',
+  lanWebBack: '一覧に戻る',
+  lanWebEmpty: '共有文書はありません',
+  lanWebNeedToken: 'アクセストークンが必要です。共有者が送った完全な共有リンクでこのページを開いてください。',
+  lanWebErr: '読み込みに失敗しました：{msg}',
+  lanWebRetry: '再試行',
+  lanWebAuthor: '作成者',
+  lanWebUpdated: '更新',
+  lanWebCount: '全 {n} 件',
+  lanWebPage: '{page} / {pages} ページ',
+  lanWebPrev: '前のページ',
+  lanWebNext: '次のページ',
+  lanPageBrowserHint: '共有者が「他人のブラウザからの閲覧を許可」を有効にしている場合は、相手から送られた共有リンク（http://…/?token=… の形式）を直接開いてください。それが文書閲覧ページです。',
+  mcpDescCheckArchive: "全アーカイブ点検（長時間・読み取り専用）：文書をバッチで走査し、空のタイトル/項目や監査チェーンの問題を報告。実行中は SSE で notifications/progress を送信します。",
+  mcpArgBatch: "1 バッチの文書数（既定 25、最大 50）",
+  mcpArgDelayMs: "バッチ間の待ち時間(ms)（既定 10、最大 200）",
+  aiReportTitle: "AI 操作レポート",
+  aiReportGeneratedAt: "生成日時",
+  aiReportSummary: "概要",
+  aiReportChain: "監査チェーン状態",
+  aiReportColAction: "AI 操作",
+  aiReportColTool: "ツール",
+  aiReportColEntity: "対象",
+  aiReportColReceipt: "確認の受領証",
+  aiReportTimeCol: "時刻",
+  chainOkSys: "監査チェーンは正常",
+  chainBadSys: "監査チェーンの異常",
+  mcpDescExportLibrary: 'ライブラリ全体を標準 Markdown としてエクスポートします（長時間タスク・読み取り専用）。バッチ単位で標準 MD の一覧を構築し、各ファイルのファイル名とサイズを返します（最大 500 件、超過時は truncated を付けます）。ディスクには書き込まず、本文も含みません。出力ファイルはアプリ内のエクスポート機能で生成してください。実行中は SSE で notifications/progress を送信します。'
 };

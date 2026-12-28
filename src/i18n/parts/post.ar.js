@@ -104,6 +104,9 @@ export default {
   tbQuote: 'اقتباس',
   tbHr: 'خط فاصل',
   tbImage: 'إدراج صورة (ملف محلي، تُضمَّن base64 في النص)',
+  tbTaskList: 'قائمة المهام',
+  tbTable: 'إدراج جدول',
+  outlineUntitled: '（بدون عنوان）',
   image: 'صورة',
   imageInserted: 'أُدرجت الصورة، وتُحفظ رسمياً في المكتبة بعد الحفظ',
   tbClearFormat: 'مسح التنسيق',
@@ -306,4 +309,21 @@ export default {
   remindBadge: 'تذكير مفعّل',
   errRemindTime: 'اختر التاريخ والوقت معاً للتذكير',
   emojiCat: '表情分类',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复：链接按钮/弹窗 8 键（12 语同步） */
+  tbLink: 'إدراج رابط',
+  linkDialogTitle: 'إدراج رابط',
+  linkUrlLabel: 'عنوان الرابط',
+  linkUrlPlaceholder: 'https://example.com',
+  linkHint: 'عند عدم تحديد نص، يُدرج العنوان نفسه كنص للرابط. يدعم http:// وhttps:// وmailto: فقط.',
+  linkInvalid: 'أدخل عنواناً صالحاً (يبدأ بـ http:// أو https:// أو mailto:)',
+  linkApply: 'تأكيد',
+  linkRemove: 'إزالة الرابط',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出（12 语同步） */
+  exportStdMd: 'تصدير Markdown القياسي',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏折叠/源码视图 3 键（tbMore / tbRichMode / tbSourceMode；12 语同步） */
+  tbMore: 'المزيد من الأدوات',
+  tbRichMode: 'عرض النص المنسق',
+  tbSourceMode: 'عرض المصدر',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  backlinksTitle: 'الروابط الواردة ({n})'
 };

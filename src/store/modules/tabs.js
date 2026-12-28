@@ -91,6 +91,10 @@ function createTab(page, params, key) {
     // 固定页的 i18n key 由 TabBar 从 nav.js 的 PAGE_LABELS 现取（不在这里存一份，避免两处清单漂移）。
     // 文档/分区页有内容标题，不需要 titleKey。
     titleKey: '',
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 新增 saved 字段：已载入/已保存标记（TabBar 已保存标识来源） */
+    saved: false,
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 新增 editing 字段：文档页是否处于编辑态（PostView 经 setTabEditing 同步）；保存态图标仅编辑态显示 */
+    editing: false,
     dirty: false,
     alive: false,
     lastUsed: Date.now()
@@ -237,6 +241,10 @@ export function applyTabEntry(tab, entry, opts = {}) {
   }
   tab.page = entry.page;
   tab.params = { ...entry.params };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 换页重置保存态：新内容未载入（PostView.load 成功后 markTabSaved） */
+  tab.saved = false;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 换页重置编辑态（新内容载入先为查看态，进编辑由 PostView 再置） */
+  tab.editing = false;
   tab.key = identityOf(entry.page, entry.params);
   /* 导航到一篇文档也算访问。★ 这里刻意不传标题：此刻 tab.title 还是**上一篇**的，
      带上去会把新文档记成旧标题；等 PostView 载入完由 syncPostTitle 回填。 */
@@ -283,6 +291,12 @@ export function setTabTitle(id, title) {
  *   PostView 的 `watch(() => props.tabParams, init)` 按引用比较，
  *   替换引用会让「只是补一个 regionId」变成一次完整 init（自激循环）。
  */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · setTabEditing：PostView 编辑态切换（enterEdit/newPostMode/cancelEdit/save/onMerge）唯一写入入口；
+ *   写入 tab.editing 后 tabSaveState 才会在编辑态显示保存态图标（查看态不显示）。所有赋值点必须经此，不许散写 tab.editing。 */
+export function setTabEditing(tabId, on) {
+  const tab = findById(tabId) || activeTab();
+  if (tab) tab.editing = !!on;
+}
 export function patchTabParams(tabId, patch) {
   const tab = findById(tabId) || activeTab();
   if (!tab || !patch) return;

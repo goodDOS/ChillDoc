@@ -1,5 +1,6 @@
 /** 应用外壳：启动屏 / 侧栏 / 标题栏 / 全局告警条 */
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 索引追溯：标签栏「已保存」标识新增 tabSaved 一键（值由脚本写入，不逐条标注） */
   bootLoading: '正在加载数据库…',
   bootUnlocking: '数据库已加密，准备解锁…',
   dbUnavailable: '数据库不可用',
@@ -101,6 +102,7 @@ export default {
   tabCloseRight: '关闭右侧标签页',
   tabCloseManyConfirm: '有 {n} 个标签页含未保存的修改，确定全部关闭？',
   tabDirty: '未保存',
+  tabSaved: '已保存',
   navHistory: '浏览记录',
   historyTitle: '浏览记录',
   historyEmpty: '还没有浏览记录',

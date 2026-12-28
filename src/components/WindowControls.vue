@@ -22,7 +22,8 @@
     >
       <Icon :name="maximized ? 'win-restore' : 'win-maximize'" :size="16" />
     </button>
-    <button class="win-btn close" :aria-label="t(labels.close)" :title="t(labels.close)" @click="close">
+    <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 关闭点击：优先调用 closeFn（工具窗未保存守卫入口），无则回退通道 close -->
+    <button class="win-btn close" :aria-label="t(labels.close)" :title="t(labels.close)" @click="onCloseClick">
       <Icon name="x" :size="16" />
     </button>
   </div>
@@ -51,10 +52,17 @@ import { useWindowControls } from '../composables/useWindowControls';
 
 const props = defineProps({
   mode: { type: String, default: 'main' },
-  showPin: { type: Boolean, default: false }
+  showPin: { type: Boolean, default: false },
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 可选关闭处理器：工具窗用它先过未保存守卫再关，其它窗不传仍走通道 close */
+  closeFn: { type: Function, default: null }
 });
 
 const { pinned, maximized, labels, pinLabels, minimize, close, toggleMax, togglePin } = useWindowControls(props.mode);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 关闭按钮统一入口：closeFn 优先（工具窗守卫），否则走通道默认关闭 */
+function onCloseClick() {
+  if (props.closeFn) return props.closeFn();
+  return close();
+}
 </script>
 
 <style scoped>

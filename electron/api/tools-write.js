@@ -71,9 +71,16 @@ function assertFieldsDefined(fields) {
 }
 
 /** 凭码闸门：与 save_post 完全同一套判定，只是错误码按工具区分 */
-function gateFor(tool, uid, code) {
-  const g = aiWrite.gate(uid, tool, code);
+// 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · gateFor 透传 meta（regionId/fieldCode）进矩阵 + 越权审计
+function gateFor(tool, uid, code, meta) {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 透传分区/字段目标进矩阵判定（分区 × 字段 × 操作四维）；越权矩阵拒绝写审计 */
+  const g = aiWrite.gate(uid, tool, code, meta);
   if (!g.ok) {
+    if (g.reason === 'matrix-denied') {
+      const d = meta && meta.regionId != null ? `;region=${meta.regionId}` : '';
+      // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 矩阵拒绝写 AI 权限拒绝审计（matrix-denied）
+      db.safeAudit(uid, 'AI 权限拒绝', 'tool', tool, `source=mcp-direct;tool=${tool};reason=matrix-denied${d}`);
+    }
     const e = new Error(tt(g.msgKey));
     e.code = g.reason === 'wrong-code' ? 'AI_CODE_WRONG' : 'AI_CODE_DENIED';
     throw e;
@@ -198,7 +205,8 @@ async function deletePost(args, uid) {
   const dpTicket = (await consumeConfirm({ tool: 'delete_post', uid, entity: 'post', id, token: args.confirm_token }));
   db.deletePost(id, uid, false, { writer: writer(), __opTicket: dpTicket.ticket });
   db.safeAudit(uid, 'AI 删除文档', 'post', id, note('delete_post'));
-  return { id, trashed: true };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 可读回执统一：confirmed 带 via（token/ask）与确认对象人话标题 */
+  return { id, trashed: true, confirmed: { via: dpTicket.via, title: dpTicket.title } };
 }
 
 /** 彻底删除（不可恢复）。必须在标题参数里原样回填文档标题，防误删。 */
@@ -217,7 +225,8 @@ async function purgePost(args, uid) {
   const pgTicket = (await consumeConfirm({ tool: 'purge_post', uid, entity: 'post', id, token: args.confirm_token }));
   db.purgePost(id, uid, { writer: writer(), __opTicket: pgTicket.ticket });
   db.safeAudit(uid, 'AI 彻底删除文档', 'post', id, note('purge_post', `title=${String(p.title).slice(0, 60)}`));
-  return { id, purged: true };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 可读回执统一：confirmed 带 via 与确认对象人话标题 */
+  return { id, purged: true, confirmed: { via: pgTicket.via, title: pgTicket.title } };
 }
 
 function restorePost(args, uid) {
@@ -239,7 +248,8 @@ async function restoreVersion(args, uid) {
   const rvTicket = (await consumeConfirm({ tool: 'restore_version', uid, entity: 'post', id: postId, token: args.confirm_token }));
   db.restoreVersion(postId, versionId, uid, { writer: writer(), __opTicket: rvTicket.ticket });
   db.safeAudit(uid, 'AI 还原版本', 'post', postId, note('restore_version', `v=${versionId}`));
-  return { postId, versionId, restored: true };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 可读回执统一：confirmed 带 via 与确认对象人话标题 */
+  return { postId, versionId, restored: true, confirmed: { via: rvTicket.via, title: rvTicket.title } };
 }
 
 /**
@@ -282,7 +292,8 @@ async function deleteRegion(args, uid) {
   const drTicket = (await consumeConfirm({ tool: 'delete_region', uid, entity: 'region', id, token: args.confirm_token }));
   db.deleteRegion(id, uid, { writer: writer(), __opTicket: drTicket.ticket });
   db.safeAudit(uid, 'AI 删除分区', 'region', id, note('delete_region'));
-  return { id, deleted: true };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 可读回执统一：confirmed 带 via 与确认对象人话标题 */
+  return { id, deleted: true, confirmed: { via: drTicket.via, title: drTicket.title } };
 }
 
 function saveCategory(args, uid) {
@@ -315,7 +326,8 @@ async function deleteCategory(args, uid) {
   const dcTicket = (await consumeConfirm({ tool: 'delete_category', uid, entity: 'category', id, token: args.confirm_token }));
   db.deleteCategory(id, uid, { writer: writer(), __opTicket: dcTicket.ticket });
   db.safeAudit(uid, 'AI 删除分类', 'category', id, note('delete_category'));
-  return { id, deleted: true };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 可读回执统一：confirmed 带 via 与确认对象人话标题 */
+  return { id, deleted: true, confirmed: { via: dcTicket.via, title: dcTicket.title } };
 }
 
 function saveTag(args, uid) {
@@ -336,7 +348,8 @@ async function deleteTag(args, uid) {
   const dtTicket = (await consumeConfirm({ tool: 'delete_tag', uid, entity: 'tag', id, token: args.confirm_token }));
   db.deleteTag(id, uid, { writer: writer(), __opTicket: dtTicket.ticket });
   db.safeAudit(uid, 'AI 删除标签', 'tag', id, note('delete_tag'));
-  return { id, deleted: true };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 可读回执统一：confirmed 带 via 与确认对象人话标题 */
+  return { id, deleted: true, confirmed: { via: dtTicket.via, title: dtTicket.title } };
 }
 
 function saveField(args, uid) {
@@ -371,7 +384,8 @@ async function deleteField(args, uid) {
   const dfTicket = (await consumeConfirm({ tool: 'delete_field', uid, entity: 'field', id, token: args.confirm_token }));
   db.deleteFieldDef(id, uid, { writer: writer(), __opTicket: dfTicket.ticket });
   db.safeAudit(uid, 'AI 删除字段', 'field', id, note('delete_field'));
-  return { id, deleted: true };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 可读回执统一：confirmed 带 via 与确认对象人话标题 */
+  return { id, deleted: true, confirmed: { via: dfTicket.via, title: dfTicket.title } };
 }
 
 /* ---------------- 便签 / 提醒 ---------------- */
@@ -396,7 +410,8 @@ async function deleteNote(args, uid) {
   const dnTicket = (await consumeConfirm({ tool: 'delete_note', uid, entity: 'note', id, token: args.confirm_token }));
   db.deleteNote(id, uid, { writer: writer(), __opTicket: dnTicket.ticket });
   db.safeAudit(uid, 'AI 删除便签', 'note', id, note('delete_note'));
-  return { id, deleted: true };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 可读回执统一：confirmed 带 via 与确认对象人话标题 */
+  return { id, deleted: true, confirmed: { via: dnTicket.via, title: dnTicket.title } };
 }
 
 /**
@@ -431,7 +446,8 @@ async function deleteReminder(args, uid) {
   const dmTicket = (await consumeConfirm({ tool: 'delete_reminder', uid, entity: 'reminder', id, token: args.confirm_token }));
   db.deleteReminder(id, uid, { writer: writer(), __opTicket: dmTicket.ticket });
   db.safeAudit(uid, 'AI 删除提醒', 'reminder', id, note('delete_reminder'));
-  return { id, deleted: true };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 可读回执统一：confirmed 带 via 与确认对象人话标题 */
+  return { id, deleted: true, confirmed: { via: dmTicket.via, title: dmTicket.title } };
 }
 
 

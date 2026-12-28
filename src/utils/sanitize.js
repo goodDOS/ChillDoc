@@ -9,7 +9,8 @@ import { normalizeSize, parseSize } from './imageSize';
  * ★ Beta.404：正文样式已收敛到 Markdown 子集，style 只放行图片宽高，
  *   颜色/高亮/对齐/字号一律剥除（与主进程 core.js 同口径）。
  */
-const URI_RE = /^(?:(?:https?|data):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i;
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复：URI 正则放行 mailto:（与主进程 core.js allowedSchemesByTag 同口径）；data: 仍只给图片用，a[href] 另见下方 hook 拦截 */
+const URI_RE = /^(?:(?:https?|mailto|data):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i;
 
 /**
  * style 属性的 CSS 属性白名单。
@@ -46,21 +47,29 @@ export function safeHtml(html) {
   // style 属性局部过滤 hook：只在本次 sanitize 内存活，用完即摘（DOMPurify.removeHook 按事件名全摘，
   // 本项目无其他同名 hook，成对摘除不影响全局）。Beta.404 起 style 只用于承载图片宽高，
   // 文本样式已被 STYLE_PROPS（空对象）全部剥除。
-  const styleHook = (node, data) => {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · hook 扩为属性守卫：新恢复的 <a href> 只认 http/https/mailto/#（与主进程白名单同口径，data:/javascript:/协议相对地址一律剥掉），其余逻辑仍只管 style */
+  const attrHook = (node, data) => {
+    if (data.attrName === 'href') {
+      const href = String(data.attrValue || '').trim();
+      if (!/^(https?:|mailto:|#)/i.test(href)) data.keepAttr = false;
+      return;
+    }
     if (data.attrName !== 'style') return;
     const filtered = filterStyleValue(data.attrValue);
     if (filtered) data.attrValue = filtered;
     else data.keepAttr = false;
   };
-  DOMPurify.addHook('uponSanitizeAttribute', styleHook);
+  DOMPurify.addHook('uponSanitizeAttribute', attrHook);
   try {
     return DOMPurify.sanitize(html || '', {
       ALLOWED_URI_REGEXP: URI_RE,
       FORBID_ATTR: ['onerror', 'onload', 'onclick'],
-      ADD_ATTR: ['target']
+      /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · GFM 任务列表放行 input/checkbox 展示，与主进程 core.js 同口径、绝不接事件属性 */
+      ADD_TAGS: ['input'],
+      ADD_ATTR: ['target', 'data-type', 'data-checked', 'checked', 'disabled']
     });
   } finally {
-    DOMPurify.removeHook('uponSanitizeAttribute', styleHook);
+    DOMPurify.removeHook('uponSanitizeAttribute', attrHook);
   }
 }
 

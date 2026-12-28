@@ -8,7 +8,7 @@ const fsp = fs.promises;
 const db = require('../db');
 const archpack = require('../services/archpack');
 const { pickFile, saveFile } = require('../services/dialog');
-const { compactDate } = require('../services/timefmt');
+const { compactStamp } = require('../services/timefmt');
 const state = require('../state');
 const i18n = require('../i18n');
 const { handle, currentUser, safeAudit, getLog, S, I } = require('./shared');
@@ -16,6 +16,8 @@ const { handle, currentUser, safeAudit, getLog, S, I } = require('./shared');
 // normalizeSharedPost（对端载荷规整，含 HTML 清洗）与 exportFileName（文件名清洗）。
 // 不在本文件另写一套，避免清洗白名单与非法字符表各漂一份。
 const { normalizeSharedPost, exportFileName } = require('./exports');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 文档包文件名日期精确到秒（同一批二次导出不再重名覆盖） */
+
 
 function registerPack() {
   /* ---------- 文档包导入导出（异步，进度推送） ---------- */
@@ -26,7 +28,7 @@ function registerPack() {
     const buf = await archpack.buildZipPack(db, filter, pass || undefined);
     const filePath = await saveFile({
       title: i18n.t('menu.packExportTitle'),
-      defaultPath: i18n.t('menu.packFileName', { date: compactDate() }) + '.chilldocpack',
+      defaultPath: i18n.t('menu.packFileName', { date: compactStamp() }) + '.chilldocpack',
       filters: [{ name: i18n.t('menu.packFilter'), extensions: ['chilldocpack'] }]
     });
     if (!filePath) return null;

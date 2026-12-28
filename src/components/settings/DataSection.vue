@@ -54,6 +54,10 @@
         <button class="btn" @click="$emit('open-db')">
           <Icon name="database" :size="16" /> {{ t('settings.openDb') }}
         </button>
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导入口（导出迁移包 / 新机导入迁移包） -->
+        <button class="btn" @click="$emit('migrate')">
+          <Icon name="database" :size="16" /> {{ t('settings.migrateEntry') }}
+        </button>
       </div>
       <p class="dim" style="margin-top: 10px">{{ t('settings.openDbDesc') }}</p>
     </div>
@@ -136,6 +140,11 @@
         <button class="btn" @click="$emit('export-md')">
           <Icon :name="DOC_FORMAT_ICON.md" :size="16" /> {{ t('settings.packExportMd') }}
         </button>
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 批量导出按钮（每篇 md + front matter + assets/ 图片，zip） -->
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出按钮（发展方案第 1 阶段任务 1.3；图标取自 DOC_FORMAT_ICON.stdmd 单一来源） -->
+        <button class="btn" @click="$emit('export-stdmd')">
+          <Icon :name="DOC_FORMAT_ICON.stdmd" :size="16" /> {{ t('settings.packExportStdMd') }}
+        </button>
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 批量 txt 导出按钮（图标同源 DOC_FORMAT_ICON） -->
         <button class="btn" @click="$emit('export-txt')">
           <Icon :name="DOC_FORMAT_ICON.txt" :size="16" /> {{ t('settings.packExportTxt') }}
@@ -174,11 +183,15 @@ defineEmits([
   'restore',
   'open-db',
   'import',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导事件 */
+  'migrate',
   'export-pack',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · DataSection 新增 txt 导出事件 */
   'export-txt',
   'export-md',
-  'export-pdf'
+  'export-pdf',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出事件 */
+  'export-stdmd'
 ]);
 
 const sysWarn = computed(() => !!(props.info && props.info.dataDirOnSystemDrive));

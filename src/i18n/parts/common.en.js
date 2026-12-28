@@ -213,4 +213,12 @@ export default {
   errWriteChannelOwner: 'The edit channel is occupied; avoid editing from multiple clients at once',
   errWriteChannelPaused: 'MCP edit channel is paused',
   errWriteChannelStale: 'The edit channel is stale, please retry',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移包错误文案（12 语同步） */
+  errMigrateUnknownFormat: 'Unknown migration package format: not exported by this app',
+  errMigrateNewerVersion: 'The package comes from a newer version ({ver}); update the app before importing',
+  errMigrateNotPackage: 'The chosen file is not a migration package or full backup of this app',
+  errMigratePickFirst: 'Choose a migration package before importing',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 迁移包导出口令必填错误文案（12 语同步） */
+  errMigratePassRequired: 'A passphrase is required to export a migration package'
 };

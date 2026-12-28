@@ -116,6 +116,25 @@
                   <span class="slider"></span>
                 </label>
               </div>
+
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 「允许他人通过浏览器读取」开关行：开=根路径发阅读页并生成带令牌分享链接；关=仅说明页 -->
+              <div class="sp-row sp-switch sp-web">
+                <div class="sp-switch-txt">
+                  <b>{{ t('lanshare.webReadSwitch') }}</b>
+                  <p class="sp-sub">{{ t('lanshare.webReadDesc') }}</p>
+                </div>
+                <label class="switch">
+                  <!-- 同 authSwitchEl：受控开关取消时需手动把 DOM 勾回真实状态 -->
+                  <input
+                    ref="webSwitchEl"
+                    type="checkbox"
+                    :checked="status.browserRead"
+                    :disabled="busy"
+                    @change="toggleBrowserRead($event.target.checked)"
+                  />
+                  <span class="slider"></span>
+                </label>
+              </div>
             </div>
 
             <!-- ★ CloseBook.401：连接信息收成一张「键值表」。
@@ -182,6 +201,34 @@
               <span class="sp-link" @click="clearCached" v-agent-click :aria-label="t('lanshare.clearCached')">{{ t('lanshare.clearCached') }}</span>
             </p>
 
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器分享链接块：仅开启「允许他人通过浏览器读取」后显示；链接列表由后端 browserLinks() 单一口径下发，复制复用 TokenField -->
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 浏览器分享链接块（续）：块内补有效期选择与撤销链接 -->
+            <div v-if="status.browserRead" class="sp-token-block sp-weblink">
+              <span class="sp-k sp-token-label">{{ t('lanshare.webLinkTitle') }}</span>
+              <div v-if="status.browserLinks && status.browserLinks.length" class="sp-weblinks">
+                <TokenField
+                  v-for="(link, i) in status.browserLinks"
+                  :key="i"
+                  :value="link"
+                  :copy-label="t('lanshare.copyLink')"
+                  @copied="toastOk(t('lanshare.linkCopied'))"
+                  @copy-failed="toastErr(t('lanshare.copyLinkFailed'))"
+                />
+              </div>
+              <p class="sp-note">{{ t('lanshare.webLinkHint') }}</p>
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 分享链接有效期选择 + 过期提示 + 撤销链接（撤销即轮换令牌） -->
+              <div class="sp-linkctl">
+                <span class="sp-k sp-token-label">{{ t('lanshare.linkExpire') }}</span>
+                <div class="sp-expire-sel">
+                  <Dropdown :model-value="expireChoice" :options="expireOptions" @change="onExpirePick" />
+                </div>
+                <button type="button" class="btn btn-sm" :disabled="busy" @click="revokeLink">
+                  {{ t('lanshare.revokeLink') }}
+                </button>
+              </div>
+              <p v-if="status.linkExpired" class="sp-note sp-expired">{{ t('lanshare.linkExpiredTip') }}</p>
+            </div>
+
             <!-- 分区勾选（★ Beta.363：行首「更新全部」已撤。同步广播语义并入抽屉头部
                  唯一的总刷新按钮 loadAll —— 见脚本段；两个按钮做同一件事徒增困惑） -->
             <div class="sp-rowhead sp-rowhead-first">
@@ -202,6 +249,19 @@
                 <span v-if="!isShared(r.id)" class="sp-unshared">{{ t('lanshare.unshared') }}</span>
               </label>
               <div v-if="!regions.length" class="sp-empty empty-row">{{ t('lanshare.noRegionsEmpty') }}</div>
+            </div>
+
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 访问聚合（近 7 天按日计数 + 来源 IP Top）：安全巡检用 -->
+            <div v-if="visitorSummary && visitorSummary.total" class="sp-visitors sp-summary">
+              <div class="sp-rowhead">
+                <span>{{ t('lanshare.visitorSummaryTitle') }}</span>
+              </div>
+              <div v-for="d in visitorSummary.byDay" :key="d.day" class="sp-sum-row">
+                {{ t('lanshare.summaryLine', { day: d.day, total: d.total, ok: d.ok, denied: d.denied }) }}
+              </div>
+              <div v-if="visitorSummary.topIp && visitorSummary.topIp.length" class="sp-sum-ips">
+                <span v-for="x in visitorSummary.topIp" :key="x.ip" class="sp-sum-ip mono">{{ x.ip }} × {{ x.count }}</span>
+              </div>
             </div>
 
             <!-- 访客排行（近 7 天 · 7 名）。刷新已收敛到抽屉头部（Beta.353） -->
@@ -361,6 +421,8 @@ import { toastOk, toastErr, friendlyErr } from '../feedback';
 import { confirm } from '../composables/useConfirm';
 import Icon from './Icon.vue';
 import TokenField from './TokenField.vue';
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 有效期选择复用全站 Dropdown（禁原生 <select>） */
+import Dropdown from './Dropdown.vue';
 import { withTz } from '../utils/timefmt';
 import { t } from '../i18n';
 
@@ -371,6 +433,8 @@ const busy = ref(false);
 const authSwitchEl = ref(null);
 // 拷贝开关同理
 const copySwitchEl = ref(null);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器读取开关 DOM 引用（取消确认时把勾按回真实状态） */
+const webSwitchEl = ref(null);
 const hostName = ref('');
 const status = reactive({
   enabled: false,
@@ -379,6 +443,12 @@ const status = reactive({
   token: '',
   authEnabled: true,
   allowCopy: false,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · browserRead/browserLinks 随 lan:getStatus 映射进面板状态（开关与分享链接块的数据源） */
+  browserRead: false,
+  browserLinks: [],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 有效期状态随 lan:getStatus 映射（linkExpireAt/linkExpired） */
+  linkExpireAt: 0,
+  linkExpired: false,
   sharedRegions: [],
   lanIp: '',
   lanIps: []
@@ -390,6 +460,16 @@ const rank = ref([]);
 const postRank = ref([]);
 const copyLog = ref([]);
 const copyRank = ref([]);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 访问聚合 / 有效期选择本地态 */
+const visitorSummary = ref(null);
+const expireChoice = ref(0);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 有效期下拉选项（值=小时数，0 永不过期） */
+const expireOptions = computed(() => [
+  { value: 0, label: t('lanshare.expireNever') },
+  { value: 1, label: t('lanshare.expire1h') },
+  { value: 24, label: t('lanshare.expire24h') },
+  { value: 168, label: t('lanshare.expire7d') }
+]);
 const copyEl = ref(null);
 const sharedSet = computed(() => new Set(status.sharedRegions || []));
 
@@ -469,6 +549,14 @@ async function load() {
       await loadRanks();
       await loadPostRanks();
       await loadCopies();
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 载入后拉访问聚合 + 按 linkExpireAt 回填有效期选择 */
+      await loadSummary();
+      if (status.linkExpireAt) {
+        const rem = Math.round((status.linkExpireAt - Date.now()) / 3600000);
+        expireChoice.value = rem >= 72 ? 168 : rem >= 12 ? 24 : 1;
+      } else {
+        expireChoice.value = 0;
+      }
     }
   } catch (e) {
     toastErr(friendlyErr(e));
@@ -494,6 +582,50 @@ async function loadRanks() {
     rank.value = (r && r.list) || [];
   } catch (e) {
     rank.value = [];
+  }
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 访问聚合加载 + 有效期切换 + 撤销链接（轮换令牌） */
+async function loadSummary() {
+  try {
+    visitorSummary.value = await A.lanVisitorSummary({ days: 7 });
+  } catch (e) {
+    visitorSummary.value = null;
+  }
+}
+async function onExpirePick(v) {
+  if (busy.value) return;
+  const hours = Number(v) || 0;
+  busy.value = true;
+  try {
+    const r = await A.lanSetLinkExpire({ hours });
+    status.linkExpireAt = (r && r.expireAt) || 0;
+    status.linkExpired = !!(r && r.expired);
+    status.browserLinks = (r && r.browserLinks) || [];
+    expireChoice.value = hours;
+    toastOk(t('lanshare.linkExpire') + ' · ' + (hours === 168 ? t('lanshare.expire7d') : hours === 24 ? t('lanshare.expire24h') : hours === 1 ? t('lanshare.expire1h') : t('lanshare.expireNever')));
+  } catch (e) {
+    toastErr(friendlyErr(e));
+  } finally {
+    busy.value = false;
+  }
+}
+async function revokeLink() {
+  if (busy.value) return;
+  const ok = await confirm(t('lanshare.revokeLink'), { danger: true });
+  if (!ok) return;
+  busy.value = true;
+  try {
+    const r = await A.lanRevokeLink();
+    status.token = (r && r.token) || status.token;
+    status.browserLinks = (r && r.browserLinks) || [];
+    status.linkExpired = false;
+    status.linkExpireAt = 0;
+    expireChoice.value = 0;
+    toastOk(t('lanshare.linkRevoked'));
+  } catch (e) {
+    toastErr(friendlyErr(e));
+  } finally {
+    busy.value = false;
   }
 }
 async function loadPostRanks() {
@@ -528,6 +660,9 @@ async function toggleShare(v) {
   try {
     const r = await A.lanSetEnabled({ enabled: v });
     Object.assign(status, r);
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 开关共享回执带 browserRead/browserLinks（首次开启生成令牌后链接同步刷新） */
+    status.browserRead = !!r.browserRead;
+    status.browserLinks = (r && r.browserLinks) || [];
     // 同步到全局 store，供 RegionNav/RegionView 读取
     store.lanEnabled = !!status.enabled;
     if (Array.isArray(status.sharedRegions)) store.lanShared = status.sharedRegions.slice();
@@ -594,6 +729,8 @@ async function toggleAuth(v) {
     // 关→开 时后端会换发令牌（关闭期间旧令牌可能已明文扩散），此处同步面板显示
     if (r.tokenRotated) {
       status.token = r.token || status.token;
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 换发令牌后同步刷新分享链接（旧链接含旧令牌已失效） */
+      status.browserLinks = (r && r.browserLinks) || status.browserLinks;
       toastOk(t('lanshare.authOnRotated'));
     } else {
       toastOk(v ? t('lanshare.authOn') : t('lanshare.authOffNote'));
@@ -634,6 +771,36 @@ async function toggleAllowCopy(v) {
   }
 }
 
+/**
+ * 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 切换「允许他人通过浏览器读取」。
+ * 开启是新增暴露面（根路径发阅读页 + 分享链接内含令牌），必须显式确认；关闭直接执行不打扰。
+ */
+async function toggleBrowserRead(v) {
+  // 同 toggleAuth：受控开关在取消分支下 status 不变 → Vue 不回写 DOM，需手动按回
+  const rollback = () => {
+    const el = webSwitchEl.value;
+    if (el) el.checked = !!status.browserRead;
+  };
+  if (busy.value) return rollback();
+  busy.value = true;
+  try {
+    if (v) {
+      const ok = await confirm(t('lanshare.confirmWebReadOn'), { danger: true });
+      if (!ok) return rollback();
+    }
+    const r = await A.lanSetBrowserRead({ enabled: v });
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 开关回执映射到本地状态：开→保存链接列表；关→清空链接块 */
+    status.browserRead = !!(r && r.browserRead);
+    status.browserLinks = r.browserRead ? r.browserLinks || [] : [];
+    toastOk(v ? t('lanshare.webReadOn') : t('lanshare.webReadOff'));
+  } catch (e) {
+    toastErr(friendlyErr(e));
+    rollback();
+  } finally {
+    busy.value = false;
+  }
+}
+
 async function regen() {
   if (busy.value) return;
   // 认证开启时换令牌会让已在使用的终端立刻失联，需确认；关闭时令牌本就公开，无需打扰。
@@ -646,6 +813,8 @@ async function regen() {
   try {
     const r = await A.lanRegenToken();
     status.token = r.token;
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 重生令牌后分享链接随回执刷新（旧链接失效） */
+    status.browserLinks = (r && r.browserLinks) ? r.browserLinks : [];
     toastOk(t('lanshare.tokenRegenerated'));
   } catch (e) {
     toastErr(friendlyErr(e));
@@ -727,7 +896,8 @@ onMounted(load);
   border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.16);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：抽屉方向性浓投影改用共享浅阴影 token（高层级用 --shadow-lg） */
+  box-shadow: var(--shadow-lg);
   /* 入场用 backwards 而非 both：both 结束后仍保持合成状态，
    * 会干扰抽屉内部 .sp-visitors 等玻璃层的 backdrop 采样（同 .app-shell 的踩坑）。 */
   animation: ax-drawer-in 0.2s var(--ax-ease-out) backwards;
@@ -890,7 +1060,8 @@ onMounted(load);
   background: var(--surface);
   border-radius: 50%;
   transition: 0.15s;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：开关滑块硬编码投影改用共享浅阴影 token */
+  box-shadow: var(--shadow);
 }
 .switch input:checked + .slider {
   background: var(--c-green);
@@ -1248,5 +1419,49 @@ onMounted(load);
   color: var(--text-3);
   margin-top: 14px;
   max-width: 280px;
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器分享链接块：多条链接纵向排布、留出间距（TokenField 自带外框，复用其结构与复制动作） */
+.sp-weblinks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sp-weblink {
+  margin-top: 10px;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 有效期选择行 / 过期提示 / 访问聚合样式 */
+.sp-linkctl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.sp-expire-sel {
+  width: auto;
+  min-width: 110px;
+}
+.sp-expired {
+  color: var(--danger);
+}
+.sp-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sp-sum-row {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.sp-sum-ips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.sp-sum-ip {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
 }
 </style>

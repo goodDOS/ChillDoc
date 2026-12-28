@@ -161,5 +161,28 @@ export default {
   tokenCopied: 'Token copiado',
   copyTokenFailed: 'No se pudo copiar',
   hostNameRequired: 'El nombre del host no puede estar vacío',
-  nameSet: 'Nombre del dispositivo establecido en «{name}»'
+  nameSet: 'Nombre del dispositivo establecido en «{name}»',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器读取：开关/分享链接/提示 10 键（各语译入，繁体由 gen-zhtw 重算） */
+  webReadSwitch: 'Permitir que otros lean desde el navegador',
+  webReadDesc: 'Activado: genera un enlace para compartir con el token; otros lo abren en el navegador de PC o móvil para leer los documentos compartidos en solo lectura (sin instalar la app; cualquiera con el enlace puede leer). Desactivado: el navegador solo muestra la página informativa.',
+  confirmWebReadOn: 'Al activarlo, cualquiera en la LAN que tenga el enlace puede leer tus documentos compartidos en el navegador. ¿Activarlo?',
+  webReadOn: 'Lectura en navegador activada',
+  webReadOff: 'Lectura en navegador desactivada',
+  webLinkTitle: 'Enlace para compartir en navegador',
+  webLinkHint: 'Envía el enlace; al abrirlo en el navegador se puede leer. Regenerar el token invalida los enlaces antiguos.',
+  copyLink: 'Copiar enlace',
+  linkCopied: 'Enlace copiado',
+  copyLinkFailed: 'No se pudo copiar el enlace',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  linkExpire: 'Validez del enlace',
+  expireNever: 'Nunca caduca',
+  expire1h: '1 hora',
+  expire24h: '24 horas',
+  expire7d: '7 días',
+  linkExpiredTip: 'El enlace compartido ha caducado',
+  revokeLink: 'Revocar enlace',
+  linkRevoked: 'Enlace compartido revocado; el enlace anterior deja de funcionar',
+  visitorSummaryTitle: 'Resumen de accesos (últimos 7 días)',
+  summaryLine: '{day} · {total} en total (ok {ok} / rechazado {denied})'
 };

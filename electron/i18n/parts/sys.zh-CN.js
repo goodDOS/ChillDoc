@@ -1,6 +1,12 @@
 'use strict';
 
 module.exports = {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 索引追溯：新增 mcpDescExportLibrary（export_library 长任务工具描述，12 语逐语写入）；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 索引追溯：新增 check_archive 长任务进度通知 3 键（mcpDescCheckArchive/mcpArgBatch/mcpArgDelayMs）；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：浏览器阅读页 17 键（lanWeb*）+ 根页补充提示 1 键（lanPageBrowserHint） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：mcpConfirmSuffix 补「成功后返回体带 confirmed{via,title}，据此转述；被拒/超时不执行、不重试」；删除死键 mcpConfirmPending */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：MCP Resources/Prompts 15 个新键 + 5 条工具描述补「使用时机」；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 索引追溯：删除旧网站导出/主题 token/站点预览工具专用 21 键（随旧网站导出工具移除） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.485 · 索引追溯：新增 mcpSelfIntro（要求接入模型自报家门），由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.453 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
@@ -108,7 +114,7 @@ module.exports = {
   metaCreated: '创建',
   metaUpdated: '更新',
   metaAuthor: '作者',
-  exportFooter: '导出时间：{time} · 共 {n} 条文档 · 由 {app} 生成',
+  exportFooter: '导出时间：{time} · 共 {n} 条文档 · 由 {app} {ver} 生成',
   packZipLabel: '文档包 ZIP ',
   importRegionName: '导入分区',
   emptyTitle: '（空标题）',
@@ -151,14 +157,13 @@ module.exports = {
   mcpNeedQuery: '缺少 query 参数',
   mcpNeedId: '缺少 id 参数',
   mcpPostGone: '文档 {id} 不存在或已删除',
-  mcpDescSearch:
-    '按关键字搜索文档。搜索范围覆盖：文档标题、自定义字段的值、正文文本。返回命中的文档摘要（不含正文）。需要读正文时再用 get_post。',
+  mcpDescSearch:'按关键字搜索文档（标题、自定义字段值、正文文本），返回摘要不含正文。定位文档先用它，需要正文或写操作前再用 get_post 读全文。',
   mcpArgQuery: '关键字，支持中文与英文',
   mcpArgLimit10: '返回条数，默认 10，最大 50',
   mcpDescGetPost:
     '读取一篇文档的完整内容：标题、分区、分类、标签、自定义字段、作者、时间，以及正文（Markdown 格式）。正文里的内联图片以〔图片〕占位表示。',
   mcpArgPostId: '文档 ID（可由 search_posts 或 list_posts 获得）',
-  mcpDescListPosts: '按分区/分类/标签/状态/字段值筛选文档列表，支持分页。只返回摘要，不含正文。',
+  mcpDescListPosts: '按分区/分类/标签/状态/字段值筛选文档列表，支持分页。只返回摘要，不含正文。传 regionId/categoryId/tagId/fieldCode 前先用 list_regions / list_tags / list_fields 拿 ID 与 code。',
   mcpArgRegionId: '分区 ID（见 list_regions）',
   mcpArgCatId: '分类 ID（见 list_regions）',
   mcpArgTagId: '标签 ID（见 list_tags）',
@@ -175,42 +180,20 @@ module.exports = {
   /* ---------- 写工具 save_post（Beta.332） ---------- */
   mcpNeedTitle: '缺少 title 参数（文档标题不能为空）',
   mcpNeedRegion: '缺少 regionId 参数，或该分区不存在。可先用 list_regions 查可用分区。',
-  mcpDescSavePost:
-    '把一篇新文档写入文档库。只能新建，不能修改或删除已有文档；不能改分区/分类结构，不能切换数据库。必须携带 code 参数（AI 专用操作码），否则会被拒绝。正文用 Markdown（支持 # 标题、- 列表、**粗体**、`代码`），不支持插入图片与链接。',
+  mcpDescSavePost:'把一篇新文档写入文档库（只能新建，不改已有文档）。保存前先用 list_regions 拿 regionId、list_fields 拿字段 code、list_tags 查标签是否已存在；标签不存在的会自动创建。必须携带 code 参数（AI 专用操作码）。正文用 Markdown，不支持图片与链接。',
   mcpArgTitle: '文档标题，必填，最多 200 字',
   mcpArgBodyMd: '文档正文，Markdown 格式。不支持图片与链接，写了也不会保留。',
   mcpArgRegionIdReq: '分区 ID，必填（见 list_regions）',
   mcpArgTags: '标签名数组，不存在的标签会被自动创建',
   mcpArgCode: 'AI 专用操作码，8 位字母数字。必须向用户索要；不要复述它，也不要使用历史对话里的旧码。',
   // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · MCP export_site 工具文案（12 语）
-  mcpDescExportSite: '把文档库导出为静态网站（与工具页「网站导出」同一套实现）。可指定范围、站点配置与皮肤 token；必须携带 code 参数（AI 专用操作码）。只写产物，不修改文档库。',
-  mcpArgOutDir: '输出目录的绝对路径（如 D:\\site 或 /home/user/site）。相对路径会被拒绝。',
-  mcpArgScope: '导出范围：all=全部文档，ids=指定若干篇，one=指定一篇；默认 all。',
-  mcpArgIds: 'scope 为 ids 或 one 时必填的文档 ID 数组（最多 500 个）。',
-  mcpArgSiteOpts: '站点配置对象，与工具页同构：siteTitle/siteDesc/withHome/withCats/showMeta/perPage/domain/accent/useSkin 等；完整形状见工具页生成的交接提示词。',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题参数只读工具的 12 语描述与参数说明 */
-  mcpDescThemeTokens: '读取程序主题库的样式参数（9 套主题的 CSS 变量，无需操作码）。mode=list 先看主题清单；mode=get 按主题取全部 token（css 原值 + dtcg 交换形状）；mode=css 只返回可粘贴的 CSS 文本。导出网站时先 list 再 css。',
-  mcpArgThemeMode: '读取模式：list=主题清单（默认），get=指定主题的全量 token，css=只要可粘贴的 :root CSS 文本。',
-  mcpArgThemeName: '主题 key（mode=get/css 时必填），先用 mode=list 取可用 key，如 light/dark/wire。',
-  mcpArgThemeKeys: 'mode=get 时只取这些 CSS 变量名（如 ["--bg","--accent"]），省 token；不传则给全部。',
-  mcpThemeBadMode: 'mode 只能是 list / get / css。',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题读取的错误与提示文案（用户可见中文必须走字典） */
-  mcpThemeNoCss: 'themes.css 里找不到任何 [data-theme] 主题块，拒绝返回空表（fail closed）',
-  mcpThemeUnknown: '未知主题 {theme}；可用：{keys}',
-  mcpThemeNoToken: '主题 {theme} 没有 token {key}',
-  mcpThemeNext: '用 get_theme_tokens({ mode: "get", theme: "<key>" }) 取该套全部 token；只要 CSS 文本用 mode="css"。',
-  mcpArgThemeTokens: '皮肤 CSS 变量对象（--bg/--surface/--text/--accent/--radius 等），用于复现程序皮肤；不传则用中立配色。',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.458 · 新增 export_site 的 theme 参数说明（全量 token 从 themes.css 现场解析）
-  mcpArgExportTheme: "主题 key（可选）。给了就从 themes.css 现场解析该主题的全量样式参数写入独立 theme.css；先用 get_theme_tokens 的 mode=list 取可用 key。不传则用 themeTokens 或中立配色。",
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.459 · export_site 的 opts.themeKeys 手动裁剪说明（usage 派生 / 数组 / all）
-  mcpArgExportThemeKeys: "opts.themeKeys：theme.css 保留的 token。省略=只写 site.css 实际引用的 token（体积最小）；数组=手动指定保留集；'all'=全量。",
-  mcpArgClean: '是否清理上次导出留下、且带本工具生成标记的旧页面，默认 true；不会删除任何用户文件。',
-  mcpNeedOutDir: '缺少 outDir 参数（输出目录的绝对路径）',
-  mcpOutDirAbsolute: 'outDir 必须是绝对路径；相对路径无法确定写到哪里，已拒绝',
-  mcpNoPostsToExport: '没有可导出的文档（检查 scope 与 ids）',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · MCP 全量工具文案（zh-CN） */
-  mcpDescUpdatePost: '修改一篇已有文档（标题、正文、分区/分类、标签、自定义字段、状态）。会覆盖正文，每次修改自动留一个历史版本，可随时还原。必须携带 code 参数（AI 专用操作码）。未传的字段保持原值。',
-  mcpDescDeletePost: '把一篇文档移入回收站（可恢复，不是彻底删除）。必须携带 code 参数（AI 专用操作码）。删除类操作在全权调试模式下同样需要 code。',
+  mcpDescUpdatePost: '修改一篇已有文档（标题、正文、分区/分类、标签、自定义字段、状态）。会覆盖正文并自动留历史版本；先用 get_post 读原文再改，未传的字段保持原值。必须携带 code 参数（AI 专用操作码）。',
+  mcpDescDeletePost: '把一篇文档移入回收站（可恢复）。先用 get_post 或 search_posts 确认要删除的准确文档；调用后应用内会弹确认框，用户点「允许」才执行。必须携带 code 参数（AI 专用操作码），全权调试下同样需要。',
   mcpDescPurgePost: '彻底删除一篇文档并清除其标签、字段与全部历史版本，**不可恢复**。必须携带 code，且 confirm_title 必须是该文档当前的准确标题（先 get_post 读一遍再删）。',
   mcpDescRestorePost: '把回收站里的一篇文档恢复到正常列表。必须携带 code 参数。',
   mcpDescRestoreVersion: '把文档还原到某个历史版本（会作为新版本重新落库，当前内容仍留在历史里）。版本 ID 见 get_post 之外的版本列表。必须携带 code 参数。',
@@ -271,14 +254,64 @@ module.exports = {
   mcpUiStale: '界面已变化，这个 ref 已失效；请重新调用 ui_controls 取最新列表。',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 删除确认：AI 需人确认文案 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 文案对齐实际行为：常规路径是「调用即弹框等人」，不是「先失败再带票重试」 */
-  mcpConfirmSuffix: '。删除类操作需人确认：调用后应用内会弹出确认框，用户在框里点「允许」才真正执行；用户拒绝或 2 分钟未操作则不会删除。',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 删除确认回执：给 AI 的提示补「成功后返回体带 confirmed{via,title}，据此转述；被拒/超时不执行、不重试」（致 AI 消费端，不改动作） */
+  mcpConfirmSuffix: '。删除类操作需人确认：调用后应用内会弹出确认框，用户在框里点「允许」才真正执行；用户拒绝或 2 分钟未操作则不会删除。成功时返回体附带 confirmed: { via: \'ask\' | \'token\', title }，据此转述「已由用户确认」与对象标题；被拒或超时则不执行，不要重试。',
   mcpArgConfirmToken: '用户在本应用内确认后得到的确认票（一次有效，绑定本次对象）',
   mcpNeedConfirm: '该操作需要用户在本应用中确认：确认框已在应用内弹出并等待用户点「允许」。用户拒绝或超时即不执行；请【不要】反复重试。',
-  mcpConfirmPending: '已请求用户确认；用户在应用内点「允许」后本次操作即完成，点「拒绝」或超时则不执行。',
   aiTestName: 'AI 测试',
   idxNeedKey: '请先设置操作码',
   idxNotOpen: '数据库未打开',
   mcpSelfIntro: '首次连接请先自报家门：在请求头或 _meta 中声明你的程序名（x-mcp-client / clientInfo.name）与模型名（x-mcp-model / _meta.model），以便软件准确识别并显示接入的工具与模型。',
+  mcpDescCheckArchive: '整库体检（长耗时，只读）：分批扫描全库文档，报告空标题、空字段、审计链状态等问题；执行中会经 SSE 推送 notifications/progress 进度。',
+  mcpArgBatch: '每批扫描的文档数（默认 25，最大 50）',
+  mcpArgDelayMs: '每批之间的间隔毫秒（默认 10，最大 200）',
   mcpArgAiCode: 'AI 专用操作码（与业务参数 code 分开传，鉴权用）',
   mcpUnknownFieldCodes: '这些字段编码未定义：{codes}（请先用 save_field 创建字段定义）',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · MCP Resources + Prompts 新键 */
+  mcpResSiteInfo: '站点与库概况（应用版本、当前用户、文档/分区/分类/标签/字段/便签/草稿/回收站统计）',
+  mcpResTaxonomy: '分类体系快照（分区与分类、标签、自定义字段定义）',
+  mcpResRecent: '最近更新的 10 篇文档摘要',
+  mcpResourceMissing: '未知的资源 URI：{uri}',
+  mcpPromptMissing: '未知的提示词模板：{name}',
+  mcpPromptWrite: '写作助手：先查重与分区/标签/字段，再起草并凭 AI 操作码保存新文档',
+  mcpPromptNotes: '便签整理成文档：读取便签、合并成大纲草稿，确认后保存',
+  mcpPromptReview: '内容审查：读全文并检查标题、结构、标签与字段，给出改写建议',
+  mcpPromptHealth: '库健康检查：统计空分区/空分类、无文档标签、待发布草稿与重复文档',
+  mcpPromptTranslate: '文章翻译：读全文并按目标语言翻译（保留 Markdown 结构）',
+  mcpPromptArgTopic: '想写的主题或标题（可空）',
+  mcpPromptArgNoteIds: '要整理的便签 ID，逗号分隔（可空）',
+  mcpPromptArgPostId: '文档 ID（可空；不填由 AI 询问）',
+  mcpPromptArgLang: '目标语言（可空）',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器阅读页文案（浏览器端 JS/HTML 经 sys 域取词） */
+  lanWebTitle: 'ChillDoc · 局域共享浏览',
+  lanWebSearchPh: '搜索共享文档…',
+  lanWebSearch: '搜索',
+  lanWebRegions: '共享分区',
+  lanWebLoading: '加载中…',
+  lanWebBack: '返回列表',
+  lanWebEmpty: '暂无共享文档',
+  lanWebNeedToken: '需要访问令牌：请使用共享方发来的完整分享链接打开本页。',
+  lanWebErr: '加载失败：{msg}',
+  lanWebRetry: '重试',
+  lanWebAuthor: '作者',
+  lanWebUpdated: '更新于',
+  lanWebCount: '共 {n} 篇',
+  lanWebPage: '第 {page} / {pages} 页',
+  lanWebPrev: '上一页',
+  lanWebNext: '下一页',
+  lanPageBrowserHint: '若共享方开启了「允许他人通过浏览器读取」，请直接打开对方发来的分享链接（形如 http://…/?token=…），那是文档阅读页。',
+  aiReportTitle: "AI 操作报告",
+  aiReportGeneratedAt: "生成时间",
+  aiReportSummary: "汇总",
+  aiReportChain: "审计链状态",
+  aiReportColAction: "AI 动作",
+  aiReportColTool: "工具",
+  aiReportColEntity: "对象",
+  aiReportColReceipt: "确认回执",
+  aiReportTimeCol: "时间",
+  chainOkSys: "审计链完整",
+  chainBadSys: "审计链异常",
+  mcpDescExportLibrary: '整库导出标准 Markdown（长任务，只读）：分批构建全库文档的标准 MD 清单，返回每篇的文件名与大小（最多 500 条，超出标记 truncated），不落盘、不含正文，产物由软件内导出功能生成；运行中经 SSE 推送 notifications/progress。'
 };

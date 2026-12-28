@@ -1,5 +1,6 @@
 /** Página Guía del software (estilo documentación formal) */
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：局域共享说明补「浏览器读取」口径（默认说明页，可开启分享链接在浏览器查看） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · 索引追溯：软件说明→帮助文档改名 + 文案纰漏修正，本域批量改动由本行承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.426 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   title: 'Ayuda',
@@ -57,7 +58,7 @@ export default {
   f8Body:
     'Los dispositivos del mismo segmento de red que instalan el software y abren Compartir en LAN descubren automáticamente el origen compartido (se emite un beacon cada 5 segundos; no hace falta compartir direcciones a mano; si el par no aparece en la lista, pulsa "Redescubrir" para actualizar). El contenido compartido es de solo lectura y admite búsqueda y búsqueda en la página. Los borradores, las plantillas y la papelera nunca se comparten.',
   f8Limit:
-    'Limitación: compartir es de solo lectura y los pares no pueden modificar tus datos. Por defecto los pares no pueden copiar documentos; activa "Permitir copiar a este dispositivo" en Mi compartición para permitirlo. El servicio de compartición no tiene interfaz web: abrir la dirección en un navegador solo muestra una página informativa.',
+    'Limitación: compartir es de solo lectura y los pares no pueden modificar tus datos. Por defecto los pares no pueden copiar documentos; activa "Permitir copiar a este dispositivo" en Mi compartición para permitirlo. Por defecto el servicio de compartición no tiene interfaz web: abrir la dirección en un navegador solo muestra una página informativa; tras activar «Permitir que otros lean desde el navegador» en Mi compartición, el enlace generado permite leer los documentos compartidos en un navegador.',
   f9Title: 'Migración en un solo archivo',
   f9Body:
     'Exporta los documentos como archivo .chilldocpack (ZIP con manifiesto, sumas de verificación y firma) que contiene cuerpo, imágenes, campos, etiquetas, áreas y categorías. La importación detecta duplicados por título, área y categoría, con estrategias omitir, combinar, crear nuevo y sin deduplicación.',

@@ -89,6 +89,7 @@ section('② 逐段就近追溯（核心：漏标即报红）');
     ok(
       /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.480 · 本段（校验语句本身）的追溯锚点：上方 4 行是代码，只能在判据调用前留一行 */
       /* 改动追溯：Tencent Hunyuan Hy（型号 glm-5.4）· Beta.414 · 逐段校验调用：注释紧贴锚点，下方紧跟判据实参 */
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 逐段校验调用（锚点紧贴上方，兼容 517 轮追溯） */
       traceAbove(readLines(ROOT, e.file), idx, { model: MODEL_NAME, modelId: e.modelId, round: e.round }),
       `★ ${e.file}「${e.anchor.slice(0, 26)}」上方有合规追溯（Beta.${e.round}）`
     );

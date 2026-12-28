@@ -24,10 +24,14 @@ const mcpDebug = require('../services/mcp-debug');
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.454 · 接入方身份：浮窗/工具页要显示当前接入的程序与模型 */
 const mcpPeer = require('../services/mcp-peer');
 const logger = require('../services/logger');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 自检 / 最近调用 / 工具目录（只读派生） */
+const mcpSelfCheck = require('../services/mcp-selfcheck');
+const mcpRecent = require('../services/mcp-recent');
+const toolsApi = require('../api/tools');
 
 function registerApi() {
-  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 启动时若配置为开启，同步把编辑通道交给 mcp（与开关语义一致，避免自动启动后出现「服务在跑但 owner=human」的错配） */
-  if (server.status().enabled) writeChannel.handoff('mcp', 'mcp-autostart');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.524 · 删除启动自启 handoff：MCP 开关改为会话级内存态，
+   *   注册 IPC 时必为关；编辑通道由 api:setEnabled(true) 唯一交接（与退出 setEnabled(false) 成对）。 */
 
   handle('api:status', async () => server.status());
 
@@ -114,6 +118,12 @@ function registerApi() {
    *
    * 不传 client 时退回 workbuddy（历史调用点 api:configText 的等价行为）。
    */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · MCP 补完通道：端口设置（失败带明确 code，不静默改）/ 连接自检 / 工具目录 / 最近调用 */
+  handle('api:setPort', async p => server.setPort(p && p.port));
+  handle('api:selfCheck', async () => mcpSelfCheck.runSelfCheck());
+  handle('api:toolCatalog', async () => toolsApi.catalog());
+  handle('api:recentCalls', async () => mcpRecent.recent());
+
   handle('api:clientConfig', async p => {
     const st = server.status();
     const url = st.url || `http://127.0.0.1:${st.port}/mcp`;

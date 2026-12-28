@@ -247,14 +247,15 @@ section('7. ApiSection：令牌常显明文（不必隐藏）');
 {
   ok(!/showToken/.test(apiCode), '★ 反向锁：showToken 状态已删');
   ok(!/type="password"|'password'/.test(apiTpl), '★ 反向锁：输入框不再有 password 型切换');
-  /* ★ CloseBook.402：API 令牌从 readonly input 换成 TokenField（同样明文常显），
-   *   判定改认组件引用；「无 password 型切换」的反向锁（上一条）仍守着原意图。 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.527 · 用户「把 mcp 的访问令牌整合到目标客户端里，无需单独展示」：
+   *   ApiSection 不再用 TokenField 单独展示令牌，改为在目标客户端折叠配置内随 Bearer 一并呈现；反向锁仍守原意图 */
   ok(
-    /import TokenField/.test(apiCode) && /<TokenField[\s\S]{0,300}?:value="token"/.test(apiTpl),
-    '★ API 令牌常显明文（TokenField 值区直显，不再用 readonly input）'
+    /Bearer \{\{ token \}\}/.test(apiTpl) && /api-token-inline/.test(apiTpl),
+    '★ API 令牌随目标客户端配置呈现（不再单独展示明文块，无 password 型切换）'
   );
   ok(/settings\.show|settings\.hide/.test(apiCode) === false, '★ 反向锁：显示/隐藏按钮已删');
-  ok(/function\s+resetToken/.test(apiScript) && /common\.copy/.test(apiCode), '（依据）复制 / 重置保留');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.527 · 令牌复制并入「复制客户端配置」（settings.apiCopyConfig），独立的 common.copyToken 文案不再在 ApiSection 出现 */
+  ok(/function\s+resetToken/.test(apiScript) && /apiCopyConfig/.test(apiCode), '（依据）配置复制 / 令牌重置保留');
 }
 
 /* ============ 8. i18n：死 key 清理 + 在用 key 保护 ============ */

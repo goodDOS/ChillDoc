@@ -1,4 +1,5 @@
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 索引追溯：标签栏「已保存」标识新增 tabSaved 一键（值由脚本写入，不逐条标注） */
   bootLoading: 'جارٍ تحميل قاعدة البيانات…',
   bootUnlocking: 'قاعدة البيانات مشفرة، جارٍ التحضير لفتح القفل…',
   dbUnavailable: 'قاعدة البيانات غير متاحة',
@@ -102,6 +103,7 @@ export default {
   tabCloseRight: 'إغلاق علامات التبويب على اليمين',
   tabCloseManyConfirm: '{n} علامة تبويب بها تغييرات غير محفوظة. إغلاقها كلها؟',
   tabDirty: 'غير محفوظ',
+  tabSaved: 'محفوظ',
   navHistory: 'السجل',
   historyTitle: 'السجل',
   historyEmpty: 'لا يوجد سجل بعد',

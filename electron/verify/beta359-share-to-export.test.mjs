@@ -145,7 +145,8 @@ section('2. 触发器文案统一 common.export');
   //   「零新增 i18n」的旧措辞不再成立（该键确为本轮新增），故改称「零新增域」。
   const tKeys = [...smAll.matchAll(/\bt\(\s*'([^']+)'/g)].map(m => m[1]);
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 导出格式，key 白名单显式登记 post.exportTxt */
-  const ALLOWED = ['common.export', 'post.exportPack', 'post.exportMd', 'post.exportTxt', 'post.exportPdf'];
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 新增标准 Markdown 导出格式，key 白名单显式登记 post.exportStdMd（同 Beta.450 登记 exportTxt 的惯例） */
+  const ALLOWED = ['common.export', 'post.exportPack', 'post.exportMd', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];
   ok(
     tKeys.length > 0 && tKeys.every(k => ALLOWED.includes(k)),
     `★ 组件 t() key 全在白名单（零新增域；实得 ${[...new Set(tKeys)].join('、') || '空'}）`

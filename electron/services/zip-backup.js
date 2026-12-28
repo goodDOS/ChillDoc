@@ -11,11 +11,15 @@ const releaseSign = require('./release-sign');
 const packProtect = require('./pack-protect');
 const datadir = require('./datadir');
 const zipRead = require('./zip-read');
+const { appVersion, exportStamp } = require('./appinfo');
 
 // CRC32 归一：复用 release-sign 的实现（此前本文件与 pack-sign 各写了一份
 // 完全相同的 CRC_TABLE + crc32，属「殊途同归」重复，删本地副本改引用）。
 const i18n = require('../i18n');
 const crc32 = releaseSign.crc32;
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 整包加密时外层 zip 的唯一条目名（内层 zip 整体封进 PACKZIP1） */
+const PAYLOAD_NAME = 'payload.enc';
 
 /** DOS 时间/日期转换 */
 function dosDateTime(d) {
@@ -108,10 +112,11 @@ function buildZip(files) {
  *   这里通过 datadir.listFiles 递归收集，与迁移策略「整目录优先」同源。
  *   （加密库的 archive.db 已是密文，备份即密文；.sig 一并带走。）
  * @param {string} dataDir 数据目录
- * @param {string} [pass] 可选口令；提供则 checksums.json 用口令加密（L2 防伪造）
+ * @param {string} [pass] 可选口令；提供则**整包**用口令加密（外层仅 payload.enc，数据与文件名均不可读；见 pack-protect.encryptZip）
  * @returns {Buffer} ZIP 文件内容
  */
-function backupAll(dataDir, pass) {
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移包：backupAll 增第三参 extraFiles（清单类文件随包落盘并计入 checksums，校验链一致） */
+function backupAll(dataDir, pass, extraFiles) {
   const files = datadir.listFiles(dataDir).map(rel => ({ absPath: path.join(dataDir, rel), relPath: rel }));
   // 完整性（L1 哈希 + CRC32）：对包内每个真实文件计算 sha256+crc32；
   // 提供口令时整体加密（L2 防伪造），否则仅哈希（L1 防损坏）
@@ -120,31 +125,53 @@ function backupAll(dataDir, pass) {
     const buf = fs.readFileSync(f.absPath);
     fileSums[f.relPath] = { sha256: releaseSign.sha256(buf), crc32: releaseSign.crc32(buf) };
   }
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 附加清单文件（如 migration.json）计入摘要并随包写入：verifyBackupZip 的 L1 校验遍历全部条目，不登记会被判「多余条目」 */
+  for (const x of Array.isArray(extraFiles) ? extraFiles : []) {
+    if (!x || !x.relPath || fileSums[x.relPath]) continue;
+    const buf = Buffer.isBuffer(x.buffer) ? x.buffer : Buffer.from(String(x.content == null ? '' : x.content), 'utf8');
+    fileSums[x.relPath] = { sha256: releaseSign.sha256(buf), crc32: releaseSign.crc32(buf) };
+    files.push({ absPath: null, relPath: x.relPath, buffer: buf });
+  }
   const checksums = {
     algorithm: 'sha256+crc32',
     scope: 'db-backup',
     protection: pass ? 'password' : 'hash',
     protectedAt: { ts: Date.now() },
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 备份标识：每份全量备份带程序版本与导出时间，恢复时/事后可识别出自哪个版本 */
+    app: 'ChillDoc',
+    appVersion: appVersion(),
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 备份导出时间戳（版本 · 时间） */
+    exportedAt: exportStamp(),
     files: fileSums
   };
   const checksumsPlain = JSON.stringify(checksums, null, 2);
-  files.push({
-    absPath: null,
-    relPath: 'checksums.json',
-    buffer: pass ? packProtect.encryptChecksums(checksumsPlain, pass) : Buffer.from(checksumsPlain, 'utf8')
-  });
-  return buildZip(files);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 有口令 = 整包加密：先把全部文件 + 明文 checksums 打成内层 zip，再整体封进 PACKZIP1 成为外层唯一 payload.enc（用户要求「迁移包未加密做加密并同步到同类功能」）；无口令保持明文 zip 以兼容自动备份与旧包 */
+  files.push({ absPath: null, relPath: 'checksums.json', buffer: Buffer.from(checksumsPlain, 'utf8') });
+  const inner = buildZip(files);
+  if (!pass) return inner;
+  return buildZip([{ absPath: null, relPath: PAYLOAD_NAME, buffer: packProtect.encryptZip(inner, pass) }]);
 }
 
 /**
- * 校验全量备份 zip 的完整性（L1 哈希 + 每 entry CRC32；可选 L2 口令解密）
+ * 校验全量备份 zip 的完整性（L1 哈希 + 每 entry CRC32；整包加密包先口令解密，旧 L2 加密 checksums 兼容）
  * @param {Buffer} buf ZIP 备份内容
- * @param {string} [pass] 可选口令；checksums 为加密容器时必填
- * @returns {{ok:boolean, reason?:string, encrypted?:boolean}}
+ * @param {string} [pass] 可选口令；整包加密或 checksums 为加密容器时必填
+ * @returns {{ok:boolean, reason?:string, encrypted?:boolean, inner?:Buffer}} inner 为解密后的内层 zip（无整包加密时即 buf），供调用方解压
  */
 function verifyBackupZip(buf, pass) {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 整包加密解锁：外层只有 payload.enc 时先用口令解出内层 zip，再对明文条目做 CRC/哈希校验；无口令或口令错直接返回可读失败原因 */
+  let inner = buf;
+  const payload = zipRead.listStoreEntries(buf).find(e => e.name === PAYLOAD_NAME);
+  if (payload) {
+    if (!pass) return { ok: false, reason: i18n.errKey('common.errPackPassRequired'), encrypted: true };
+    try {
+      inner = packProtect.decryptZip(Buffer.from(payload.data), pass);
+    } catch (e) {
+      return { ok: false, reason: e.message, encrypted: true };
+    }
+  }
   const files = {};
-  for (const e of zipRead.listStoreEntries(buf)) {
+  for (const e of zipRead.listStoreEntries(inner)) {
     // 逐 entry CRC32 校验（损坏则返回失败而非抛错，保持本函数「返回结果对象」的契约）
     if (crc32(e.data) !== e.crcStored)
       return { ok: false, reason: i18n.errKey('common.errBackupCrcBad', { name: e.name }) };
@@ -153,13 +180,13 @@ function verifyBackupZip(buf, pass) {
   const chkRaw = files['checksums.json'];
   if (!chkRaw) return { ok: false, reason: i18n.errKey('common.errBackupNoChecksums') };
 
-  // checksums 为口令加密容器时，必须提供口令解密（L2 防伪造）
-  const encrypted = packProtect.isEncrypted(chkRaw);
+  // checksums 为口令加密容器时，必须提供口令解密（旧版 L2 防伪造包兼容）
+  const chkEncrypted = packProtect.isEncrypted(chkRaw);
   let signed;
   try {
-    signed = encrypted ? JSON.parse(packProtect.decryptChecksums(chkRaw, pass)) : JSON.parse(chkRaw.toString('utf8'));
+    signed = chkEncrypted ? JSON.parse(packProtect.decryptChecksums(chkRaw, pass)) : JSON.parse(chkRaw.toString('utf8'));
   } catch (e) {
-    return { ok: false, reason: e.message, encrypted };
+    return { ok: false, reason: e.message, encrypted: !!payload || chkEncrypted };
   }
 
   // L1：对包内每个真实文件（除 checksums.json 自身）比对 sha256 + crc32 与摘要一致
@@ -172,15 +199,18 @@ function verifyBackupZip(buf, pass) {
     if (releaseSign.crc32(data) !== entry.crc32)
       return { ok: false, reason: i18n.errKey('common.errBackupCrcMismatch2', { name }) };
   }
-  return { ok: true, encrypted };
+  return { ok: true, encrypted: !!payload || chkEncrypted, inner };
 }
 
-/** 探测备份 zip 内 checksums.json 是否为口令加密容器（无需口令即可判断） */
+/** 探测备份是否需口令（整包加密 payload.enc / 旧包 checksums 加密容器；无需口令即可判断） */
 function backupEncrypted(buf) {
-  for (const e of zipRead.listStoreEntries(buf)) {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 新增整包加密探测：外层含 payload.enc 即需口令（旧明文包继续看 checksums 是否 PACKENC1） */
+  const entries = zipRead.listStoreEntries(buf);
+  if (entries.some(e => e.name === PAYLOAD_NAME)) return true;
+  for (const e of entries) {
     if (e.name === 'checksums.json') return packProtect.isEncrypted(Buffer.from(e.data));
   }
   return false;
 }
 
-module.exports = { backupAll, buildZip, verifyBackupZip, backupEncrypted };
+module.exports = { backupAll, buildZip, verifyBackupZip, backupEncrypted, PAYLOAD_NAME };

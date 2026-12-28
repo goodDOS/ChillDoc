@@ -6,7 +6,9 @@
 const { ipcMain } = require('electron');
 const db = require('../db');
 const state = require('../state');
-const { getLog } = require('../services/logger');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.508 · 引入 isDebug 与 err-detail：调试模式下 IPC 失败日志附脱敏参数摘要与完整错误详情 */
+const { getLog, isDebug } = require('../services/logger');
+const errDetail = require('../services/err-detail');
 const i18n = require('../i18n');
 const opTicket = require('../services/op-ticket');
 
@@ -258,15 +260,24 @@ function handle(ch, fn, opts = {}) {
       //   直接落日志会变成看不懂的 key。logText 固定还原成 zh-CN 文案，理由见
       //   electron/i18n 的 logText 注释：日志要能跨语言、跨时间被读懂与 grep。
       const msg = i18n.logText(String((err && err.message) || '')) || '未知错误';
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.508 · 调试模式详尽报错：
+       *   ① 失败日志首行追加脱敏入参摘要（describeArgs：password/aiCode/token/answers 等一律 ***），
+       *      关闭调试时 argBrief 为 ''，日志格式与 Beta.507 完全一致；
+       *   ② 预期业务分支（EXPECTED_ERRORS，如 LAN_NEED_AUTH）正常仍降级 WARN，但调试模式下把
+       *      err 的完整详情附上——开着调试就是为了看清被拒绝的到底是什么，不再只有一句文案。 */
+      const dbg = isDebug();
+      const argBrief = dbg ? ` · args=${errDetail.describeArgs(p)}` : '';
       if (EXPECTED_ERRORS.has(code)) {
         const { escalate } = trackExpectedError(clientKey(e) + '|' + ch);
         if (escalate) {
-          getLog().error(`IPC ${ch} 连续失败（疑似猜测令牌）：${msg}`, err);
+          getLog().error(`IPC ${ch} 连续失败（疑似猜测令牌）：${msg}${argBrief}`, err);
+        } else if (dbg) {
+          getLog().warn(`IPC ${ch} 被拒绝：${msg}${argBrief}（预期内的业务分支；调试模式附完整详情）\n${errDetail.formatError(err)}`);
         } else {
           getLog().warn(`IPC ${ch} 被拒绝：${msg}（预期内的业务分支，非故障）`);
         }
       } else {
-        getLog().error(`IPC ${ch} 失败 (${ms}ms): ${msg}`, err);
+        getLog().error(`IPC ${ch} 失败 (${ms}ms): ${msg}${argBrief}`, err);
       }
       // 错误码随 IPC 边界丢失（只传 message），故以 [CODE] 前缀编码，由 preload 还原到 err.code。
       // 目前仅 lan:request 用 LAN_NEED_AUTH 让前端区分「需输入令牌」与「网络不通」。

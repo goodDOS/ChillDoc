@@ -7,6 +7,9 @@
 const path = require('path');
 const fs = require('fs');
 const { localDate, stamp } = require('./timefmt');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.508 · 统一错误详描器（stack + code + cause 链 + 自定义属性），
+ * 调试模式下 logger.error/warn 从这里取详尽文本，不再只拼 err.stack（单一来源） */
+const errDetail = require('./err-detail');
 
 // 调试模式：开启后 ERROR 级日志在消息后追加完整堆栈（含出错文件与行号），用于定位报错代码
 let _debug = false;
@@ -36,16 +39,22 @@ function makeBuffered() {
     info(m) {
       self.write('INFO', m);
     },
-    warn(m) {
-      self.write('WARN', m);
-    },
     debug(m) {
       self.write('DEBUG', m);
     },
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.508 · 初始化前的缓冲日志：调试模式用详描器（含 code/cause/属性），
+     * 非调试保持「有 err 就附 stack」的既有启动期行为，不回退诊断能力 */
     error(m, err) {
       let full = m;
-      if (err && err.stack) full += '\n' + err.stack;
+      if (_debug && err !== undefined && err !== null) full += '\n' + errDetail.formatError(err);
+      else if (err && err.stack) full += '\n' + err.stack;
       self.write('ERROR', full);
+    },
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.508 · 缓冲期 warn 调试模式下也附详情 */
+    warn(m, err) {
+      let full = m;
+      if (_debug && err !== undefined && err !== null) full += '\n' + errDetail.formatError(err);
+      self.write('WARN', full);
     }
   };
   return self;
@@ -139,16 +148,32 @@ function initLogger(app, isDev) {
     info(msg) {
       this.write('INFO', msg);
     },
-    warn(msg) {
-      this.write('WARN', msg);
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.508 · 调试模式下 warn 传入 err 时也附完整详情（预期业务分支的详细上下文靠它） */
+    warn(msg, err) {
+      let full = msg;
+      if (_debug && err !== undefined && err !== null) full += '\n' + errDetail.formatError(err);
+      this.write('WARN', full);
     },
     debug(msg) {
       this.write('DEBUG', msg);
     },
     // 第二参数为 Error 对象；调试模式下在消息后追加完整堆栈（含文件与行号），便于定位报错代码
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.508 · 调试模式详尽报错：
+     *   ① 传入 err → 用 errDetail 展开（stack + code + cause 链 + 自定义属性 + i18n params）；
+     *   ② 未传 err（大量调用点只拼了字符串）→ 用 Error.captureStackTrace 捕获调用点堆栈，
+     *     排除 logger 自身帧，直接把「是哪一行打的这条日志」补回来；
+     *   ③ 关闭调试保持原样（只写消息，不泄漏堆栈）。 */
     error(msg, err) {
       let full = msg;
-      if (_debug && err && err.stack) full += '\n' + err.stack;
+      if (_debug) {
+        if (err === undefined || err === null) {
+          const site = new Error(errDetail.CALL_SITE_NOTE);
+          if (Error.captureStackTrace) Error.captureStackTrace(site, this.error);
+          full += '\n' + errDetail.formatError(site);
+        } else {
+          full += '\n' + errDetail.formatError(err);
+        }
+      }
       this.write('ERROR', full);
     }
   };

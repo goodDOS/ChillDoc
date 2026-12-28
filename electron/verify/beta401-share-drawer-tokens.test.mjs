@@ -338,9 +338,13 @@ section('⑥ 我的共享抽屉：孤儿刷新消失 / 开关成组 / 键值对�
   }
   ok(grouped !== '', '找到 .sp-group 的完整块（配平截取）');
   ok(/sp-auth/.test(grouped) && /sp-copy/.test(grouped), '★ 两个子项确实在组内（不是只是写了个容器）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash） · Beta.544 · 子项组（.sp-group）原有两行（认证/拷贝），Beta.544 在组内新增「允许他人通过浏览器读取」第三行（.sp-web），按用户要求它属于总开关打开后的子项、与另两行同卡；断言由「恰好 2」改为「2 个原始子项 + 允许扩展名（sp-web）」并单独锁 sp-web 必须在组内 */
   ok(
-    (grouped.match(/class="sp-row sp-switch/g) || []).length === 2,
-    '★ 组内恰好两个开关行（不多不少，第三个开关不能被顺手塞进来）'
+    (grouped.match(/class="sp-row sp-switch/g) || []).length === 3 &&
+      /sp-auth/.test(grouped) &&
+      /sp-copy/.test(grouped) &&
+      /sp-web/.test(grouped),
+    '★ 组内恰好三个开关行：认证 / 拷贝 / 浏览器读取（同卡子项，新增只允许 sp-web）'
   );
 
   const style = styleOf(sp);

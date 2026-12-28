@@ -74,7 +74,13 @@ const SETTING_KEYS = [
    * ★ Beta.399：形状从扁平数组改为 { primary: [...], more: [...] }。
    *   旧 key 不再读取（用户放弃旧数据兼容），这里直接换成新 key ——
    *   两个都登记会让老库里那份死数据继续被镜像进索引库，纯属垃圾。 */
-  'nav.layout'
+  'nav.layout',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.507 · 书写设置三键入白名单 —— Beta.502/503 引入 writing.autoSave / writing.autoSaveInterval / writing.typewriter 时漏登记，设置页每次切换都抛 settings.errUnsupportedSetting、界面乐观赋值造成「看着切了、实际没落库」；三键与渲染端 WritingSection 常量同源 */
+  'writing.autoSave',
+  'writing.autoSaveInterval',
+  'writing.typewriter',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · AI 权限矩阵（settings 表一条 JSON）：分区 × 字段 × 操作 × 确认票，不新开表；默认最严由 ai-permission.normalize 兜底 */
+  'ai.permissionMatrix'
 ];
 
 /**

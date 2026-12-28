@@ -12,9 +12,10 @@ const path = require('path');
 const fs = require('fs');
 const initSqlJs = require('sql.js');
 const core = require('./core'); // 复用主库的 all/get 只读查询（从 archive.db 读出数据）
-const dbImages = require('../services/db-images');
 const i18n = require('../i18n');
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 共享图片 mime 白名单（/api/img 只认这些类型，防 svg 注入） */
+const imageMimes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/bmp'];
 let sdb = null; // 共享副本 SqlJs 实例（独立，不污染主 db）
 let sdataDir = null;
 let sdbPath = null;
@@ -129,6 +130,10 @@ function migrateShare() {
     post_id INTEGER NOT NULL, tag_id INTEGER NOT NULL,
     PRIMARY KEY(post_id, tag_id)
   );
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 共享副本图片表（正文短链 chilldoc-img://id → /api/img 白名单取图，副本不再内联 data:） */
+  CREATE TABLE IF NOT EXISTS post_images(
+    id INTEGER PRIMARY KEY, mime TEXT NOT NULL, data TEXT NOT NULL
+  );
   `);
   /*
    * 分区/分类代码唯一索引（Beta.217）。
@@ -209,11 +214,8 @@ function copyPostsWithAuthor(regionIds, ph) {
       regionIds
     )
     .map(r => ({ ...r, author_name: r.author_name || authorName }))
-    // 副本库存【还原后的 data: 内联正文】而不是 chilldoc-img:// 短链：
-    // 访客机器没有本机的 images 表，短链过去就是死链；且访客把文档拷回本机时
-    // （lan:copyPost → savePost）extract 会把 data: 重新入它的库，闭环成立。
-    // 存量 data: 正文不含短链，hydrate 快路径原样返回。
-    .map(r => ({ ...r, content_html: dbImages.hydrateImages(r.content_html) }));
+    // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 不再把正文 hydrate 成 data: 内联：保留 chilldoc-img:// 短链，图片另存 post_images 走 /api/img 白名单
+    .map(r => ({ ...r, content_html: String(r.content_html || '') }));
   // 副本库 posts 的列集（显式声明，避免主库将来加列时 INSERT 列名对不上）
   const cols = [
     'id',
@@ -248,7 +250,8 @@ function rebuild(ids) {
   const list = (ids || []).map(Number).filter(n => n > 0);
   // 注意：tags / field_defs 是共享数据的派生表，每次重建必须一并清空，否则保留的旧 id
   // 与 copyRows 重新插入的主库 id 冲突，触发 UNIQUE constraint failed: tags.id
-  ['post_tags', 'post_fields', 'tags', 'field_defs', 'posts', 'categories', 'regions'].forEach(t =>
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · rebuild 清空表清单补 post_images（防旧图残留） */
+  ['post_tags', 'post_fields', 'tags', 'field_defs', 'posts', 'post_images', 'categories', 'regions'].forEach(t =>
     sdb.run(`DELETE FROM ${t}`)
   );
   if (!list.length) {
@@ -274,6 +277,20 @@ function rebuild(ids) {
     const fdRows = core.all(`SELECT DISTINCT field_def_id FROM post_fields WHERE post_id IN (${pph})`, postIds);
     const fdIds = fdRows.map(r => r.field_def_id).filter(Boolean);
     if (fdIds.length) copyRows('field_defs', `WHERE id IN (${fdIds.map(() => '?').join(',')})`, fdIds);
+  }
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 复制共享正文引用的图片进副本 post_images（仅图片 mime 白名单；阅读页经 /api/img 白名单取图） */
+  {
+    const sharedHtml = sAll('SELECT content_html FROM posts')
+      .map(r => String(r.content_html || ''))
+      .join('\n');
+    const imgIds = [
+      ...new Set([...sharedHtml.matchAll(/chilldoc-img:\/\/(\d+)/g)].map(m => Number(m[1])).filter(n => n > 0))
+    ];
+    for (const imgId of imgIds) {
+      const row = core.get('SELECT id, mime, data FROM images WHERE id=?', [imgId]);
+      if (!row || !imageMimes.includes(row.mime)) continue;
+      sdb.run('INSERT OR REPLACE INTO post_images(id,mime,data) VALUES(?,?,?)', [row.id, row.mime, row.data]);
+    }
   }
   persistShare();
 }
@@ -370,6 +387,14 @@ function getPost(id) {
   p.tags = sAll('SELECT t.id, t.name FROM post_tags pt JOIN tags t ON t.id=pt.tag_id WHERE pt.post_id=?', [id]);
   return p;
 }
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 副本库按 id 取共享图片（只认 mime 白名单，/api/img 路由消费） */
+function getImage(id) {
+  const n = parseInt(id, 10);
+  if (!Number.isInteger(n) || n <= 0 || !sdb) return null;
+  const row = sAll('SELECT id, mime, data FROM post_images WHERE id=?', [n])[0];
+  if (!row || !imageMimes.includes(row.mime)) return null;
+  return { id: row.id, mime: row.mime, data: row.data };
+}
 function regionStats(regionId) {
   return { regionId, postCount: countPosts({ regionId }), catCount: listCategories(regionId).length };
 }
@@ -388,6 +413,7 @@ module.exports = {
   listFieldDefs,
   listPosts,
   getPost,
+  getImage,
   countPosts,
   regionStats
 };

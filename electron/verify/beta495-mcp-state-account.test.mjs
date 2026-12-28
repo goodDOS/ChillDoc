@@ -82,15 +82,17 @@ section('4. 开关按账户隔离（复用 account-files 单一来源）');
   ok(/account-files/.test(cServer), '★ server.js 复用 account-files（账户隔离单一来源）');
   const cfgFn = (cServer.match(/function configFile\(\)\s*\{([\s\S]*?)\n\}/) || [])[1] || '';
   ok(/accountFilePath/.test(cfgFn), '★ configFile() 用 accountFilePath 派生（不是只引入 currentUser 做审计）');
-  ok(/mcp-config\.json/.test(cfgFn), '★ 开关用账户级独立文件名 mcp-config.json');
-  ok(/function configFile\(\)/.test(cServer), 'configFile() 仍是开关路径单一入口');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.524 · MCP 开关改会话级内存态：mcp-config.json 仅存端口配置，不再存 enabled */
+  ok(/mcp-config\.json/.test(cfgFn), '★ 端口配置仍用账户级独立文件名 mcp-config.json（开关已不存盘）');
+  ok(/function configFile\(\)/.test(cServer), 'configFile() 仍是账户级端口配置路径单一入口');
   /* 启动自启：main.js 不再在登录前直接按全局 enabled 拉起（登录前拿不到账户目录）。 */
   ok(!/if\s*\(\s*apiServer\.getConfig\(\)\.enabled\s*\)/.test(cMain),
     '★★ main.js 不在登录前按全局 enabled 自启（避免读到错误账户的开关）');
   /* 联动点：删了启动自启，必须在登录成功后按当前账户 enabled 恢复，否则切账户后开关状态断链。 */
   const keystore = strip(read('electron/keystore.js'));
-  ok(/apiServer|api\/server|accountMcp|mcp.*start|startIfEnabled/.test(keystore),
-    '★★ keystore 登录后按当前账户开关恢复 MCP（补上启动自启删除后的联动点）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.524 · 开关改为会话级（退出即关闭、不存盘）：登录不再自动恢复 MCP */
+  ok(!/apiServer\.getConfig\(\)\.enabled/.test(keystore) && !/apiServer\.start\(\)/.test(keystore),
+    '★★ keystore 不再登录后自启 MCP（会话级开关，退出即关闭、不存盘）');
 }
 
 section('5. 就近追溯与台账 / 注册');

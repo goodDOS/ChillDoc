@@ -59,7 +59,8 @@ section('2. 工具卡图标：一形一义、语义贴合');
 {
   const tools = read('src/pages/ToolsPage.vue');
   ok(/icon:\s*'terminal'/.test(tools), 'MCP 卡 terminal（命令行/本地接口）');
-  ok(/icon:\s*'code-block'/.test(tools), '★ 网站导出卡 code-block（生成静态站点，与面板标题同义）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 静态站源卡图标改为 folder（内容源目录），旧 code-block（生成完整站点）语义已废 */
+  ok(/icon:\s*'folder'/.test(tools), '★ 静态站源卡 folder（内容源目录，与面板语义一致）');
   ok(!/icon:\s*'download'/.test(tools), '★ 卡片不再用 download（拉文件到本地，不合「生成站点」语义）');
   const icons = [...tools.matchAll(/icon:\s*'([^']+)'/g)].map(m => m[1]);
   ok(new Set(icons).size === icons.length, `卡片图标无重复（${icons.join('/')}）`);
@@ -72,11 +73,12 @@ section('3. 状态徽标：面板常驻挂载，label 非空');
   const code = strip(tools);
   /* Beta.470 用 v-else 把面板塞进详情页 → 卡片列表时面板未挂载 → status.label 空 → 裸三角。
    * 正解：面板 section 常驻，仅用 hidden 切换（Beta.464 原始设计意图），卡片状态有真实来源。 */
-  ok(/<section[^>]*class="tool-detail"[^>]*:hidden=/.test(code) || /<section[^>]*:hidden=[^>]*class="tool-detail"/.test(code),
-    '★ 工具面板 section 常驻挂载（:hidden 切换，不在 v-else 里）');
-  ok(!/v-else[^>]*>[\s\S]{0,80}tool-detail/.test(code), '★ 面板不再挂在 v-else 分支（卡片列表时也能读到 status）');
-  ok(/status:\s*panels\[d\.statusKey\]\?\.status\s*\|\|\s*\{\s*on:\s*false,\s*label/.test(code),
-    '卡片 status 从面板 expose 单一来源读取（带兜底）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.515 · 浮窗化后：面板在 ToolFloat 内常驻挂载（FloatShell v-show），不再有 .tool-detail section */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 浮窗改浮层：面板由 ToolOverlay 承载（Mask v-show 常驻不卸载） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 浮层改独立窗口：ToolOverlay / toolOverlayOpen 已不让主窗挂载 → 断言改为 toolWindowOpen（打开独立工具窗口，单例）+ toggleTool 调用不变 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 独立窗口撤销，工具改主窗内弹窗（Mask + .modal）；状态仍来自已读状态 + 面板 expose 单一来源，卡片徽标有真实 label */
+  ok(/<Mask\b/.test(tools) && /class="modal tool-modal"/.test(tools) && !/toolWindowOpen/.test(code), '★ 工具面板在主窗内弹窗展示（Mask + .modal，无独立窗口通道）');
+  ok(/state\.mcp === null[\s\S]{0,120}cardStatusLoading/.test(code), '卡片状态兜底走状态未读分支（卡片与弹窗同源派生）');
   /* 兜底 label 非空，避免裸三角（用 i18n key，文案在使用时求值） */
   const fb = /\{\s*on:\s*false,\s*label:\s*t\('([^']+)'\)\s*\}/.exec(code);
   ok(!!fb && fb[1].length > 0, '★ status 兜底 label 走 i18n 非空（读屏与视觉都有文字）');

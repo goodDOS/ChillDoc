@@ -36,6 +36,8 @@ function registerPosts() {
     };
   });
   handle('post:get', async p => db.getPost(I(p.id)));
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 新增 post:backlinks：反链列表（引用方去重、排除删除/模板） */
+  handle('post:backlinks', async p => db.backlinks(I(p.id)));
   handle('post:save', async p =>
     db.savePost(
       {

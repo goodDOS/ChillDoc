@@ -1,4 +1,5 @@
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：局域共享说明补「浏览器读取」口径（默认说明页，可开启分享链接在浏览器查看） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · 索引追溯：软件说明→帮助文档改名 + 文案纰漏修正，本域批量改动由本行承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.426 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   title: 'Hjálp',
@@ -53,7 +54,7 @@ export default {
   f8Body:
     'Tæki á sama neti sem setja upp hugbúnaðinn og fara í „staðarnetssamnýtingu“ finna sjálfkrafa samnýtingaruppsprettur (boðmerki sent á 5 sekúndna fresti, engin þörf á handvirkri afhendingu heimilisfangs; ef listinn sýnir ekki mótaðilann má smella á „endurfinna“ til að finna handvirkt). Samnýtt innihald er lesaðgangur og styður leit og leit innan síðu. Drög, sniðmát og efni ruslatunnu taka ekki þátt í samnýtingu.',
   f8Limit:
-    'Takmörkun: samnýting er lesaðgangur, mótaðili getur ekki breytt gögnum þessarar vélar; sjálfgefið má mótaðili ekki afrita skjöl, þarf að virkja „leyfa afritun til baka á þessa vél“ í „mín samnýting“. Samnýtingarþjónustan býður ekki upp á vefviðmót; bein aðgangur vafra að heimilisfanginu sýnir aðeins skýringarsíðu.',
+    'Takmörkun: samnýting er lesaðgangur, mótaðili getur ekki breytt gögnum þessarar vélar; sjálfgefið má mótaðili ekki afrita skjöl, þarf að virkja „leyfa afritun til baka á þessa vél“ í „mín samnýting“. Sjálfgefið býður samnýtingarþjónustan ekki upp á vefviðmót; bein aðgangur vafra að heimilisfanginu sýnir aðeins skýringarsíðu. Eftir að „Leyfa öðrum að lesa í vafra“ er virkjað í „mín samnýting“ gerir myndi samnýtingartengillinn kleift að lesa samnýtt skjöl í vafra.',
   f9Title: 'Flutningur einnar skráar',
   f9Body:
     'Styður útflutning skjalapakka á .chilldocpack sniði (ZIP uppbygging með skrá, eftirlitssummu og undirskrift), pökkunarsvið nær yfir meginmál, myndir, reiti, merki, svæði og flokka. Við innflutning er tvítekning metin eftir titli, svæði og flokki, með fjórum aðferðum: sleppa, sameina, nýtt og engin tvítekningsgreining.',

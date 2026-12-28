@@ -32,6 +32,21 @@
       </button>
     </template>
     <template #body>
+      <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 长任务进度区（桌面浮窗消费 mcp:progress，与 SSE 同一事件源）：
+           * 进度中显示进度条 + 计数；完成后显示「已完成：tool」状态行并 toast；最久 8 秒自动收起。 -->
+      <div v-if="task" class="mcp-task" :class="task.phase" role="progressbar"
+        :aria-label="t('tools.mcpTaskProgress')"
+        :aria-valuemin="0"
+        :aria-valuemax="task.total || 100"
+        :aria-valuenow="task.done || 0">
+        <div class="mcp-task-head">
+          <span class="mcp-task-label">{{ taskLabel }}</span>
+          <span v-if="task.phase === 'running'" class="mcp-task-count">{{ task.done }}/{{ task.total || '?' }}</span>
+        </div>
+        <div class="pbar mcp-task-bar" aria-hidden="true">
+          <div class="pg-fill" :style="{ width: task.percent + '%' }"></div>
+        </div>
+      </div>
       <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.480 · 滚动跟随：日志区滚动时更新 follow，
            * 用户向上翻看历史就停止抢滚动（tail -f 的 pause-on-scroll 惯例），回到底部自动恢复跟随。 -->
       <div class="mcp-log-wrap" @scroll.passive="onBodyScroll">
@@ -40,7 +55,8 @@
         <div v-if="status.peer" class="mcp-peer" :class="{ off: !status.peer.active }" role="group" :aria-label="peerAria">
           <i class="mcp-peer-dot" aria-hidden="true" />
           <span class="mcp-peer-prog">{{ peerText }}</span>
-          <span class="mcp-peer-model">{{ modelText }}</span>
+          <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.514 · 模型显示状态：声明缺失/未声明用 dim 样式灰显，声明齐全高亮 -->
+          <span class="mcp-peer-model" :class="{ dim: !modelDeclared, ok: modelDeclared }">{{ modelText }}</span>
         </div>
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.456 · 日志区：role=log + aria-live，标题与条数先给语境（AI 不用猜「这一堆数字是什么」） -->
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.480 · 标题行右侧补「跟随状态」：用户一眼知道新行会不会自动跟到最新 -->
@@ -135,14 +151,19 @@ const ownerTag = computed(() =>
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.454 · 接入方文案：
  *   active（2 分钟内有过请求）→「当前接入」，否则「上次接入」——不说「当前」以免用户以为它还连着。
  *   模型由调用方显式声明（MCP 协议不携带模型），未声明时如实显示「未声明」，绝不猜测。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.513 · 优先显示真实接入工具 tool（UA 自报 WorkBuddy），无 tool 退回 program 原路（桥接层 clientInfo 或 UA 兜底） */
 const peerText = computed(() => {
   const p = status.peer;
-  if (!p || !p.program) return t('tools.mcpPeerNone');
-  return t(p.active ? 'tools.mcpPeerNow' : 'tools.mcpPeerLast', { name: p.program });
+  const name = (p && (p.tool || p.program)) || '';
+  if (!name) return t('tools.mcpPeerNone');
+  return t(p.active ? 'tools.mcpPeerNow' : 'tools.mcpPeerLast', { name });
 });
 const modelText = computed(() =>
-  t('tools.mcpPeerModel', { model: (status.peer && status.peer.model) || t('tools.mcpPeerUnset') })
+  t('tools.mcpPeerModel', { model: modelDeclared.value ? status.peer.model : t('tools.mcpPeerUnset') })
 );
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.514 · 模型归属：本次会话完成过明确自报（peer.declared）且 peer.model 有值，才显示「模型：xxx」；否则一律显示「未声明」——
+ *   纯 UA 请求（bridge 形态）不带模型声明，display 不能把旧模型名挂上去冒充当前模型。 */
+const modelDeclared = computed(() => !!(status.peer && status.peer.declared && status.peer.model));
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.456 · 身份卡的可访问名称：程序+模型拼成一句，AI 读一次就知道「谁连着」 */
 const peerAria = computed(() => `${peerText.value}，${modelText.value}`);
 
@@ -179,6 +200,60 @@ const parsedLines = computed(() =>
 );
 
 let unsubLog = null;
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 长任务进度态（mcp:progress）与退订句柄 */
+let unsubProgress = null;
+const task = ref(null);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 进度区文案：进度中显示工具名 + 计数，完成/失败显示状态行 */
+const taskLabel = computed(() => {
+  const cur = task.value;
+  if (!cur) return '';
+  if (cur.phase === 'done') return t('tools.mcpTaskDone', { tool: cur.tool || cur.message || '' });
+  if (cur.phase === 'error') return t('tools.mcpTaskFailed', { tool: cur.tool || cur.message || '' });
+  if (cur.tool === 'check_archive') return t('tools.mcpTaskChecking', { done: cur.done, total: cur.total || '?' });
+  return cur.message || t('tools.mcpTaskProgress');
+});
+let taskHideTimer = null;
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 进度区收尾后自动隐藏（只对 done/error 生效；新任务开始会重置） */
+function scheduleTaskHide() {
+  if (taskHideTimer) clearTimeout(taskHideTimer);
+  taskHideTimer = setTimeout(() => {
+    task.value = null;
+    taskHideTimer = null;
+  }, 8000);
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 进度帧消费：running 更新百分比；phase done/error 切换状态并 toast（只在手工测试工具名匹配时显示工具名） */
+function onProgress(d) {
+  if (!d) return;
+  if (d.phase === 'done' || d.phase === 'error') {
+    const tool = d.tool || (task.value && task.value.tool) || '';
+    task.value = { phase: d.phase, tool, done: 1, total: 1, percent: 100, message: '' };
+    lines.value.push(
+      `[${stamp()}] [${d.phase === 'done' ? 'INFO' : 'WARN'}] ` +
+        t(d.phase === 'done' ? 'tools.mcpTaskDoneLog' : 'tools.mcpTaskFailedLog', { tool })
+    );
+    scrollIfFollow();
+    if (d.phase === 'done') toastInfo(t('tools.mcpTaskDoneToast', { tool }));
+    else toastErr(new Error(t('tools.mcpTaskFailedLog', { tool })));
+    scheduleTaskHide();
+    return;
+  }
+  const total = Number(d.total) > 0 ? Number(d.total) : 0;
+  const done = Number(d.progress) || 0;
+  const percent = total ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0;
+  const prev = task.value;
+  task.value = {
+    phase: 'running',
+    tool: prev && prev.tool ? prev.tool : '',
+    done,
+    total,
+    percent,
+    message: d.message || ''
+  };
+  if (taskHideTimer) {
+    clearTimeout(taskHideTimer);
+    taskHideTimer = null;
+  }
+}
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.480 · 解析与订阅共用的唯一行格式化入口：
  *   「推送」与「重读」两条来源都产出 [ts] [LEVEL] msg 同一种字符串，视图层解析与既有契约不变。 */
 function fmtLine(ts, lvl, p) {
@@ -306,6 +381,8 @@ onMounted(async () => {
   await refreshStatus();
   await refresh();
   if (typeof A.onLogLine === 'function') unsubLog = A.onLogLine(pushLine);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 订阅长任务进度广播（与 SSE 同源，桌面浮窗显示进度条） */
+  if (typeof A.onMcpProgress === 'function') unsubProgress = A.onMcpProgress(onProgress);
   // 轮询状态：owner 可能经由工具页开关改变，浮窗需要跟随
   timer = setInterval(refreshStatus, 1500);
 });
@@ -316,12 +393,50 @@ onBeforeUnmount(() => {
       unsubLog();
     } catch (e) {}
   }
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 卸载时退订进度广播并清理定时器（不留悬挂订阅） */
+  if (unsubProgress) {
+    try {
+      unsubProgress();
+    } catch (e) {}
+  }
+  if (taskHideTimer) clearTimeout(taskHideTimer);
   if (timer) clearInterval(timer);
 });
 </script>
 
 <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · 皮肤全在外壳；这里只留本浮窗独有的几处内部排版 -->
 <style scoped>
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 长任务进度区样式：几何复用全站 .pbar（.pg-fill 填充），这里只排布与着色 */
+.mcp-task {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.mcp-task-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-2xs);
+  color: var(--text-2);
+}
+.mcp-task-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+.mcp-task-bar {
+  height: 6px;
+}
+/* 线框主题：填充走 --fill-line（与导入/首页进度条同一口径）；主题其余部分由 .pbar 全局规则负责 */
+.mcp-task .pg-fill {
+  background: var(--c-blue);
+}
+[data-theme='wire'] .mcp-task .pg-fill {
+  background: var(--fill-line);
+}
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.454 · 接入方一行：与日志用分隔线隔开，不随滚动消失 */
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.483 · 接入状态栏贴顶：mcp-peer 在滚动容器内，
  * 加 position:sticky + top:0 让程序/模型身份行随日志滚动时钉在顶部、不随内容滚走（sticky 需不透明背景兜底 + z-index 防盖住）。 */

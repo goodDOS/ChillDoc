@@ -152,5 +152,28 @@ export default {
   tokenCopied: 'Token kopiert',
   copyTokenFailed: 'Kopieren fehlgeschlagen',
   hostNameRequired: 'Hostname darf nicht leer sein',
-  nameSet: 'Name dieser Maschine auf „{name}“ gesetzt'
+  nameSet: 'Name dieser Maschine auf „{name}“ gesetzt',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器读取：开关/分享链接/提示 10 键（各语译入，繁体由 gen-zhtw 重算） */
+  webReadSwitch: 'Lesen durch andere im Browser erlauben',
+  webReadDesc: 'Ein: erzeugt einen Freigabelink mit Token; andere öffnen ihn im Desktop- oder Mobilbrowser, um freigegebene Dokumente schreibgeschützt zu lesen (keine App nötig; wer den Link hat, kann lesen). Aus: Browser sehen nur die Hinweisseite.',
+  confirmWebReadOn: 'Nach dem Aktivieren kann jeder im LAN mit dem Freigabelink Ihre freigegebenen Dokumente im Browser lesen. Aktivieren?',
+  webReadOn: 'Browser-Lesen aktiviert',
+  webReadOff: 'Browser-Lesen deaktiviert',
+  webLinkTitle: 'Browser-Freigabelink',
+  webLinkHint: 'Senden Sie den Link weiter; im Browser geöffnet ist er sofort lesbar. Ein neues Token macht alte Links ungültig.',
+  copyLink: 'Link kopieren',
+  linkCopied: 'Freigabelink kopiert',
+  copyLinkFailed: 'Link konnte nicht kopiert werden',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  linkExpire: 'Linkgültigkeit',
+  expireNever: 'Läuft nie ab',
+  expire1h: '1 Stunde',
+  expire24h: '24 Stunden',
+  expire7d: '7 Tage',
+  linkExpiredTip: 'Freigabelink ist abgelaufen',
+  revokeLink: 'Link widerrufen',
+  linkRevoked: 'Freigabelink widerrufen; der alte Link ist sofort ungültig',
+  visitorSummaryTitle: 'Zugriffsübersicht (letzte 7 Tage)',
+  summaryLine: '{day} · {total} gesamt (ok {ok} / abgelehnt {denied})'
 };

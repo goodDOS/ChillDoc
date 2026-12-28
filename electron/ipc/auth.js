@@ -272,6 +272,8 @@ function registerAuth() {
           hasAiCode: !!a.has_ai,
           /* 改动追溯：Tencent Hunyuan Hy（型号 fast-model）· Beta.466 · 列表带 kind（同 boot gate 载荷口径） */
           kind: a.kind === 'ai-test' ? 'ai-test' : 'human',
+          /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · accounts:list 带 macBound（同 boot gate 载荷口径） */
+          macBound: ACC().isMacBound(a),
           last: a.id === lastId
         }));
     },
@@ -331,6 +333,8 @@ function registerAuth() {
       id: acc.id,
       name: acc.name,
       mac: acc.mac,
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 登录载荷带 macBound（账户级绑定开关状态，前端据此显示） */
+      macBound: ACC().isMacBound(ACC().getAccount(acc.id) || acc),
       encrypted: !!acc.encrypted,
       /* 改动追溯：Tencent Hunyuan Hy（型号 fast-model）· Beta.466 · kind 归一（Beta.474 随 finishLogin 抽出保留） */
       kind: acc.kind === 'ai-test' ? 'ai-test' : 'human'
@@ -468,6 +472,46 @@ function registerAuth() {
 
   handle('users:getMacHistory', async p => ACC().macHistory(S(p.userId) || currentUser()), {
     noLockGuard: true
+  });
+
+  /* ---------- 账户级可选「登录绑定本机」（Beta.543） ----------
+   * 关掉后该账户换机也能登录（只验密码）；开着时保持原 MAC 校验。
+   * 读：登录前要能读（登录门展示每账户的绑定状态）→ noLockGuard；
+   * 写：只能在已登录的本人账户里改（currentUser 来自进程内上下文），且必须验当前密码。 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · users:getMacBound：按 userId 查绑定开关（登录门/设置页共用；缺省 true 与列语义同源） */
+  handle(
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · users:getMacBound 通道名（行内紧邻锚点） */
+    'users:getMacBound',
+    async p => {
+      const row = p && p.id ? ACC().getAccount(S(p.id)) : p && p.name ? ACC().getAccountByName(S(p.name)) : null;
+      return { id: row ? row.id : null, macBound: row ? ACC().isMacBound(row) : true };
+    },
+    { noLockGuard: true }
+  );
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · users:setMacBound：本人账户切换绑定开关（验当前密码 → setMacBound → 落索引库 → 业务库审计） */
+  handle('users:setMacBound', async p => {
+    const uid = currentUser();
+    if (!uid) throw new Error(i18n.errKey('settings.errNotLoggedInChangePass'));
+    const pass = String((p && p.password) || '');
+    if (!ACC().verifyPassword(uid, pass)) throw new Error(i18n.errKey('settings.errOldPwdWrong'));
+    const want = !!(p && p.macBound);
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 复审修正：在换机登录后点「开启绑定」必须绑到**当前这台机器**（旧实现只翻开关不改 mac，下次在本机登录立刻 MAC_BOUND 还要再改绑）；密码已在本处理器验过，直接复用 rebindMac 写入口 */
+    let rebound = false;
+    if (want) {
+      const cur = ACC().getAccount(uid);
+      if (cur && cur.mac !== keystore.getMac()) {
+        ACC().rebindMac(uid, keystore.getMac(), { type: 'password', password: pass });
+        rebound = true;
+      }
+    }
+    const row = ACC().setMacBound(uid, want);
+    ACC().persistIdx(keystoreDeviceKey());
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 业务审计 action 用固定中文落库标识（与 accounts.event 同口径） */
+    if (want) db.safeAudit(uid, '开启本机绑定', 'user', uid, { macBound: want, rebound });
+    else db.safeAudit(uid, '关闭本机绑定', 'user', uid, { macBound: want });
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 回执带 mac 与 rebound（前端就地刷新绑定 MAC 与提示是否改绑到当前设备） */
+    return { id: row.id, macBound: ACC().isMacBound(row), mac: row.mac, rebound };
   });
 }
 

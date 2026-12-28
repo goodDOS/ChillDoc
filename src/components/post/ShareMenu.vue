@@ -114,7 +114,8 @@ const props = defineProps({
   size: { type: String, default: 'icon' }
 });
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · ShareMenu 新增 export-txt 事件 */
-const emit = defineEmits(['export-pack', 'export-md', 'export-txt', 'export-pdf']);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 新增 export-stdmd 事件（发展方案第 1 阶段任务 1.3 标准 Markdown 导出） */
+const emit = defineEmits(['export-pack', 'export-md', 'export-txt', 'export-pdf', 'export-stdmd']);
 
 const triggerClass = computed(() => (props.size === 'sm' ? 'btn btn-sm' : 'btn btn-icon'));
 
@@ -123,6 +124,8 @@ const triggerClass = computed(() => (props.size === 'sm' ? 'btn btn-sm' : 'btn b
 const ACTIONS = computed(() => [
   { key: 'pack', label: t('post.exportPack'), icon: 'folder' },
   { key: 'md', label: t('post.exportMd'), icon: DOC_FORMAT_ICON.md },
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 导出菜单加入「标准 Markdown」项（zip：md + assets/ 图片，供 Obsidian/Hugo 直接读） */
+  { key: 'stdmd', label: t('post.exportStdMd'), icon: DOC_FORMAT_ICON.stdmd },
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 导出菜单加入 txt 纯文本项（图标取自 DOC_FORMAT_ICON 单一来源） */
   { key: 'txt', label: t('post.exportTxt'), icon: DOC_FORMAT_ICON.txt },
   { key: 'pdf', label: t('post.exportPdf'), icon: DOC_FORMAT_ICON.pdf }

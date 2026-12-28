@@ -203,4 +203,12 @@ export default {
   errWriteChannelOwner: '编辑通道已被占用，请勿多人同时编辑',
   errWriteChannelPaused: 'MCP 编辑通道已暂停',
   errWriteChannelStale: '编辑通道已过期，请重试',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移包错误文案（12 语同步） */
+  errMigrateUnknownFormat: 'تنسيق حزمة النقل غير معروف: لم تُصدَّر بواسطة هذا التطبيق',
+  errMigrateNewerVersion: 'الحزمة من إصدار أحدث ({ver}); حدّث التطبيق قبل الاستيراد',
+  errMigrateNotPackage: 'الملف المختار ليس حزمة نقل أو نسخة احتياطية كاملة لهذا التطبيق',
+  errMigratePickFirst: 'اختر حزمة نقل أولاً قبل الاستيراد',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 迁移包导出口令必填错误文案（12 语同步） */
+  errMigratePassRequired: 'يلزم تعيين عبارة مرور لتصدير حزمة الترحيل'
 };

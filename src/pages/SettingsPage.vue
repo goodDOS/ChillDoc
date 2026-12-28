@@ -22,6 +22,8 @@
           />
           <DisplaySection />
         </div>
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 新增「书写」分区：自动保存开关 + 间隔 -->
+        <WritingSection v-if="sec === 'writing'" />
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 接 txt 导出事件 -->
         <DataSection
           v-if="sec === 'data'"
@@ -36,6 +38,8 @@
           @export-txt="exportTxt"
           @export-md="exportMd"
           @export-pdf="exportPdf"
+          @export-stdmd="exportStdMd"
+          @migrate="migrateOpen = true"
         />
         <!-- 安全分区与数据清洗是两个独立栏目（用户明确要求：数据清洗单独成项，
              位置在数据加密下方）。此前把 CleanupSection 塞进 security 的 card-stack 里，
@@ -53,17 +57,20 @@
           <CleanupSection @cleaned="reloadImages" />
           <ImageInventory ref="invRef" />
         </div>
-        <AuditSection
-          v-if="sec === 'audit'"
-          :audit="audit"
-          :chain-status="chainStatus"
-          :chain-busy="chainBusy"
-          :busy="auditBusy"
-          @reverify="reverify"
-          @page="loadAudit"
-          @search="onSearch"
-          @refresh="refreshAudit"
-        />
+        <div v-if="sec === 'audit'" class="card-stack">
+          <AuditSection
+            :audit="audit"
+            :chain-status="chainStatus"
+            :chain-busy="chainBusy"
+            :busy="auditBusy"
+            @reverify="reverify"
+            @page="loadAudit"
+            @search="onSearch"
+            @refresh="refreshAudit"
+          />
+          <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · AI 操作报告挂进设置页审计栏目（发展方案 2.2） -->
+          <AiReportSection ref="aiReportRef" />
+        </div>
         <RunlogSection
           v-if="sec === 'runlog'"
           :runlog="runlog"
@@ -96,6 +103,8 @@
       @close="passModal = null"
     />
 
+    <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导弹窗 -->
+    <MigrateModal v-if="migrateOpen" @close="migrateOpen = false" @done="onMigrateDone" />
     <SecurityModal
       v-if="secModal"
       :mode="secModal"
@@ -117,6 +126,8 @@ import { A } from '../api';
 import SettingsNav from '../components/settings/SettingsNav.vue';
 import ThemeSection from '../components/settings/ThemeSection.vue';
 import DisplaySection from '../components/settings/DisplaySection.vue';
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 引入书写设置分区（自动保存） */
+import WritingSection from '../components/settings/WritingSection.vue';
 import DataSection from '../components/settings/DataSection.vue';
 import SecuritySection from '../components/settings/SecuritySection.vue';
 import SecurityModal from '../components/settings/SecurityModal.vue';
@@ -124,12 +135,16 @@ import SecurityModal from '../components/settings/SecurityModal.vue';
 import CleanupSection from '../components/settings/CleanupSection.vue';
 import ImageInventory from '../components/settings/ImageInventory.vue';
 import AuditSection from '../components/settings/AuditSection.vue';
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 引入 AI 操作报告组件（发展方案 2.2） */
+import AiReportSection from '../components/settings/AiReportSection.vue';
 import RunlogSection from '../components/settings/RunlogSection.vue';
 import AccountSection from '../components/settings/AccountSection.vue';
 import OpCodeSection from '../components/settings/OpCodeSection.vue';
 import AccountSecuritySection from '../components/settings/AccountSecuritySection.vue';
 import ImportWizard from '../components/ImportWizard.vue';
 import PackPassModal from '../components/PackPassModal.vue';
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导 */
+import MigrateModal from '../components/settings/MigrateModal.vue';
 import { THEME_META } from '../store/modules/theme';
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.422 · 设置页引入 toggleColorBlind（与 toggleGlassMode 同处 composable 单一来源） */
 import { applyTheme, toggleGlassMode, toggleColorBlind } from '../composables/useThemeActions';
@@ -148,8 +163,11 @@ import { t } from '../i18n';
  *   注意放的仍是 **key** 不是译文也行，但这里保留 t() 的调用 —— 由 computed 承载
  *   求值时机，比"模板里再 t 一次"更集中：分区增删只改这一处。
  */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · SECTIONS 新增「书写」分区（自动保存设置），紧随显示设置 */
 const SECTIONS = computed(() => [
   { key: 'display', label: t('settings.navDisplay'), icon: 'display' },
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 设置页新增「书写」分区入口，位于显示设置之后 */
+  { key: 'writing', label: t('settings.navWriting'), icon: 'edit' },
   { key: 'data', label: t('settings.navData'), icon: 'database' },
   { key: 'security', label: t('settings.navSecurity'), icon: 'lock' },
   { key: 'cleanup', label: t('settings.navCleanup'), icon: 'broom' },
@@ -281,11 +299,20 @@ async function openDir() {
 }
 // 口令弹窗状态：{ mode: 'set'|'unlock', title?, desc?, action }
 const passModal = ref(null);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导：导入完成后数据根已换、会话已清，重跑启动流程回登录门 */
+const migrateOpen = ref(false);
+async function onMigrateDone() {
+  migrateOpen.value = false;
+  store.user = null;
+  await bootApp();
+  await loadInfo();
+}
 function backup() {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 备份口令说明改用备份专用文案（设口令=整包 AES-256-GCM 加密；留空=仅校验），与文档包口令说明分开 */
   passModal.value = {
     mode: 'set',
-    title: t('settings.packPassTitle'),
-    desc: t('settings.packPassDesc'),
+    title: t('settings.backupPassTitle'),
+    desc: t('settings.backupPassDesc'),
     action: async pass => {
       await run(() => A.storageBackup({ pass: pass || '' }), {
         then: p => {
@@ -347,7 +374,8 @@ function exportPackWithPass() {
   };
 }
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 接 txt 导出 */
-const { exportPack, exportTxt, exportMd, exportPdf } = useExports(() => ({}));
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 解构标准 Markdown 批量导出 */
+const { exportPack, exportTxt, exportMd, exportPdf, exportStdMd } = useExports(() => ({}));
 
 async function onImportDone(summary) {
   // 1) 侧栏分区/分类数会变（缺失自动新建）——refreshRegions 写回 store，常驻侧栏立即同步

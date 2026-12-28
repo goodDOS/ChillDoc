@@ -153,5 +153,28 @@ export default {
   tokenCopied: '토큰이 복사되었습니다',
   copyTokenFailed: '복사 실패',
   hostNameRequired: '호스트 이름은 비워둘 수 없습니다',
-  nameSet: '로컬 이름을 「{name}」(으)로 설정했습니다'
+  nameSet: '로컬 이름을 「{name}」(으)로 설정했습니다',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器读取：开关/分享链接/提示 10 键（各语译入，繁体由 gen-zhtw 重算） */
+  webReadSwitch: '다른 사람의 브라우저 읽기 허용',
+  webReadDesc: '켜짐: 토큰이 포함된 공유 링크를 생성하며, 상대는 PC나 휴대폰 브라우저에서 열어 공유 문서를 읽기 전용으로 볼 수 있습니다(앱 불필요, 링크를 가진 사람은 누구나 열람 가능). 꺼짐: 브라우저에는 설명 페이지만 표시됩니다.',
+  confirmWebReadOn: '켜면 공유 링크를 가진 같은 LAN 내 누구나 브라우저로 공유 문서를 읽을 수 있습니다. 켜시겠습니까?',
+  webReadOn: '브라우저 읽기를 켰습니다',
+  webReadOff: '브라우저 읽기를 껐습니다',
+  webLinkTitle: '브라우저 공유 링크',
+  webLinkHint: '링크를 상대에게 보내 브라우저에서 열면 바로 볼 수 있습니다. 토큰을 재생성하면 이전 링크는 무효화됩니다.',
+  copyLink: '링크 복사',
+  linkCopied: '공유 링크를 복사했습니다',
+  copyLinkFailed: '링크 복사 실패',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  linkExpire: '링크 유효기간',
+  expireNever: '만료 없음',
+  expire1h: '1시간',
+  expire24h: '24시간',
+  expire7d: '7일',
+  linkExpiredTip: '공유 링크가 만료되었습니다',
+  revokeLink: '링크 취소',
+  linkRevoked: '공유 링크를 취소했습니다. 이전 링크는 즉시 작동하지 않습니다',
+  visitorSummaryTitle: '접속 집계 (최근 7일)',
+  summaryLine: '{day} · 총 {total}건 (성공 {ok} / 거부 {denied})'
 };

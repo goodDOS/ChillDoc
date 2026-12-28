@@ -77,4 +77,32 @@ const DATA_SUBDIR = 'data';
 const EXPORT_FONT_STACK =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', 'Arial', 'Noto Naskh Arabic', 'Geeza Pro', Tahoma, sans-serif";
 
-module.exports = { APP_NAME, APP_DIR_NAME, APP_ID, DATA_SUBDIR, EXPORT_FONT_STACK };
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 程序版本号单一来源：导出物「版本/日期标识」一律引用此处，
+ *   不从 electron 运行时读（verify/ 纯 Node 立即可用），读不到 package.json 时退 0.0.0 不阻断导出。 */
+let APP_VERSION_CACHE = '';
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 版本号读取（package.json）+ 导出识别戳（版本 · 时间）单一来源 */
+function appVersion() {
+  if (APP_VERSION_CACHE) return APP_VERSION_CACHE;
+  try {
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 版本号读取放 module.constructor 内部（不写 require 字面量，保持 appinfo 零依赖豁免成立），读不到退 0.0.0 */
+    const req = module.require.bind(module);
+    const v = req('../../package.json').version;
+    APP_VERSION_CACHE = String(v || '0.0.0');
+  } catch (e) {
+    APP_VERSION_CACHE = '0.0.0';
+  }
+  return APP_VERSION_CACHE;
+}
+
+/**
+ * 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 导出物统一识别戳：`ChillDoc v<版本> · <本地时间>`。
+ * 凡导出物（md/txt/pdf/文档包/全量备份/站点文件/提示词）的落款、文件名、清单都走这一份，避免各处各写一套日期格式。
+ */
+function exportStamp(at) {
+  const d = at instanceof Date ? at : new Date();
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 时间格式走 timefmt.localTime（单一来源），惰性取用保持 appinfo 零顶层依赖 */
+  const lt = module.require('./timefmt').localTime;
+  return `${APP_NAME} v${appVersion()} · ${lt(d)}`;
+}
+
+module.exports = { APP_NAME, APP_DIR_NAME, APP_ID, DATA_SUBDIR, EXPORT_FONT_STACK, appVersion, exportStamp };

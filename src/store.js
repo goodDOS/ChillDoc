@@ -14,7 +14,8 @@ export { store } from './store/modules/state';
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.415 · 转出事件名常量：收发两端从 store 单一入口 import */
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.464 · 转出 MCP 状态事件名，供 App/浮窗共用（单一来源） */
 export { bus, OPEN_NOTE_SOURCE, MCP_STATUS } from './store/modules/bus';
-export { markDirty, clearDirty, isTabDirty, syncActiveDirty } from './store/modules/dirty';
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · re-export 标签保存态判据（TabBar 徽标单一来源） */
+export { markDirty, clearDirty, isTabDirty, syncActiveDirty, markTabSaved, tabSaveState } from './store/modules/dirty';
 export { setLeaveGuard, clearLeaveGuard, clearAllLeaveGuards } from './store/modules/guard';
 export { toast } from './store/modules/toast';
 export { loadSearchHistory, persistSearchHistory } from './store/modules/searchHistory';
@@ -34,6 +35,8 @@ export {
   activateIndex,
   setTabTitle,
   patchTabParams,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 导出 setTabEditing（TabBar 保存态仅编辑态显示的写入单一来源） */
+  setTabEditing,
   deleteTabParam,
   isOnlyHome,
   moveTab

@@ -9,10 +9,12 @@ const { shell } = require('electron');
 const db = require('../db');
 const keystore = require('../keystore');
 const zipBackup = require('../services/zip-backup');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 恢复核心抽到 services/restore-root.js（与换机迁移导入共用一份） */
+const { restoreRootFromZip } = require('../services/restore-root');
 const datadir = require('../services/datadir');
 const { pickDirectory, pickFile, saveFile } = require('../services/dialog');
 const { APP_DIR_NAME, DATA_SUBDIR } = require('../services/appinfo');
-const { compactStampMinute, compactStamp } = require('../services/timefmt');
+const { compactStampMinute } = require('../services/timefmt');
 const diskusage = require('../services/diskusage');
 const { formatBytes } = require('../services/fs-utils');
 const state = require('../state');
@@ -169,7 +171,8 @@ function registerStorage() {
     const pass = p && p.pass ? String(p.pass) : '';
     const filePath = await saveFile({
       title: i18n.t('menu.storageBackupTitle'),
-      defaultPath: `archive-full-backup_${compactStampMinute()}.zip`,
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 全量备份文件名带版本号 + 日期时间（v<版本>_YYYYMMDD_HHMM），便于识别 */
+      defaultPath: `archive-full-backup_v${require('../services/appinfo').appVersion()}_${compactStampMinute()}.zip`,
       filters: [{ name: i18n.t('menu.zipFilter'), extensions: ['zip'] }]
     });
     if (!filePath) return null;
@@ -221,58 +224,17 @@ function registerStorage() {
       const v = zipBackup.verifyBackupZip(buf, pass || undefined);
       if (!v.ok) throw new Error(v.reason || i18n.errKey('common.errBackupVerifyFail'));
 
-      // 1.5) 覆盖前留底：先把当前数据目录打包一份，防误覆盖丢数据。
-      //   存 <数据目录父级>/chilldoc-pre-restore/pre-restore_<秒级时间戳>.zip，不加密。
-      //   ★ 留底的基准也必须是数据根 ★：备账户目录、恢复数据根 = 备恢复基准不一致。
-      const dir = keystore.readDataDir();
-      /* Beta.497：从备份恢复审计改在覆盖/重载前写旧索引库（旧写法在 reloadDataDir 后 safeAudit(currentUser(),…)，
-       * 此时 db 已关、上下文已清、索引库已换新根 → 抛 errDbNotReady 被吞成 WARN，整条动作没留痕）。 */
-      const acc = db.currentAccount();
-      if (acc) {
-        /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.497 · 覆盖前 capture 身份写旧索引库事件并落盘，随即打包进留底 zip 作恢复前凭证 */
-        db.accounts.event(acc.id, acc.name, acc.mac, '从备份恢复', { file: path.basename(fp), source: 'storage' });
-        db.accounts.persistIdx(keystore.ensureDeviceKey());
-      }
-      try {
-        const preDir = path.join(path.dirname(dir), 'chilldoc-pre-restore');
-        await fsp.mkdir(preDir, { recursive: true });
-        const preZip = path.join(preDir, `pre-restore_${compactStamp()}.zip`);
-        /* 留底前先把索引库落盘，否则留底里的是旧索引（新建的账户会凭空消失） */
-        keystore.persistIndex();
-        await fsp.writeFile(preZip, zipBackup.backupAll(dir));
-        safeAudit(currentUser(), '恢复前留底', 'storage', '', { file: path.basename(preZip) });
-        getLog().info(`[操作] 从备份恢复 前留底 → ${path.basename(preZip)}`);
-      } catch (e) {
-        // 留底失败不应阻断恢复主流程，但记录警告
-        getLog().warn(`[操作] 从备份恢复 前留底失败：${e.message}`);
-      }
-
-      // 2) 解压覆盖到**数据根**
-      //   ★ 基准一致性 ★：备份的基准与恢复的目标必须是同一个层级（都是数据根）。
-      //   若备份来自旧版本（只含根层 archive.db 而无 accounts/ 树），
-      //   解压出来的文件会落在根层 —— 那样恢复出来的库没有主人（索引库里没这个账户）。
-      //   故这里显式检查：包里必须含 accounts.idx.db，否则拒绝恢复并说清原因。
-      const zipRead = require('../services/zip-read');
-      const entries = zipRead.listStoreEntries(buf);
-      const names = entries.map(e => e.name);
-      if (!names.includes(datadir.INDEX_FILE)) {
-        throw new Error(i18n.errKey('settings.errBackupNotRoot'));
-      }
-      for (const e of entries) {
-        if (e.name === 'checksums.json') continue; // 校验摘要不落数据目录
-        const target = path.join(dir, e.name);
-        await fsp.mkdir(path.dirname(target), { recursive: true });
-        await fsp.writeFile(target, e.data);
-      }
-
-      // 3) 热重载数据库（关闭当前库 → 写指针 → 重新打开）
-      //   ★ reloadDataDir 内建「关旧库 → 关索引库 → 写指针 → 重开索引库 → 回登录门」★
-      //   恢复的是一整套账户体系（含索引库），所以必须回到登录门重新选人。
-      const r = await keystore.reloadDataDir(dir);
-      if (!r.ok) throw new Error(r.reason || i18n.errKey('common.errBackupRestoreFailed', { reason: '' }));
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 留底/解压/热重载统一委托共享恢复核心（单一来源，与 migrate:import 同一实现）；本处只保留选文件、完整性校验与审计动作名 */
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 整包加密备份用 verify 解出的内层 zip 解压（明文备份 inner 即原 buf） */
+      const r = await restoreRootFromZip(v.inner || buf, {
+        action: '从备份恢复',
+        source: 'storage',
+        fileName: path.basename(fp),
+        onPreBackup: name => safeAudit(currentUser(), '恢复前留底', 'storage', '', { file: name })
+      });
 
       getLog().info(`[操作] 从备份恢复 完成 → ${path.basename(fp)}（locked: ${!!r.locked}）`);
-      return { ok: true, locked: !!r.locked, dataDir: dir };
+      return { ok: true, locked: !!r.locked, dataDir: r.dataDir };
     },
     { noLockGuard: true }
   );

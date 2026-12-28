@@ -5,6 +5,7 @@
  * 系统 role 项（cut/copy/paste/selectAll）由操作系统本地化，不在此列。
  */
 module.exports = {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 索引追溯：menu 域新增 exportStdTitle / migrateExportTitle / migratePickTitle（标准 Markdown 导出与迁移向导对话框标题） */
   copySel: '复制「{text}」',
   noCopy: '没有可复制的内容',
   copyImage: '复制图片',
@@ -39,5 +40,11 @@ module.exports = {
   pdfFilter: 'PDF 文档',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   txtFilter: '纯文本文档',
-  imgFileName: '文档图片_{date}'
+  imgFileName: '文档图片_{date}',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出（12 语同步） */
+  exportStdTitle: '导出标准 Markdown',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导保存对话框标题（12 语同步） */
+  migrateExportTitle: '导出迁移包',
+  migratePickTitle: '选择迁移包',
 };

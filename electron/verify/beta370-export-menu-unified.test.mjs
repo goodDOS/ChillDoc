@@ -231,7 +231,8 @@ section('6. 12 语 post.exportPack 与死键清理');
   //   把 emit 的事件名混进 key 列表报假红（Beta.370 首轮实测踩过）。
   const tKeys = [...smAll.matchAll(/\bt\(\s*'([^']+)'/g)].map(m => m[1]);
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 导出格式，key 白名单显式登记 post.exportTxt */
-  const ALLOWED = ['common.export', 'post.exportPack', 'post.exportMd', 'post.exportTxt', 'post.exportPdf'];
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 新增标准 Markdown 导出格式，key 白名单显式登记 post.exportStdMd（同 Beta.450 登记 exportTxt 的惯例） */
+  const ALLOWED = ['common.export', 'post.exportPack', 'post.exportMd', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];
   ok(
     tKeys.length > 0 && tKeys.every(k => ALLOWED.includes(k)),
     `★ ShareMenu t() key 全在白名单（零新增域；实得 ${[...new Set(tKeys)].join('、') || '空'}）`

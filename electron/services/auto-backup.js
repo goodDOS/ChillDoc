@@ -11,6 +11,7 @@ const path = require('path');
 const { compactStamp } = require('./timefmt');
 const datadir = require('./datadir');
 const i18n = require('../i18n');
+const { appVersion } = require('./appinfo');
 
 /**
  * 当前**数据根**目录（备份基准）。
@@ -58,7 +59,8 @@ function perform(db, zipBackup, { targetDir, retain = 5 }) {
     /* 索引库未就绪时跳过：不影响业务库本身的备份 */
   }
   const zipBuf = zipBackup.backupAll(dataRoot());
-  const name = `archive-auto-backup_${stamp()}.zip`;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 自动备份文件名带程序版本号（版本 + 日期时间 + 随机），便于识别 */
+  const name = `archive-auto-backup_v${appVersion()}_${stamp()}.zip`;
   const out = path.join(targetDir, name);
   fs.writeFileSync(out, zipBuf);
 

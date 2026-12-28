@@ -24,6 +24,8 @@
 const db = require('../db');
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 全权调试模式：开启后 gate 跳过码校验（仅内存态、关闭即清除） */
 const mcpDebug = require('./mcp-debug');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 权限矩阵单一判定点（发展方案 2.1）：gate 先问矩阵，再走既有三闸 */
+const aiPermission = require('./ai-permission');
 
 /** settings 表里的开关键。默认关闭 —— 未写过即为关 */
 const KEY_ALLOW = 'api.allowAiCode';
@@ -63,7 +65,7 @@ const ALLOWED = Object.freeze([
   'save_reminder',
   'delete_reminder',
   /* 产物与界面 */
-  'export_site',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 白名单去掉 export_site（旧网站导出 MCP 工具已删） */
   'ui_navigate',
   'ui_open_post',
   'ui_click'
@@ -92,8 +94,14 @@ function isAllowed() {
 }
 
 /** 写开关（只经 IPC 设置页调用，走 setSettingSafe 以便落审计） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 写开关后立即落盘（persistNow）：总闸只靠 500ms debounce 落盘，退出/强杀/重装会丢 → 重装后开关显示关；安全开关不允许丢 */
 function setAllowed(uid, on) {
   db.setSettingSafe(KEY_ALLOW, !!on, uid);
+  try {
+    db.persistNow();
+  } catch (e) {
+    /* 落盘失败不阻断开关本身（内存态已生效，下次写入或退出再落） */
+  }
   return !!on;
 }
 
@@ -121,15 +129,23 @@ function status(uid) {
  * @param {string} code      AI 填的码
  * @returns {{ok:true} | {ok:false, reason:string, msgKey:string}}
  */
-function gate(uid, tool, code) {
+function gate(uid, tool, code, meta) {
   const name = String(tool || '');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 权限矩阵判定（单一判定点 ai-permission.decide）：
+   *   判定顺序 = 主体/白名单（既有语义：未登录 → no-login，未登记工具 → tool-denied）→ 权限矩阵（默认最严写/删关 → matrix-denied）
+   *   → 全权旁路 → 写总开关/码/码校验。矩阵放行后三闸一个不少，矩阵只在其上收窄/放行。
+   *   meta 可由调用方传 regionId/fieldCode（不传时按全局默认判：分区级细分在工具层传）。 */
+  if (!uid) return deny('no-login', 'settings.aiCodeErrNoLogin');
+  if (!ALLOWED.includes(name)) return deny('tool-denied', 'settings.aiCodeErrToolDenied');
+  const kind = aiPermission.kindOfTool(name);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 权限矩阵判定：默认最严写/删关 → matrix-denied；放行后走既有三闸 */
+  const pm = aiPermission.decide(uid, { tool: name, kind, regionId: meta && meta.regionId != null ? meta.regionId : null, fieldCode: meta && meta.fieldCode });
+  if (!pm.allow) return deny('matrix-denied', 'settings.aiCodeErrToolDenied');
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 全权调试旁路：仅当 mcp 全权调试开关打开且工具在白名单内，跳过码校验（不放宽白名单本身——删除类操作仍不可达）
    * 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · 旁路排除 NEEDS_CODE（删除类）：
    *   用户选择「普通模式也开放删除、靠操作码」，既然码是删除的唯一闸门，全权调试就不得绕过它。
    *   其余写工具（新建/修改/分类体系/便签/界面操作）在调试模式下免码，省掉调试时的反复输码。 */
   if (mcpDebug.isActive() && ALLOWED.includes(name) && !NEEDS_CODE.has(name)) return { ok: true, fullDebug: true };
-  if (!uid) return deny('no-login', 'settings.aiCodeErrNoLogin');
-  if (!ALLOWED.includes(name)) return deny('tool-denied', 'settings.aiCodeErrToolDenied');
   /* 开关先于码：开关是用户的明确意图，先告诉他"你没开"比"你码错了"更有用
    * （后者会让他怀疑自己抄错了码，实际是根本没启用） */
   if (!isAllowed()) return deny('switch-off', 'settings.aiCodeErrOff');

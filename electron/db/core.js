@@ -80,6 +80,8 @@ const HTML_CFG = {
     'pre',
     'div',
     'span',
+    /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · GFM 任务列表放行 input 复选框（- [ ] 勾选态可视载体，属性受下方白名单严格约束） */
+    'input',
     'table',
     'thead',
     'tbody',
@@ -91,13 +93,22 @@ const HTML_CFG = {
    * 仅 img 保留 src/alt/width/height/style（图片尺寸是独立特性，且值由 allowedStyles.img 约束）。 */
   allowedAttributes: {
     img: ['src', 'alt', 'width', 'height', 'style'],
-    a: ['href', 'title', 'rel', 'target']
+    a: ['href', 'title', 'rel', 'target'],
+    /* Beta.503：任务列表结构标记 + GFM `- [ ]` 勾选态所需属性。
+     * data-type 标识 ul.taskList；data-checked 记录 li 勾选；input 为只读展示用复选框。 */
+    ul: ['data-type'],
+    li: ['data-checked'],
+    input: ['type', 'checked', 'disabled']
   },
   /* 文本样式全部移除；只有 img 保留宽高（像素/百分比，见 imageSize.js）。 */
   allowedStyles: {
     img: IMAGE_SIZE_STYLE_RULES
   },
-  allowedSchemes: ['http', 'https', 'data'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复配套白名单：scheme 按标签收口（a 只放 http/https/mailto，img 另放 data: 内联图），关掉协议相对地址防 //evil 绕过 */
+  allowedSchemes: ['http', 'https', 'mailto', 'data'],
+  allowedSchemesByTag: { a: ['http', 'https', 'mailto'], img: ['http', 'https', 'data'] },
+  allowProtocolRelative: false,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · a 标签 transform 仍统一落 rel/target，外链恒在新窗口且隔离 opener */
   transformTags: { a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer', target: '_blank' }) }
 };
 function cleanHtml(html) {
@@ -424,6 +435,18 @@ function migrate() {
   CREATE INDEX IF NOT EXISTS idx_posts_updated ON posts(updated_at);
   CREATE INDEX IF NOT EXISTS idx_fields_post ON post_fields(post_id);
   CREATE INDEX IF NOT EXISTS idx_audit_time ON audit_log(created_at);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 双链表 post_links（幂等）：source 出链 → target 反链 */
+  CREATE TABLE IF NOT EXISTS post_links(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_id INTEGER NOT NULL,
+    target_id INTEGER,
+    target_title TEXT NOT NULL,
+    raw TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_links_source ON post_links(source_id);
+  CREATE INDEX IF NOT EXISTS idx_links_target ON post_links(target_id);
+  CREATE INDEX IF NOT EXISTS idx_links_title ON post_links(target_title);
   `);
 
   // 兼容已有库：若旧表无 prev_hash/self_hash/user_mac 列则补列（幂等）

@@ -34,9 +34,13 @@
       日后再有页头、卡片里开弹窗，也不会重新踩坑。
   -->
   <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.429 · 遮罩整体 Teleport 到 body，fixed 的包含块不再由祖先决定（一处修好五类浮层） -->
+  <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 支持常驻挂载 + 关闭前拦截：
+       *   visible=false 只隐藏（v-show）不卸载插槽 → 工具浮层收起后表单状态/面板实例仍在；
+       *   beforeClose 返回 false 可拦下关闭（未保存改动确认），双击遮罩与点 × 走同一条拦截路径。 -->
   <Teleport to="body">
     <div
       ref="rootEl"
+      v-show="visible"
       class="mask"
       :class="[maskClass, { 'is-leaving': leaving }]"
       @animationend="onAnimEnd"
@@ -75,9 +79,13 @@
  */
 import { ref, onMounted } from 'vue';
 
-defineProps({
+const props = defineProps({
   /** 'modal-mask'（弹窗）| 'sp-mask'（侧滑抽屉）。对应 base.css 里的两套遮罩样式 */
-  maskClass: { type: String, default: 'modal-mask' }
+  maskClass: { type: String, default: 'modal-mask' },
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · visible：false 时仅 display:none 隐藏（插槽常驻不卸载） */
+  visible: { type: Boolean, default: true },
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · beforeClose：可选异步守卫，返回 false 阻止关闭（默认不拦截） */
+  beforeClose: { type: Function, default: null }
 });
 const emit = defineEmits(['close']);
 
@@ -114,7 +122,14 @@ function finish() {
 }
 
 /** 请求关闭。重复调用直接忽略（见文件头「重复点击必须幂等」） */
-function requestClose() {
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 关闭前先 await beforeClose 守卫（未保存确认等），被拒则不播退场动画 */
+async function requestClose() {
+  if (finished || leaving.value) return;
+  if (typeof props.beforeClose === 'function') {
+    let allow;
+    try { allow = await props.beforeClose(); } catch (e) { allow = false; }
+    if (allow === false) return;
+  }
   if (finished || leaving.value) return;
   leaving.value = true;
   // 先挂 class 让动画起跑，再按实际时长排兜底定时器

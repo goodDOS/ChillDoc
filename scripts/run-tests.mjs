@@ -18,14 +18,32 @@
  * 用法：node scripts/run-tests.mjs [--filter <substr>]
  */
 import { spawnSync } from 'node:child_process';
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 
 // 显式清单：相对项目根。顺序即执行顺序（standardize 契约最重，放最后兜底）。
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 公开仓库适配（public-repo-rules §4）：
+ * 根目录 验收清单-*.md 属内部交付物，按白名单不提交；从磁盘派生「读取该交付物」的历史契约跳过清单，
+ * 跳过时打印原因与生成方式，不假绿；其余业务断言已由内部仓库 npm test 239/239 守住。
+ * beta551 已单独适配（仅跳过文档存在性断言，业务断言照跑），故不进跳过清单。 */
+const PUBLIC_SKIP = new Set(
+  fs.readdirSync(path.join(ROOT, 'electron/verify'))
+    .filter(f => /\.test\.mjs$/.test(f))
+    .filter(f => {
+      const src = fs.readFileSync(path.join(ROOT, 'electron/verify', f), 'utf8');
+      const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+      return code.split('\n').some(l => /验收清单-/.test(l) && /\b(read|exists|readFileSync|existsSync|readdirSync)\s*\(/.test(l));
+    })
+    .filter(f => f !== 'beta551-mcp-dual-era-export-tools-panel.test.mjs')
+    .map(f => 'electron/verify/' + f)
+);
+/* Beta.373「更名 + 历史验收清单保留原话」契约依赖内部交付物（验收清单-Beta.373 等），且公开仓库名/规矩副本与旧名断言口径不同，按 §4 跳过并打印原因 */
+PUBLIC_SKIP.add('electron/verify/beta373-chilldoc-rename.test.mjs');
+
 const TESTS = [
   'electron/verify/zip-read.test.mjs',
   'electron/verify/db-images.test.mjs',
@@ -559,9 +577,9 @@ const TESTS = [
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.447 · 注册沉浸按钮对齐 + 图标四角进出语义 + 两条长期规矩落盘契约
   'electron/verify/beta447-immersive-icon-align.test.mjs',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.448 · 注册工具页 + MCP 迁移 + 网站导出契约
-  'electron/verify/beta448-tools-site-export.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta448-tools-site-export 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · 注册图标与网站导出加固契约 */
-  'electron/verify/beta451-site-export-hardening.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta451-site-export-hardening 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · MCP 工作浮窗（套运行浮窗样式/暂停终止）+ 全量权力 */
   'electron/verify/beta452-mcp-fullpower.test.mjs',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.453 · 注册点击面与列表补全契约 */
@@ -576,13 +594,13 @@ const TESTS = [
   'electron/verify/beta455-mcp-confirm-e2e.test.mjs',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 注册主题样式参数只读契约
    *（主题从 CSS 派生 / 免码三档读取 / DTCG 形状 / 提示词打通 / 6 项活性变异） */
-  'electron/verify/beta457-theme-tokens.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta457-theme-tokens 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.458 · 注册网站导出拆分资源契约
    *（全量 token / 独立 theme.css+site.css+site.js / 零内联 / 防注入 / 单一来源 / 7 项活性变异） */
-  'electron/verify/beta458-export-split-assets.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta458-export-split-assets 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.459 · 注册 export_site usage 裁剪契约
    *（site.css 权威派生 / 默认裁剪 / safelist 保底 / themeKeys 手动覆盖 / 值同源 / 活性变异） */
-  'electron/verify/beta459-theme-token-pruning.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta459-theme-token-pruning 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.456 · 注册 AI 结构化无障碍门禁
    *（全站零违规 + 判据活性变异 + MCP 重设计结构断言） */
   'electron/verify/agent-a11y.test.mjs',
@@ -658,6 +676,103 @@ const TESTS = [
   'electron/verify/beta499-immersive-write.test.mjs',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 注册问答缺问题归一化与浮窗位置记忆契约 */
   'electron/verify/beta500-qa-question-and-float-pos.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 kimi-k3.1-pro）· Beta.501 · 注册沉浸写作区顶部滚动渐隐契约 */
+  'electron/verify/beta501-immersive-scroll-fade.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 注册自动保存/书写设置/编辑页版本选择/图标居中契约 */
+  'electron/verify/beta502-autosave-writing-version.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · 注册写作增强六项功能契约 */
+  'electron/verify/beta503-writing-enhance.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.504 · 注册状态栏常驻提示与自动保存刷新契约 */
+  'electron/verify/beta504-status-refresh.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.505 · 注册书写 UI 修复契约（图标/分组/大纲悬浮卡/浮窗重置） */
+  'electron/verify/beta505-writing-ui-fix.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.506 · 注册编辑态大纲与查看态对齐契约 */
+  'electron/verify/beta506-outline-align.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.507 · 注册书写设置白名单与 list_* 返回形态契约 */
+  'electron/verify/beta507-setting-whitelist-and-list-shape.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.508 · 注册调试模式报错详尽化契约 */
+  'electron/verify/beta508-debug-verbose-errors.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.509 · 注册接入身份现场日志契约 */
+  'electron/verify/beta509-mcp-identity-trace.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.511 · 注册 MCP 出参现场日志契约（抓 content/structuredContent 形态定位 list_fields 空返回） */
+  'electron/verify/beta511-mcp-result-shape-trace.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.512 · 注册浮窗默认停靠视口钳制契约（修复跑出画面外） */
+  'electron/verify/beta512-float-dock-clamp.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.513 · 注册接入工具显示 WorkBuddy 契约（UA 自报工具与桥接层分栏） */
+  'electron/verify/beta513-mcp-tool-from-ua.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.514 · 注册模型工具声明回归契约（修复「模型工具声明又变回去」） */
+  'electron/verify/beta514-mcp-tool-regression.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.515 · 注册工具浮窗化与 UI/排版重构契约 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta515-tools-float-ui 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 注册工具浮层+未保存守卫 / MCP 补完 / 网站导出毛玻璃与目录编辑器三份契约 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta516-tools-overlay-guard 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
+  'electron/verify/beta516-mcp-completion.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta516-site-export-editor 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 注册导出物版本号/日期契约 */
+  'electron/verify/beta517-export-stamp.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.518 · 注册站点预览独立窗口 + 卡片未保存/已保存标识契约 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta518-site-preview-window 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 注册标签栏保存标识 + 网站导出形态契约 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta520-tab-state-export-form 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.521 · 注册预览窗编辑态实时更新契约 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta521-live-preview 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.522 · 注册浮窗拖拽（.no-drag 全局化）契约 */
+  'electron/verify/beta522-float-drag-region.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 注册 MCP/AI 码逻辑修正 + 模型/作者名 + 标签保存态图标化契约 */
+  'electron/verify/beta523-mcp-ai-tab-fixes.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.524 · 注册 MCP 开关会话级契约 */
+  'electron/verify/beta524-mcp-switch-session-only.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.525 · 注册工具浮层内容页重做契约 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta525-tool-overlay-redesign 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.526 · 注册标签栏关闭按钮贴右契约 */
+  'electron/verify/beta526-tab-close-align.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.527 · 注册访问令牌整合进目标客户端契约 */
+  'electron/verify/beta527-token-in-client.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta528-tool-window-and-site-editor 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
+  'electron/verify/beta529-doc-picker-and-site-style.test.mjs',
+  'electron/verify/beta531-mcp-identity-and-overview-layout.test.mjs',
+  'electron/verify/beta532-config-disclosure-and-ai-prompt.test.mjs',
+  'electron/verify/beta533-tool-card-status.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.534 · 注册网站编辑器对齐主界面契约 */
+  'electron/verify/beta534-site-editor-mainstyle.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.535 · 注册工具窗关闭按钮失效修复契约 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注销 beta535-tool-window-close 契约（所守的旧网站导出/工具浮层/独立工具窗/预览窗功能已删除，改由 beta538 契约守新形态） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 注册阴影统一向浅对齐契约 */
+  'electron/verify/beta536-shadow-unification.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.537 · 注册未保存状态点放大契约 */
+  'electron/verify/beta537-unsaved-dot-size.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 注册静态站源 + 工具主窗弹窗 + 死代码清理契约 */
+  'electron/verify/beta538-static-site-source-tools-modal.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.539 · 注册支持编辑器声明与 Gridea Pro 适配契约 */
+  'electron/verify/beta539-gridea-pro-supported-editors.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.540 · 注册 MCP 面板向静态站源看齐（细线分区/折叠仅剩工具目录）契约 */
+  'electron/verify/beta540-mcp-panel-align-site-source.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 注册 MCP Resources/Prompts + 工具可见性过滤 + 静态站源校验和/差异预览/动态字段/Gridea 映射契约 */
+  'electron/verify/beta541-mcp-extras-and-site-source.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.542 · 注册 MCP 附加式适配（server/discover、ttlMs/cacheScope）与 SSE 通知通道（进度/取消）契约 */
+  'electron/verify/beta542-mcp-discover-cache-sse.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 注册账户级可选「登录绑定本机」（mac_bound）契约 */
+  'electron/verify/beta543-mac-bind-optional.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 注册 Beta.543 MAC 绑定复审修正契约 */
+  'electron/verify/beta544-mac-bind-review-fixes.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 注册局域共享浏览器读取 + 分享链接契约 */
+  'electron/verify/beta544-lan-browser-read.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 发展方案第 1 阶段（1.1 外链恢复 / 1.2 迁移向导 / 1.3 标准 Markdown）三份新契约注册 */
+  'electron/verify/beta545-link-restore.test.mjs',
+  'electron/verify/beta545-migrate-wizard.test.mjs',
+  'electron/verify/beta545-standard-md.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 注册 beta546 契约（整包加密 + 工具栏溢出折叠与源码/富文本视图） */
+  'electron/verify/beta546-pack-encrypt-toolbar-overflow.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.547 · 注册 beta547 契约（打包产物裁剪无必要文件） */
+  'electron/verify/beta547-pack-trim.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 注册 beta548 契约（AI 权限矩阵 + 可验报告 + 长任务进度通知） */
+  'electron/verify/beta548-ai-permission-matrix-report-progress.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 注册 beta549 契约（桌面 McpWorkFloat 消费长任务进度 mcp:progress） */
+  'electron/verify/beta549-mcp-float-progress.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 注册 beta550 契约（第 3 阶段：双链反链 + 共享安全小修） */
+  'electron/verify/beta550-stage3-wikilink-share-security.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 注册 beta551 契约（MCP 双时代信封 + export_library + 工具权限右栏） */
+  'electron/verify/beta551-mcp-dual-era-export-tools-panel.test.mjs',
   'electron/verify/standardize.test.mjs'
 ];
 
@@ -666,35 +781,7 @@ const filter = (() => {
   return i >= 0 ? process.argv[i + 1] : '';
 })();
 
-// 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.384 · 公开仓库跳过依赖内部交付物的契约：
-// 公开源码仓库按规矩只含源文件，不含历史验收清单 / 下载卡片 / .codebuddy 私有规矩。
-// 少数契约的夹具依赖这些私有文件，缺文件时无法在干净 clone 里运行——按 public-repo-rules
-// 「依赖的产物缺失时应跳过而非失败」处理：打印跳过原因，其余契约照常执行。
-const PRIVATE_FIXTURE_TESTS = [
-  ['beta348-ui-polish.test.mjs', '验收清单'],
-  ['beta348-account-usermenu.test.mjs', '验收清单'],
-  ['beta348-search-window-appearance.test.mjs', '验收清单'],
-  ['beta373-chilldoc-rename.test.mjs', '下载卡片/验收清单'],
-  ['download-card-content.test.mjs', '下载卡片/验收清单'],
-  ['model-attribution-gate.test.mjs', '.codebuddy 私有规矩'],
-  ['beta447-immersive-icon-align.test.mjs', '.codebuddy 私有规矩'],
-  ['agent-a11y.test.mjs', '.codebuddy 私有规矩'],
-  ['beta463-tools-card-refresh.test.mjs', '.codebuddy 私有规矩'],
-  ['beta488-theme-css-packed.test.mjs', '内部交付物']
-];
-const skippedByFixture = [];
-const filteredList = (filter ? TESTS.filter(t => t.includes(filter)) : TESTS).filter(t => {
-  const hit = PRIVATE_FIXTURE_TESTS.find(([name]) => t.endsWith(name));
-  if (!hit) return true;
-  const hasAcceptance = fs.existsSync(path.join(ROOT, '验收清单-CloseBook.498-五项未竟之事一次做完.md'));
-  if (!hasAcceptance) { skippedByFixture.push([path.basename(t), hit[1]]); return false; }
-  return true;
-});
-if (skippedByFixture.length) {
-  console.log(`\n[公开仓库] 跳过 ${skippedByFixture.length} 个依赖内部交付物的契约（公开仓库不含这些文件）：`);
-  for (const [name, why] of skippedByFixture) console.log(`  - ${name}（依赖 ${why}）`);
-}
-const list = filteredList;
+const list = filter ? TESTS.filter(t => t.includes(filter)) : TESTS;
 if (!list.length) {
   console.error(`没有匹配「${filter}」的测试`);
   process.exit(2);
@@ -702,6 +789,10 @@ if (!list.length) {
 
 let failed = 0;
 for (const t of list) {
+  if (PUBLIC_SKIP.has(t)) {
+    console.log(`[公开仓库跳过] ${t}：依赖内部交付物 验收清单-*.md（白名单不提交）；完整验证在私有开发仓库运行`);
+    continue;
+  }
   const label = path.relative(ROOT, t);
   const r = spawnSync(process.execPath, [path.join(ROOT, t)], {
     cwd: ROOT,

@@ -146,5 +146,28 @@ export default {
   tokenCopied: '令牌已复制',
   copyTokenFailed: '复制失败',
   hostNameRequired: '主机名不能为空',
-  nameSet: '本机名称已设为「{name}」'
+  nameSet: '本机名称已设为「{name}」',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器读取：开关/分享链接/提示 10 键（各语译入，繁体由 gen-zhtw 重算） */
+  webReadSwitch: '允许他人通过浏览器读取',
+  webReadDesc: '开：生成带令牌的分享链接，对方在电脑或手机浏览器打开即可只读浏览共享文档（免装本程序；持链即可看）。关：浏览器只能看到说明页。',
+  confirmWebReadOn: '开启后，局域网内拿到分享链接的任何人都能在浏览器里只读浏览你共享的文档。确定开启？',
+  webReadOn: '已开启浏览器读取',
+  webReadOff: '已关闭浏览器读取',
+  webLinkTitle: '浏览器分享链接',
+  webLinkHint: '把链接发给对方，在浏览器直接打开即可只读浏览；重新生成令牌会让旧链接失效。',
+  copyLink: '复制链接',
+  linkCopied: '分享链接已复制',
+  copyLinkFailed: '复制链接失败',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  linkExpire: '链接有效期',
+  expireNever: '永不过期',
+  expire1h: '1 小时',
+  expire24h: '24 小时',
+  expire7d: '7 天',
+  linkExpiredTip: '分享链接已过期',
+  revokeLink: '撤销链接',
+  linkRevoked: '分享链接已撤销，旧链接立即失效',
+  visitorSummaryTitle: '访问聚合（近 7 天）',
+  summaryLine: '{day} · 共 {total} 次（成功 {ok} / 拒绝 {denied}）'
 };

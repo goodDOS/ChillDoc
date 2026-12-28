@@ -1,12 +1,12 @@
 # ChillDoc
 
-> 单机文档管理软件（Windows 桌面端）· `0.9.0-Beta.384`
+> 单机文档管理软件（Windows 桌面端）· `0.9.0-Beta.391`
 >
 > Electron 30 + Vue 3 · 分区/分类两级归档 · 全局标签 · 自定义字段 · 富文本编辑 · 文档包导入导出 · 全文搜索 · 版本历史 · 回收站 · 操作审计链 · AES-256-GCM 透明加密 · 局域只读共享 · 本地 MCP 接口 · 9 套主题 · 12 种语言
 
 **数据全部存在本机，不联网、不上传、不依赖任何服务端。**
 
-公开源码仓库：<https://github.com/goodDOS/ChillDoc>（只含源文件，可 clone 后直接开发；`npm install && npm test && npm run build` 全绿）
+公开源码仓库：<https://github.com/goodDOS/ChillDoc>（只含源文件，开发中改动先落私有仓库 goodDOS/ArchiveStudio）
 
 ---
 
@@ -55,7 +55,7 @@
 
 ### 编辑
 
-- 富文本编辑器（Tiptap 3 / ProseMirror），工具栏按主流文字工具（Word / WPS）分组排列：撤销 / 重做、字号（显示当前字号、可自定义像素值）、加粗、斜体、下划线、删除线、上下标、文字颜色、背景高亮、标题层级、段落、有序 / 无序列表、引用、代码块、水平线、对齐方式、插入表情符号 / 图片、清除格式。**不支持插入链接**（Beta.328 起从 schema 层移除）
+- 富文本编辑器（Tiptap 3 / ProseMirror），工具栏按主流文字工具分组排列：撤销 / 重做、标题层级、加粗、斜体、删除线、无序 / 有序列表、引用、行内代码、代码块、水平线、任务列表、插入/编辑链接、表情符号、表格、图片、清除格式；**放不下的工具自动折叠进末尾「更多」三点浮层**（单行不换行不横滚，点选执行、Esc/点外关闭；沉浸态全显）；折叠按钮右侧可切换**富文本 / 源码视图**（源码态可直接编辑 HTML，切回经白名单净化复校）
 - **图片以 base64 直接内联进正文**，不产生散落附件，导出与备份时图片随内容一起走
 - 同页编辑：查看与编辑在同一页面切换，不弹新窗口
 - 草稿箱与模板：未写完的可存草稿，常用结构可存模板；两者都收在「另存为」下拉里，主按钮仍是「保存」
@@ -68,15 +68,17 @@
 
 - **文档包**（`.chilldocpack`）：自描述导入导出格式（v3），含图片与字段，用于整批迁移
 - 导入字段查重合并向导：三步走完「选文件 → 字段策略 → 进度与结果」
-- 导出为 Markdown / PDF，或导出文档包
-- 数据库整库备份与恢复（zip）
+- 导出为 Markdown / PDF / **标准 Markdown**（每篇一个 `.md`：front matter 带标题/日期/分区/分类/标签/作者/自定义字段，图片落 `assets/` 相对路径，Obsidian / Hugo 可直接读），或导出文档包
+- 数据库整库备份与恢复（zip）：设置口令后**整包 AES-256-GCM 加密**（数据与文件名均不可读，恢复时须输入同一口令）；留空则仅做完整性校验（防损坏、不防读取）
+- **换机迁移向导**（设置 → 数据与储存，或登录门「导入已有数据（换机迁移）」）：导出迁移包必须设置口令（≥8 位），整包 AES-256-GCM 加密（数据根 + checksums + 清单全部封进 `payload.enc`，外层只留不含账户名的 `migration.json` 信封）/ 导入迁移包须输入同一口令（口令不落盘；不认识的包版本显式拒绝）
+- **正文外链**：编辑态/查看态/导出/局域共享阅读页均可点，仅允许 `http` / `https` / `mailto`（`javascript:` / `data:` 被剥），外链带 `rel="noopener noreferrer"` 并由系统浏览器打开
 - 数据库存储路径可自定义并一键迁移，原目录保留作备份
 
 ### 安全
 
 - **AES-256-GCM 数据库透明加密**：启用后整个库文件为密文，口令经 scrypt 派生密钥，**口令不落盘**
 - L1 + L2 双层完整性校验：`archive.db.sig` 记录 SHA-256 与 Ed25519 签名，附 CRC32
-- 用户注册随机分配 ID，绑定本机物理地址（MAC），换机器无法登录
+- 用户注册随机分配 ID；**登录绑定本机（MAC）为账户级可选开关**（默认开启，与旧版一致）：在「设置 → 账户与设备绑定」里验证当前密码后可关闭，关闭后换机凭登录密码即可进入；删除/清空等破坏性操作的操作码验证不受影响
 - 每次启动必须登录；多用户时进入用户选择页，不自动预选
 - **三类凭据严格分离**，合并任意两个都会出安全问题：
 
@@ -95,8 +97,10 @@
 ### 本地接口（MCP，供 AI 客户端读写）
 
 - 只监听 `127.0.0.1`，必须携带 Bearer 令牌；程序退出即关闭；token 与配置按**账户目录隔离**，切换账户后各自恢复
-- 默认**只读**：13 个工具（搜索、读文档、列文档、列分区、列标签、列字段、列回收站、列版本、列便签、列提醒、主题 token、统计、UI 控件清单）
-- 可选开放**写能力**：在「设置 → 数据加密 → AI 专用操作码」生成一枚**独立的** AI 码（与人工操作码分列存储），并打开授权开关。凭码可用的写工具包括 `save_post`（新建）、`update_post`（修改，会覆盖正文）、`export_site`（导出站点），以及 `delete_post` / `purge_post` / `restore_post` / `restore_version` / `merge_post` 等
+- 默认**只读**：14 个工具（搜索、读文档、列文档、列分区、列标签、列字段、列回收站、列版本、列便签、列提醒、主题 token、统计、UI 控件清单、整库体检 `check_archive`、整库标准 Markdown 清单 `export_library` 等只读长任务）
+- **双时代信封**：同端点兼容旧代 `initialize` 握手（2025-03-26）与现代无状态请求（2026-07-28+），现代请求经 `MCP-Protocol-Version` / `Mcp-Method` / `Mcp-Name` 与 `_meta.clientCapabilities` 校验，结果统一补 `resultType:'complete'`；长任务经 SSE 推送 `notifications/progress`
+- **AI 权限矩阵与工具总览**：设置页可按读/写/删与分区/字段配置生效权限，MCP 工具面板右栏实时列出全部 36 个 AI 工具及当前允许/拒绝/需确认票状态
+- 可选开放**写能力**：在「设置 → 数据加密 → AI 专用操作码」生成一枚**独立的** AI 码（与人工操作码分列存储），并打开授权开关。凭码可用的写工具包括 `save_post`（新建）、`update_post`（修改，会覆盖正文）以及 `delete_post` / `purge_post` / `restore_post` / `restore_version` / `merge_post` 等
 - **两类写操作门槛不同**：新建 / 修改 / 导出只需 AI 码；**删除 / 清空 / 改分类标签字段等 8 类破坏性操作**除 AI 码外还须用户在浮窗点确认、拿到一次性 `confirm_token`（重放必失败）。白名单在 `electron/services/ai-write.js` 的 `ALLOWED`，删除类另由 `NEEDS_CODE` 约束，均为白名单制，新增能力默认不放行
 - **AI 不能做的事**：不能关闭 / 切换数据库，不能绕过删除确认票；全权调试模式仅本地生效，不对外开放
 - 每次凭码写入单独记审计（含删除被拦下 / 已确认），可与人工操作逐条区分
@@ -110,7 +114,8 @@
 
 ### 局域网共享
 
-- 同网段内可开启**只读**共享：其他设备用浏览器访问，浏览共享副本库
+- 同网段内可开启**只读**共享：局域网客户端访问共享副本库（默认浏览器访问只显示说明页）；在「我的共享」打开「**允许他人通过浏览器读取**」后生成带令牌的分享链接（`http://<ip>:<port>/?token=<tk>`），对方电脑或手机浏览器打开即可只读浏览（分区/搜索/分页/详情）
+- 分享链接含访问令牌，转发即分享；令牌轮换后旧链接全部失效；关闭该开关立即回到说明页
 - 共享服务只连 `share.db` **副本库**，绝不连主库 `archive.db`，也不暴露用户表与密码
 - 唯一写入口是 `POST /api/copy-report`（上报访问情况）
 - 关闭共享后立即清空共享状态与已拉取的共享数据
@@ -159,10 +164,12 @@ set ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
 | `npm run seed`             | 灌入演示数据（`electron . --seed`）                             |
 | `npm run shot`             | 截图模式（`electron . --shot`）                                 |
 | `npm run lint`             | ESLint，要求 0 warning                                          |
-| `npm test`                 | 编排执行全部契约测试（当前 193 个测试文件、约 1583 条断言）      |
+| `npm test`                 | 编排执行 239 项契约（公开版按 §4 跳过依赖内部验收清单的历史契约；`standardize` 1583 条断言） |
 | `npm run test:standardize` | 只跑规范与契约测试（i18n 同步、繁体字形、图标、无障碍、主题）   |
 | `npm run format`           | Prettier 格式化全仓                                             |
 | `npm run format:check`     | 只检查格式，不改文件                                            |
+| `npm run check:gap` / `check:img-fit` / `check:save-group` | 卡片间距、图片自适应、保存按钮分组检查 |
+| `npm run i18n:sync:dry` / `i18n:sync` | 繁体从简体机械转字形预演 / 落盘（`gen-zhtw.mjs`） |
 | `npm run pack`             | 打包为 Windows 免安装 zip，**版本号自动递增**，并复制进产物空间 |
 | `npm run dist`             | 构建 + `electron-builder --win` 打 NSIS 安装包                  |
 
@@ -197,10 +204,10 @@ ChillDoc/
 │   ├── main.js                  应用生命周期入口
 │   ├── window.js                窗口创建、无边框、托盘窗口、CSP
 │   ├── preload.js               contextBridge 白名单（渲染层唯一出入口）
-│   ├── ipc.js / ipc/<域>.js     IPC 通道注册，按业务域拆分（26 个域文件）
+│   ├── ipc.js / ipc/<域>.js     IPC 通道注册，按业务域拆分（29 个域文件）
 │   ├── db.js / db/              数据表与业务方法
 │   ├── keystore.js              数据目录指针与切换（reloadDataDir 唯一入口）
-│   ├── services/                主进程能力：加密、文档包、局域共享、日志、时间格式、MCP 客户端配置、AI 写入闸…（49 个模块）
+│   ├── services/                主进程能力：加密、文档包、局域共享、日志、时间格式、MCP 客户端配置、AI 写入闸…（57 个模块）
 │   └── verify/                  静态契约测试（不启 Electron，读源码断言）
 │
 ├── src/                         渲染进程
@@ -312,12 +319,27 @@ node scripts/gen-icons.mjs
 产物空间例（假设仓库 clone 在 `~/dev/ChillDoc`）：
 
 ```
-~/dev/ChillDoc-win-unpacked-0.9.0-Beta.384.zip
-~/dev/下载卡片-Beta.384.html
+~/dev/ChillDoc-win-unpacked-0.9.0-Beta.390.zip
+~/dev/下载卡片-Beta.390.html
 ```
 
 > 下载卡片用相对链接引用同目录 zip，**必须与 zip 同处产物空间**，否则会出现「卡片在、点下载 404」。
 > 这条约定由 `electron/verify/pack-dist-space.test.mjs` 自动校验，接入 `npm test`。
+
+### 产物裁剪规矩（Beta.547 起）
+
+打包只装**运行时必需文件**，按 electron-builder 官方 [Application Contents](https://www.electron.build/docs/contents/) 的 `files` 白名单 / `asarUnpack` / `electronLanguages` 三项配置执行，不靠打包后手工删文件：
+
+| 裁剪项 | 规矩 |
+| --- | --- |
+| `build.files` | 只纳入 `electron/**/*`、`dist/**/*`、`shared/**/*`、`src/styles/themes.css`、`package.json`；排除 `electron/verify/**`、sourcemap、依赖文档与 `sql.js` 的 debug / asm / worker / zip 变体（仅保留 `sql-wasm.js`、`sql-wasm.wasm`、`package.json`、`LICENSE`） |
+| `asarUnpack` | 仅解包 `node_modules/sql.js/dist/sql-wasm.wasm`（`resolveWasm()` + `wasmBinary` 从归档外读）；不再整包解出 `sql.js` |
+| `electronLanguages` | 仅保留 `zh-CN`、`zh-TW`、`en-US` 三个 Chromium 原生语言包；应用 12 语由 asar 内的 i18n 提供，不依赖 `locales/*.pak` |
+| 不裁 | `LICENSE` / `LICENSES.chromium.html`（许可合规）、Chromium 运行时 DLL 与资源、三层防篡改（asar 头哈希 + unpacked 签名清单 + fuses） |
+
+该规矩由 `electron/verify/beta547-pack-trim.test.mjs` 用真实的 minimatch 顺序语义校验「必需文件一个不少、无必要文件一个不进」，接入 `npm test`；裁错必需文件（如 wasm 或主入口）会直接报红。
+
+> 完整操作步骤、打包后核验命令与「不要把 asar 文件提取到仓库目录」的踩坑说明见 [docs/打包流程.md](docs/打包流程.md)。
 
 ---
 
@@ -372,7 +394,7 @@ A：不能。局域共享是**只读**的，读的也是副本库 `share.db`。
 A：不是 FTS5 倒排索引，是对「标题 + 正文纯文本层 + 字段值 + 作者名」做 `LIKE` 子串匹配。几万条量级流畅。
 
 **Q：数据能导出迁移吗？**
-A：能。导出为 `.chilldocpack`（含图片与字段）、Markdown、PDF，或在设置里整库备份。
+A：能。导出为 `.chilldocpack`（含图片与字段）、Markdown、标准 Markdown（Obsidian/Hugo 可读）、PDF，或在设置里整库备份，或走「换机迁移向导」把整库连同设置/主题/语言一起搬到新机。
 
 ---
 

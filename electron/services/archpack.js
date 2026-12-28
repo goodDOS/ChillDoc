@@ -20,7 +20,7 @@ const zipRead = require('./zip-read');
 const i18n = require('../i18n');
 const releaseSign = require('./release-sign');
 const packProtect = require('./pack-protect');
-const { APP_NAME } = require('./appinfo');
+const { APP_NAME, appVersion } = require('./appinfo');
 
 const MAGIC = 'CHILLDOC-PACK';
 const VERSION = 3;
@@ -99,7 +99,8 @@ function packFromPosts(db, posts, pass) {
     magic: MAGIC,
     version: VERSION,
     // 应用名走单一数据源（services/appinfo），避免更名时此处漏改
-    app: { name: APP_NAME },
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 文档包 manifest 带程序版本号（app.version），导入方可识别来源版本 */
+    app: { name: APP_NAME, version: appVersion() },
     format: 'zip-inline',
     // 来源标识块：供导入方「甄别」文档包出处（指纹由来由公钥派生，非防伪证明）
     pack: {

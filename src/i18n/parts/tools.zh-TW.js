@@ -1,25 +1,28 @@
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：删除死键 mcpConfirmDenied（全仓零引用） */
 /** 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.448 · 工具域（tools）12 语，新建 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 索引追溯：静态站源改版（删旧死键；新增/更名键由 gen-zhtw 从简体机械转写补入） */
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：新增静态站源差异摘要 + Gridea 附加菜单文案 3 键；值逐语写入，繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.539 · 索引追溯：新增目标编辑器声明 4 键（targetEditor/targetSveltia/targetGridea/targetHint）；值由脚本写入，不逐条标注 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 索引追溯：静态站源改版（删旧网站导出/皮肤/预览窗/目录编辑器死键，更名 siteSourceTitle/siteSourceDesc，新增预览与弹窗键；值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.534 · 索引追溯：删除 applySkin（套用程序皮肤开关取消，重复项：主题下拉已表意） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.529 · 索引追溯：文档选择浮层与树搜索新增 3 键 exportScopeAll/docSearchPlaceholder/docSearchEmpty（值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 索引追溯：网站导出编辑器（方案门/返回方案列表/实时预览提示）新增 6 键 seGateDesc/planOpen/newPlan/newPlanDesc/backToPlans/previewHint（值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 索引追溯：导出形态（对接外部静态网站编辑器）新增 6 键（值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.518 · 索引追溯：站点预览独立窗口 + 工具卡片「未保存/已保存」标识新增 11 键（值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 索引追溯：工具浮层/工具补完/网站导出新增键（值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.515 · 索引追溯：工具浮窗化新增 floatOpen/floatOpened/floatHint/siteConfigTitle 四键（值由脚本写入，不逐条标注） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.483 · 索引追溯：浮窗标题 mcpFloatTitle 改「MCP连接器」，由本行索引承载。 */
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.480 · 批量补 12 语「MCP 浮窗刷新/跟随」五条文案（mcpLoading/mcpReloadedLog/mcpFollowOn/mcpFollowOff/mcpFloatFoot）；值由脚本按语言逐条写入，追溯由本索引承载，不逐条标注。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.480 · 批量补「MCP 浮窗刷新/跟随」五条文案（mcpLoading/mcpReloadedLog/mcpFollowOn/mcpFollowOff/mcpFloatFoot）：值由脚本按语言逐条写入，追溯由本索引行承载，不逐条标注。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.454 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.456 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
-  pageDesc: '集中管理擴展能力：AI 接入接口與文檔導出工具。',
+  pageDesc: '集中管理擴展能力：MCP 本地接口與靜態站源；點擊卡片在彈窗中打開。',
   mcpTitle: '本地接口（MCP）',
-  siteExportTitle: '網站導出',
-  siteExportDesc: '按極優網站標準把文檔結構導出為完整靜態網站，可套用程序皮膚。',
   scopeLabel: '導出範圍',
-  scopeAll: '整個文檔庫',
-  scopeIds: '選中的文檔',
-  scopeOne: '單篇文檔',
   pickDocs: '選擇要導出的文檔',
   noDocs: '沒有可導出的文檔',
-  skinLabel: '皮膚與配色',
-  applySkin: '套用程序皮膚',
-  themeLabel: '站點主題',
-  themeCurrent: '跟隨當前程序',
   siteSettings: '站點信息',
   siteTitle: '站點標題',
   siteDesc: '站點描述',
@@ -28,15 +31,6 @@ export default {
   withCats: '按分類分組導航',
   showMeta: '顯示元信息',
   perPage: '每頁篇數',
-  seoStats: 'SEO 與統計',
-  favicon: '網站圖標（URL）',
-  domain: '站點域名（canonical）',
-  analytics: '統計腳本（可選）',
-  customHead: '自定義 head 代碼',
-  typography: '主題色與字體',
-  accent: '主題色',
-  fontBody: '正文字體',
-  fontHeading: '標題字體',
   plans: '導出方案',
   savePlan: '保存方案',
   loadPlan: '載入方案',
@@ -45,20 +39,19 @@ export default {
   planSaved: '方案已保存',
   planLoaded: '方案已載入，可繼續編輯',
   noPlans: '還沒有保存的方案',
-  exportBtn: '導出網站',
+  exportBtn: '導出靜態站源',
   exporting: '正在導出…',
-  exportDone: '網站已導出到：{dir}',
+  exportDone: '靜態站源已導出到：{dir}',
   chooseDir: '選擇保存位置',
   exportFail: '導出失敗',
   siteSkip: '跳轉到正文',
   siteUncategorized: '未分類',
   siteFooter: '由 ChillDoc 生成',
-  standardNote: '按極優網站標準生成：語義化 HTML、SEO meta、圖片懶加載與寬高、內聯關鍵 CSS、響應式布局。',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 网站导出交接提示词文案
-  promptTitle: '總設置提示詞',
-  promptDesc: '把當前所有設置生成一份交接提示詞，交給 MCP/AI 按同一套標準導出網站；人機思路一致，便於後續繼續修改。',
+  promptTitle: '靜態站源交接提示詞',
+  promptDesc: '把當前設置與文檔清單生成一份交接提示詞，交給 AI 或靜態網站生成器按內容源建站；ChillDoc 不渲染頁面。',
   promptGen: '生成提示詞',
-  promptGenDone: '提示詞已生成，可複製交給 MCP',
+  promptGenDone: '提示詞已生成，可複製交給 AI',
   promptCopy: '複製',
   promptSave: '保存為 .md',
   promptCopied: '提示詞已複製',
@@ -89,7 +82,6 @@ export default {
   mcpConfirmNeed: '沒有確認，什麼都不會被刪除。',
   mcpConfirmOk: '允許刪除',
   mcpConfirmDeny: '拒絕',
-  mcpConfirmDenied: '已拒絕，未刪除任何內容',
   mcpConfirmLog: '用戶已確認：MCP 的 {tool} 請求被允許',
   mcpConfirmDenyLog: '用戶已拒絕：MCP 的 {tool} 請求被攔下',
   mcpTargetGone: '（對象已不存在，或已被刪除）',
@@ -117,14 +109,11 @@ export default {
   selectedCount: '已選 {n} 項',
   docTreeTitle: '文檔树',
   untitled: '未命名',
-  backToTools: '返回工具頁',
-  cardConfigure: '配置',
   cardMcpDesc: 'MCP 接口，供 AI 客戶端接入調用軟件能力。',
   cardMcpTitle: 'MCP 本地接口',
   cardPlansNone: '暫無方案',
   cardPlansReady: '方案就緒',
   cardStatusLoading: '加載中…',
-  detailTitle: '詳情',
   navCategory: '按分類',
   navFlat: '平铺',
   navMode: '導航模式',
@@ -134,4 +123,55 @@ export default {
   tagArchive: '標籤歸檔',
   treeCollapse: '折疊',
   treeExpand: '展開',
+  siteConfigTitle: '導出設置',
+  confirmDiscard: '有未保存的改動，確定放棄並關閉嗎？',
+  exportingProgress: '正在導出 {done}/{total} 個文件',
+  exportCancelling: '正在取消…',
+  exportCancelled: '已取消導出',
+  exportResultTitle: '導出結果',
+  exportResultSummary: '已導出 {count} 篇文檔，共 {files} 個文件',
+  exportResultRemoved: '清理舊文件 {removed} 個',
+  openDir: '打開導出目錄',
+  openDirFailed: '打開導出目錄失敗',
+  previewFailed: '生成導出源預覽失敗',
+  includeDrafts: '包含草稿與模板',
+  includeDraftsHint: '默認只導出已發布文檔；勾選後才包含草稿與模板。',
+  deletePlanConfirm: '確定刪除導出方案「{name}」嗎？',
+  exportResultStamp: '識別戳：ChillDoc v{ver} · {date}',
+  cardUnsaved: '未保存',
+  cardSaved: '已保存',
+  previewGenerating: '正在生成預覽…',
+  previewHint: '右側為實時預覽（編輯即刷新，不寫入磁盤）',
+  exportScopeAll: '全部文檔',
+  docSearchPlaceholder: '搜索文檔標題、分區或分類',
+  docSearchEmpty: '沒有匹配的文檔',
+  siteSourceTitle: '靜態站源',
+  siteSourceDesc: '把文檔整理為靜態網站編輯器可直接編輯的內容源（Markdown + frontmatter），頁面渲染交給專業靜態網站工具。',
+  openTool: '打開工具',
+  cancelExport: '取消導出',
+  noOutDir: '未選擇輸出目錄',
+  planLoadFail: '載入方案失敗',
+  planDeleted: '方案已刪除',
+  previewSourceTitle: '導出源預覽',
+  previewSourceMeta: '{count} 篇文檔 · {files} 個文件',
+  previewEmpty: '還沒有可預覽的內容',
+  previewBinary: '二進制文件（圖片），不展示文本內容',
+  previewTruncated: '內容較長，僅展示開頭部分',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.539 · 索引追溯：新增目标编辑器声明 4 键（targetEditor/targetSveltia/targetGridea/targetHint）；值由脚本写入，不逐条标注 */
+  targetEditor: "目標編輯器",
+  targetSveltia: "Sveltia / Decap CMS（通用內容源）",
+  targetGridea: "Gridea Pro（靜態博客客戶端）",
+  targetHint: "聲明支持 Sveltia CMS、Decap CMS、Gridea Pro 及 Hugo/Astro/VitePress/Eleventy 等生成器；切換後導出源布局與交接提示詞同步變化。",
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 静态站源差异摘要 + Gridea 附加菜单 */
+  diffSummary: '變化預覽：新增 {added} · 修改 {changed} · 不變 {same} · 清理 {removed}',
+  grideaMenus: '附加菜單（每行「名稱|鏈接」）',
+  grideaMenusHint: '僅 Gridea Pro 目標：追加項寫入 config/menus.json，基础導航（Home / Archives / Tags）始終保留。',
+  mcpTaskProgress: '長任務進度',
+  mcpTaskChecking: '整庫體檢中：{done}/{total}',
+  mcpTaskDone: '已完成：{tool}',
+  mcpTaskFailed: '失敗：{tool}',
+  mcpTaskDoneToast: '長任務完成：{tool}',
+  mcpTaskDoneLog: '長任務 {tool} 已完成',
+  mcpTaskFailedLog: '長任務 {tool} 已結束但失敗'
 };

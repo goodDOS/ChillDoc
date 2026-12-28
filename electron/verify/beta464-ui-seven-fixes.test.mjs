@@ -34,7 +34,8 @@ const tools = read('src/pages/ToolsPage.vue');
 const apiSec = read('src/components/settings/ApiSection.vue');
 const mcpFloat = read('src/components/McpWorkFloat.vue');
 const floatShell = read('src/components/FloatShell.vue');
-const sitePanel = read('src/components/tools/SiteExportPanel.vue');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 面板文件由 SiteExportPanel 改为静态站源 SiteSourcePanel（旧工具已删除） */
+const sitePanel = read('src/components/tools/SiteSourcePanel.vue');
 const writeChannel = read('electron/services/write-channel.js');
 const cn = read('src/i18n/parts/common.zh-CN.js');
 const sysCn = read('electron/i18n/parts/sys.zh-CN.js');
@@ -107,18 +108,16 @@ section('5. 工具页卡片：WorkBuddy 连接器风格（平铺入口，非折�
   ok(/status|badge/.test(tools), '卡片仍显示工具状态');
 }
 
-section('6. 网站导出精简：去除重复栏与多余栏');
+section('6. 静态站源面板精简：保留站点结构与方案管理，去除皮肤/高级外观等旧栏');
 {
   const tpl = sitePanel.slice(0, sitePanel.indexOf('<script setup>'));
-  /* 去除「选中的文档/单篇文档」scope 选择 + 文档勾选列表 */
-  ok(!/name="se-scope"/.test(tpl), '★★ 去除 scope 单选（选中的文档/单篇文档）');
-  ok(!/se-docs/.test(tpl), '★★ 去除文档勾选列表（无结构树）');
-  /* 去除「主题色与字体」栏 */
-  ok(!/tools\.typography/.test(tpl), '★★ 去除「主题色与字体」栏标题');
-  ok(!/cfg\.fontBody|cfg\.fontHeading|cfg\.accent/.test(tpl), '★★ 去除字体/主题色输入');
-  /* 保留站点结构与方案管理 */
-  ok(/tools\.structure/.test(tpl), '保留「站点结构」栏');
-  ok(/tools\.plans/.test(tpl), '保留方案管理');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 旧「网站导出」的 scope 单选/主题色与字体/皮肤/毛玻璃等栏随功能一并移除，
+   *   改为断言静态站源的核心设置仍在（文档范围 DocPicker、站点信息、站点结构、方案管理、导出源预览）。 */
+  ok(!/tools\.skinLabel|tools\.typography|tools\.appearanceAdvanced|useSkin/.test(tpl), '★★ 皮肤与高级外观栏已移除（静态站源不渲染站点）');
+  ok(/<DocPicker\b/.test(tpl), '文档范围走 DocPicker 选择');
+  ok(/tools\.siteSettings/.test(tpl) && /tools\.structure/.test(tpl), '保留站点信息与站点结构栏');
+  ok(/tools\.savePlan/.test(tpl) && /tools\.deletePlan/.test(tpl), '保留方案管理（保存/删除方案）');
+  ok(/tools\.previewSourceTitle/.test(tpl), '新形态：右侧导出源实时预览');
 }
 
 section('7. MCP 全权调试开关已删除（Beta.471：能力并入 AI 测试账户）');

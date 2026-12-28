@@ -23,10 +23,13 @@ const { registerAudit } = require('./ipc/audit');
 const { registerPack } = require('./ipc/pack');
 const { registerExports } = require('./ipc/exports');
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.448 · 网站导出 IPC */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 网站导出 IPC 保留（改为静态站源）；工具独立窗口 IPC 域已删（工具改主窗内弹窗） */
 const { registerSiteExport } = require('./ipc/site-export');
 const { registerMedia } = require('./ipc/media');
 const { registerStorage } = require('./ipc/storage');
 const { registerBackup } = require('./ipc/backup');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导 IPC 域 */
+const { registerMigrate } = require('./ipc/migrate');
 const { registerCleanup } = require('./ipc/cleanup');
 const { registerSecurity } = require('./ipc/security');
 const { registerRunlog } = require('./ipc/runlog');
@@ -40,6 +43,10 @@ const { registerGuide } = require('./ipc/guide');
 const { registerApi } = require('./ipc/api');
 const { registerOpcode } = require('./ipc/opcode');
 const { registerAiCode } = require('./ipc/aicode');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · AI 权限矩阵 IPC 域（发展方案 2.1） */
+const { registerPermission } = require('./ipc/permission');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · AI 操作报告 IPC 域（发展方案 2.2） */
+const { registerAiReport } = require('./ipc/ai-report');
 
 function registerIpc() {
   registerBoot();
@@ -56,6 +63,8 @@ function registerIpc() {
   registerMedia();
   registerStorage();
   registerBackup();
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 注册换机迁移向导 */
+  registerMigrate();
   registerCleanup();
   registerSecurity();
   registerRunlog();
@@ -69,6 +78,9 @@ function registerIpc() {
   registerApi();
   registerOpcode();
   registerAiCode();
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 注册 AI 权限矩阵（2.1）与 AI 操作报告（2.2）IPC 域 */
+  registerPermission();
+  registerAiReport();
 }
 
 module.exports = { registerIpc, lanStartIfEnabled: startIfEnabled, lanAutoSync: autoSyncIfNeeded, lanStop: stopLan };

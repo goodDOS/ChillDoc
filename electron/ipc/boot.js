@@ -147,6 +147,8 @@ function registerBoot() {
               hasAiCode: !!a.has_ai,
               /* 改动追溯：Tencent Hunyuan Hy（型号 fast-model）· Beta.466 · 登录门列表带 kind：渲染「AI 测试」徽标与免密进入 */
               kind: a.kind === 'ai-test' ? 'ai-test' : 'human',
+              /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 登录门列表带 macBound（已在另一台设备关闭绑定的账户一眼可辨） */
+              macBound: db.accounts.isMacBound(a),
               last: a.id === db.accounts.getMeta('lastAccount')
             }))
           : [];

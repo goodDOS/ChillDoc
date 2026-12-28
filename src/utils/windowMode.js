@@ -1,10 +1,12 @@
 /**
  * 窗口模式判据（单一来源）。
  *
- * 同一个 dist/index.html 会被三种 BrowserWindow 加载，靠 URL hash 区分根组件：
- *   无 hash      → 主界面 App.vue
- *   #tray        → 托盘自绘弹窗 TrayMenu.vue
- *   #search      → 全局搜索独立窗口 SearchWindow.vue
+ * 同一个 dist/index.html 会被多种 BrowserWindow 加载，靠 URL hash 区分根组件：
+ *   无 hash         → 主界面 App.vue
+ *   #tray           → 托盘自绘弹窗 TrayMenu.vue
+ *   #search         → 全局搜索独立窗口 SearchWindow.vue
+ *   #guide          → 软件说明独立窗口 GuideWindow.vue
+ *   （Beta.538：工具独立窗口 #tool 与站点预览窗 #site-preview 已随新形态删除，工具改为主窗内弹窗）
  *
  * 为什么放在 utils 而不是各组件自己读 location.hash：
  *   「当前是不是搜索窗口」会被 SearchPage 用来分流结果点击、被 SearchWindow 用来
@@ -23,8 +25,17 @@ const rawHash = typeof location === 'undefined' ? '' : location.hash || '';
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.465 · 新增 #guide 软件说明独立窗口：
  * 与 #tray/#search 同构的第四种模式。说明窗套用搜索窗框架（自绘标题栏 + WindowControls + 外观同步），
  * 独立成窗以便用户放在旁边一边看说明一边操作主程序。判据仍收敛在这一处，各调用点只引用。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.518 · 新增 #site-preview 网站导出站点预览独立窗口：
+ *   与前几种模式同构（自绘标题栏 + WindowControls + 外观同步），判据仍收敛在这一处，各调用点只引用。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 删除 #site-preview 与 #tool 模式（站点预览窗/工具独立窗已移除，工具改主窗内弹窗） */
 export const WINDOW_MODE =
-  rawHash === '#tray' ? 'tray' : rawHash === '#search' ? 'search' : rawHash === '#guide' ? 'guide' : 'main';
+  rawHash === '#tray'
+    ? 'tray'
+    : rawHash === '#search'
+      ? 'search'
+      : rawHash === '#guide'
+        ? 'guide'
+        : 'main';
 
 /** 当前是否运行在「全局搜索独立窗口」里。 */
 export const IS_SEARCH_WINDOW = WINDOW_MODE === 'search';

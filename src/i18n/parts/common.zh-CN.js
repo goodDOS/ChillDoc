@@ -212,4 +212,12 @@ export default {
   errWriteChannelOwner: '编辑通道已被占用，请勿多人同时编辑',
   errWriteChannelPaused: 'MCP 编辑通道已暂停',
   errWriteChannelStale: '编辑通道已过期，请重试',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移包错误文案（12 语同步） */
+  errMigrateUnknownFormat: '不认识的迁移包格式：不是本程序导出的迁移包',
+  errMigrateNewerVersion: '迁移包来自更新版本的软件（{ver}），请先升级本程序再导入',
+  errMigrateNotPackage: '选中的文件不是本程序的迁移包或全量备份',
+  errMigratePickFirst: '请先选择迁移包再导入',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 迁移包导出口令必填错误文案（12 语同步） */
+  errMigratePassRequired: '导出迁移包必须设置口令'
 };

@@ -142,6 +142,37 @@ function isAllowCopy() {
   return db.getSetting('lan.allowCopy') === '1';
 }
 /**
+ * 是否允许他人用浏览器打开分享链接阅读共享文档（默认**关闭**）。
+ *
+ * ★ 兜底方向与 isAllowCopy 一致用 `=== '1'` ★
+ * 「浏览器读取」同样是 Beta.544 新增的暴露面：开启后 / 会发一份阅读页，
+ * 且生成的分享链接内含访问令牌，拿到链接的任何设备都能直接看。
+ * 老库没有 lan.browserRead 键 → 默认关，绝不静默放开。
+ */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · isBrowserRead：默认关（=== '1'），与 allowCopy 同口径 */
+function isBrowserRead() {
+  return db.getSetting('lan.browserRead') === '1';
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 分享链接有效期设置读取 + 是否过期判定（browserLinks/getStatus/restartShare 共用） */
+function getLinkExpireAt() {
+  const n = Number(db.getSetting('lan.linkExpireAt') || 0);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+function isLinkExpiredSetting() {
+  const at = getLinkExpireAt();
+  return at > 0 && Date.now() > at;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · browserLinks：浏览器分享链接唯一下发口径（局域网各网卡 + 回环兜底；链接含 token 供页面 API 调用，重生令牌即失效） */
+function browserLinks() {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 链接过期后不再下发失效链接（[]），UI 据 linkExpired 提示 */
+  if (isLinkExpiredSetting()) return [];
+  const port = Number(db.getSetting('lan.port') || DEFAULT_PORT);
+  const tk = db.getSetting('lan.token') || '';
+  const ips = lanShare.getLanIps();
+  const hosts = ips.length ? ips : ['127.0.0.1'];
+  return hosts.map(ip => `http://${ip}:${port}/${tk ? '?token=' + encodeURIComponent(tk) : ''}`);
+}
+/**
  * 重启共享服务（唯一启动入口）。
  * 集中在此处读取 settings 并传入 authEnabled，避免 4 个调用点各写一遍导致漏传。
  * 内含 stopShare：lan-share 侧 startShare 自身也会 stopServers，双保险防监听泄漏。
@@ -154,7 +185,11 @@ function restartShare() {
     token: tk,
     name: getLanName(),
     authEnabled: isAuthEnabled(),
-    allowCopy: isAllowCopy()
+    allowCopy: isAllowCopy(),
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 唯一启动入口补传 browserRead（避免各调用点漏传） */
+    browserRead: isBrowserRead(),
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 唯一启动入口传 linkExpireAt（过期后 /api/* 403） */
+    expireAt: getLinkExpireAt()
   });
 }
 /**
@@ -198,6 +233,12 @@ function registerLanShare() {
           token: '',
           authEnabled: false,
           allowCopy: false,
+          /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 未就绪态补 browserRead/browserLinks 安全默认（库未打开时不读 settings） */
+          browserRead: false,
+          browserLinks: [],
+          /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 未就绪态补 linkExpireAt/linkExpired 安全默认 */
+          linkExpireAt: 0,
+          linkExpired: false,
           sharedRegions: [],
           lanIp: '',
           lanIps: []
@@ -210,6 +251,12 @@ function registerLanShare() {
       token: db.getSetting('lan.token') || '',
       authEnabled: isAuthEnabled(),
       allowCopy: isAllowCopy(),
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 状态下发 browserRead 与 browserLinks（SharePanel 开关与分享链接块据此映射） */
+      browserRead: isBrowserRead(),
+      browserLinks: browserLinks(),
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 状态下发 linkExpireAt 与 linkExpired（有效期选择与过期提示据此渲染） */
+      linkExpireAt: getLinkExpireAt(),
+      linkExpired: isLinkExpiredSetting(),
       /* ★ Beta.168：关闭态下发空数组。
        * 设置里的 lan.sharedRegions 是【为下次开启保留的勾选记录】（开启分支 122-123 行
        * 靠它恢复上次的分区，不能清），但它不是「当前正在共享」的实时值。
@@ -251,7 +298,10 @@ function registerLanShare() {
         enabled,
         port: Number(db.getSetting('lan.port') || DEFAULT_PORT),
         token: db.getSetting('lan.token') || '',
-        authEnabled: isAuthEnabled()
+        authEnabled: isAuthEnabled(),
+        /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 开关共享回执补 browserRead/browserLinks（首次开启会生成令牌，链接须随之刷新） */
+        browserRead: isBrowserRead(),
+        browserLinks: browserLinks()
       };
     },
     { noLockGuard: true }
@@ -283,7 +333,13 @@ function registerLanShare() {
       }
       if (db.getSetting('lan.enabled') === '1') restartShare();
       getLog().info(`局域网共享认证已${on ? '开启' : '关闭'}`);
-      return { authEnabled: on, tokenRotated: rotated, token: db.getSetting('lan.token') || '' };
+      return {
+        /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 认证开关回执补 browserLinks（换发令牌后旧分享链接同步失效） */
+        authEnabled: on,
+        tokenRotated: rotated,
+        token: db.getSetting('lan.token') || '',
+        browserLinks: browserLinks()
+      };
     },
     { noLockGuard: true }
   );
@@ -294,7 +350,73 @@ function registerLanShare() {
       const tk = lanShare.genToken();
       db.setSetting('lan.token', tk);
       if (db.getSetting('lan.enabled') === '1') restartShare();
-      return { token: tk };
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 重生令牌回执补 browserLinks（分享链接随令牌刷新） */
+      return { token: tk, browserLinks: browserLinks() };
+    },
+    { noLockGuard: true }
+  );
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 新增 lan:setLinkExpire：设置分享链接有效期（hours<=0 = 永不过期；写审计 + 重启共享即时生效） */
+  handle('lan:setLinkExpire', p => {
+    const rawH = Number(p && p.hours);
+    const hours = Number.isFinite(rawH) && rawH > 0 ? Math.min(rawH, 24 * 365) : 0;
+    const expireAt = hours > 0 ? Date.now() + hours * 3600000 : 0;
+    db.setSetting('lan.linkExpireAt', expireAt > 0 ? String(expireAt) : '');
+    if (db.getSetting('lan.enabled') === '1') restartShare();
+    safeAudit(currentUser(), '设置局域网分享链接有效期', 'lan', expireAt > 0 ? new Date(expireAt).toISOString() : 'never', {
+      hours,
+      expireAt
+    });
+    getLog().info(expireAt > 0 ? `局域网分享链接有效期已设为 ${hours} 小时` : '局域网分享链接已设为永不过期');
+    return { expireAt, expired: isLinkExpiredSetting(), browserLinks: browserLinks() };
+  });
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 新增 lan:revokeLink：撤销分享链接（轮换令牌 + 清过期时刻 + 写审计），旧链接立即失效 */
+  handle('lan:revokeLink', () => {
+    const tk = lanShare.genToken();
+    db.setSetting('lan.token', tk);
+    db.setSetting('lan.linkExpireAt', '');
+    if (db.getSetting('lan.enabled') === '1') restartShare();
+    safeAudit(currentUser(), '撤销局域网分享链接', 'lan', 'share-link', { rotated: true });
+    getLog().info('局域网分享链接已撤销（令牌已轮换，旧链接立即失效）');
+    return { token: tk, browserLinks: browserLinks() };
+  }, { noLockGuard: true });
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 新增 lan:visitorSummary：访问日志聚合（按日/来源 IP/类别，安全巡检用） */
+  handle('lan:visitorSummary', p => lanShare.visitorSummary((p && p.days) || 7), { noLockGuard: true });
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 新增 lan:fetchImage：本机 LanShare 阅读远端正文时把 chilldoc-img 短链还原为 data URI（仅 image/*，≤8MB） */
+  handle(
+    'lan:fetchImage',
+    async p => {
+      const url = S(p && p.url);
+      const tk = (p && p.token) || '';
+      if (!url) throw new Error(i18n.errKey('common.errLanNoUrl'));
+      let u;
+      try {
+        u = new URL(url);
+      } catch (e) {
+        throw new Error(i18n.errKey('common.errLanBadUrl'));
+      }
+      if (!/^https?:$/.test(u.protocol)) throw new Error(i18n.errKey('common.errLanScheme'));
+      if (!/^\/api\/img\/\d+$/.test(u.pathname)) throw new Error(i18n.errKey('common.errLanBadUrl'));
+      if (tk) u.searchParams.set('token', tk);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const res = await fetch(u.toString(), {
+          headers: { 'X-Chilldoc-Host': encodeURIComponent(getLanName()), 'X-Chilldoc-Mac': keystore.getMac() },
+          signal: ctrl.signal
+        });
+        const ct = String(res.headers.get('content-type') || '').toLowerCase();
+        if (!res.ok || !/^image\/(png|jpeg|gif|webp|bmp)/.test(ct))
+          throw new Error(i18n.errKey('common.errLanHttpFail', { status: res.status }));
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (buf.length > 8 * 1024 * 1024) throw new Error(i18n.errKey('common.errLanHttpFail', { status: 413 }));
+        return { dataUri: `data:${ct.split(';')[0]};base64,${buf.toString('base64')}` };
+      } finally {
+        clearTimeout(timer);
+      }
     },
     { noLockGuard: true }
   );
@@ -315,6 +437,26 @@ function registerLanShare() {
       if (db.getSetting('lan.enabled') === '1') restartShare();
       getLog().info(`局域网共享「允许他人拷贝文档」已${on ? '开启' : '关闭'}`);
       return { allowCopy: on };
+    },
+    { noLockGuard: false }
+  );
+
+  /**
+   * 允许他人通过浏览器读取（默认关）。
+   * 开启后根路径发阅读页、并生成带令牌的分享链接；运行时走 lanShare.setBrowserRead 即时切换能力位，
+   * 已开启共享时仍 restartShare 一次，让路由/能力位与 UDP 广播口径一致。
+   */
+  handle(
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 新增 lan:setBrowserRead 开关通道（落 lan.browserRead、能力位即时生效、返回 browserLinks 供 UI 映射） */
+    'lan:setBrowserRead',
+    p => {
+      if (state.locked) throw new Error(i18n.errKey('common.errLanDbLocked'));
+      const on = !!p.enabled;
+      db.setSetting('lan.browserRead', on ? '1' : '0');
+      lanShare.setBrowserRead(on);
+      if (db.getSetting('lan.enabled') === '1') restartShare();
+      getLog().info(`局域网共享「允许他人通过浏览器读取」已${on ? '开启' : '关闭'}`);
+      return { browserRead: on, browserLinks: browserLinks() };
     },
     { noLockGuard: false }
   );

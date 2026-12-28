@@ -1,4 +1,5 @@
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：局域共享说明补「浏览器读取」口径（默认说明页，可开启分享链接在浏览器查看） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · 索引追溯：软件说明→帮助文档改名 + 文案纰漏修正，本域批量改动由本行承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.426 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   title: 'Hilfe',
@@ -55,7 +56,7 @@ export default {
   f8Body:
     'Geräte im selben Netzsegment, die diese Software installiert haben und die „LAN-Freigabe“ öffnen, erkennen die Freigabequellen automatisch (alle 5 Sekunden wird ein Beacon gesendet, keine manuelle Adressübergabe nötig; erscheint der Gegenüber nicht in der Liste, kann „Erneut erkennen“ als manuelle Sicherung genutzt werden). Freigegebene Inhalte sind schreibgeschützt und unterstützen Suche sowie seiteninterne Suche auf der Detailseite. Entwürfe, Vorlagen und Papierkorb-Inhalte werden nicht freigegeben.',
   f8Limit:
-    'Einschränkung: Die Freigabe ist schreibgeschützt, andere können lokale Daten nicht ändern; das Kopieren von Dokumenten ist standardmäßig nicht erlaubt und muss unter „Meine Freigabe“ mit „Kopieren auf diese Maschine erlauben“ explizit aktiviert werden. Der Freigabedienst bietet keine Weboberfläche; beim direkten Aufruf der Adresse im Browser wird nur eine Hinweisseite angezeigt.',
+    'Einschränkung: Die Freigabe ist schreibgeschützt, andere können lokale Daten nicht ändern; das Kopieren von Dokumenten ist standardmäßig nicht erlaubt und muss unter „Meine Freigabe“ mit „Kopieren auf diese Maschine erlauben“ explizit aktiviert werden. Der Freigabedienst bietet standardmäßig keine Weboberfläche; beim direkten Aufruf der Adresse im Browser wird nur eine Hinweisseite angezeigt. Nach Aktivierung von „Lesen durch andere im Browser erlauben“ unter „Meine Freigabe“ können andere die freigegebenen Dokumente über den erzeugten Freigabelink im Browser lesen.',
   f9Title: 'Migration als Einzeldatei',
   f9Body:
     'Unterstützt den Export von Dokumentpaketen im Format .chilldocpack (ZIP-Struktur mit Manifest, Prüfsummen und Signatur), der Umfang deckt Text, Bilder, Felder, Tags, Bereiche und Kategorien ab. Beim Import erfolgt die Dublettenerkennung nach Titel, Bereich und Kategorie mit vier Strategien: Überspringen, Zusammenführen, Neu anlegen und Keine Dublettenerkennung.',

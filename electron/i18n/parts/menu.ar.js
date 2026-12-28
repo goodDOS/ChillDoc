@@ -1,5 +1,6 @@
 /** قاموس i18n للعملية الرئيسية · نطاق القوائم (العربية). مجموعة المفاتيح مطابقة لـ menu.zh-CN.js. */
 module.exports = {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 索引追溯：menu 域新增 exportStdTitle / migrateExportTitle / migratePickTitle（标准 Markdown 导出与迁移向导对话框标题） */
   copySel: 'نسخ «{text}»',
   noCopy: 'لا يوجد ما يمكن نسخه',
   copyImage: 'نسخ الصورة',
@@ -34,5 +35,11 @@ module.exports = {
   pdfFilter: 'مستند PDF',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   txtFilter: 'نص عادي',
-  imgFileName: 'صورة_المستند_{date}'
+  imgFileName: 'صورة_المستند_{date}',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出（12 语同步） */
+  exportStdTitle: 'تصدير Markdown القياسي',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导保存对话框标题（12 语同步） */
+  migrateExportTitle: 'تصدير حزمة النقل',
+  migratePickTitle: 'اختيار حزمة النقل',
 };

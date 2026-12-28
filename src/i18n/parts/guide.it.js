@@ -1,5 +1,6 @@
 /** Pagina Guida del software (stile documentazione formale) */
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：局域共享说明补「浏览器读取」口径（默认说明页，可开启分享链接在浏览器查看） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · 索引追溯：软件说明→帮助文档改名 + 文案纰漏修正，本域批量改动由本行承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.426 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   title: 'Guida',
@@ -56,7 +57,7 @@ export default {
   f8Body:
     'I dispositivi sullo stesso segmento di rete che installano il software e aprono Condivisione LAN scoprono automaticamente la sorgente condivisa (un beacon viene trasmesso ogni 5 secondi; non serve condividere indirizzi manualmente; se il peer non compare nell\'elenco, clicca "Riscopri" per aggiornare). Il contenuto condiviso è in sola lettura e supporta ricerca e ricerca nella pagina. Bozze, modelli e cestino non vengono mai condivisi.',
   f8Limit:
-    'Limite: la condivisione è in sola lettura e i peer non possono modificare i tuoi dati. Per impostazione predefinita i peer non possono copiare documenti; abilita "Consenti copia su questo dispositivo" in La mia condivisione per permetterlo. Il servizio di condivisione non ha interfaccia web: aprire l\'indirizzo nel browser mostra solo una pagina informativa.',
+    'Limite: la condivisione è in sola lettura e i peer non possono modificare i tuoi dati. Per impostazione predefinita i peer non possono copiare documenti; abilita "Consenti copia su questo dispositivo" in La mia condivisione per permetterlo. Per impostazione predefinita il servizio di condivisione non ha interfaccia web: aprire l\'indirizzo nel browser mostra solo una pagina informativa; dopo aver attivato «Consenti lettura da browser ad altri» in La mia condivisione, il link generato consente di leggere i documenti condivisi nel browser.',
   f9Title: 'Migrazione con un solo file',
   f9Body:
     "Esporta i documenti come file .chilldocpack (ZIP con manifest, checksum e firma) contenente corpo, immagini, campi, tag, aree e categorie. L'importazione riconosce i duplicati per titolo, area e categoria, con strategie salta, unisci, crea nuovo e nessuna deduplica.",

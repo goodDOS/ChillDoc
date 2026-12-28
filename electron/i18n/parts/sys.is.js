@@ -1,6 +1,12 @@
 'use strict';
 
 module.exports = {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 索引追溯：新增 mcpDescExportLibrary（export_library 长任务工具描述，12 语逐语写入）；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 索引追溯：check_archive 长任务进度通知 3 键（mcpDescCheckArchive/mcpArgBatch/mcpArgDelayMs）+ 报告导出文案 11 键（aiReport 系列 / chainOkSys / chainBadSys） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：浏览器阅读页 17 键（lanWeb*）+ 根页补充提示 1 键（lanPageBrowserHint） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：mcpConfirmSuffix 补「成功后返回体带 confirmed{via,title}，据此转述；被拒/超时不执行、不重试」；删除死键 mcpConfirmPending */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：MCP Resources/Prompts 15 个新键 + 5 条工具描述补「使用时机」；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 索引追溯：删除旧网站导出/主题 token/站点预览工具专用 21 键（随旧网站导出工具移除） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.485 · 索引追溯：新增 mcpSelfIntro（要求接入模型自报家门），由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.453 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
@@ -112,7 +118,7 @@ module.exports = {
   metaCreated: 'stofnað',
   metaUpdated: 'uppfært',
   metaAuthor: 'höfundur',
-  exportFooter: 'Flutt út {time} · samtals {n} skjöl · búið til af {app}',
+  exportFooter: 'Flutt út {time} · samtals {n} skjöl · búið til af {app} {ver}',
   packZipLabel: 'ZIP skjalapakka ',
   importRegionName: 'Innflutt svæði',
   emptyTitle: '(án titils)',
@@ -157,15 +163,13 @@ module.exports = {
   mcpNeedQuery: 'Breytan query vantar',
   mcpNeedId: 'Breytan id vantar',
   mcpPostGone: 'Skjalið {id} er ekki til eða hefur verið eytt',
-  mcpDescSearch:
-    'Leita í skjölum eftir lykilorði í titlum, gildum sérsniðinna reita og meginmáli. Skilar samantektum án meginmáls; notaðu get_post til að lesa meginmál.',
+  mcpDescSearch:'Leitaðu í skjölum eftir lykilorði (titill, gildi sérsniðinna reita, texti) og skilaðu samantektum án meginmáls. Notaðu fyrst til að finna skjöl; kallaðu get_post þegar þú þarft fullan texta eða fyrir skrif.',
   mcpArgQuery: 'Lykilorð; kínverska og enska eru studdar',
   mcpArgLimit10: 'Fjöldi niðurstaðna, sjálfgefið 10, að hámarki 50',
   mcpDescGetPost:
     'Les eitt skjal í heild: titil, svæði, flokk, merki, sérsniðna reiti, höfund, tímasetningar og meginmál á Markdown. Innfelldar myndir birtast sem staðgenglar [mynd].',
   mcpArgPostId: 'Skjal-ID (frá search_posts eða list_posts)',
-  mcpDescListPosts:
-    'Sía skjalalista eftir svæði, flokki, merki, stöðu eða reitgildi, með síðuskiptingu. Aðeins samantektir, án meginmáls.',
+  mcpDescListPosts:'Sýndu skjöl með síu eftir svæði/flokki/merki/stöðu/gildi reitar og síðuskiptingu; aðeins samantektir. Áður en regionId/categoryId/tagId/fieldCode er sent skaltu sækja auðkenni og kóða með list_regions / list_tags / list_fields.',
   mcpArgRegionId: 'Svæðis-ID (sjá list_regions)',
   mcpArgCatId: 'Flokks-ID (sjá list_regions)',
   mcpArgTagId: 'Merkis-ID (sjá list_tags)',
@@ -183,41 +187,20 @@ module.exports = {
   mcpDescStats: 'Heildartölfræði safnsins: skjöl, svæði, flokkar, merki, reitir, notendur, viðbætur síðustu 7 daga, drög og ruslahaugur.',
   mcpNeedTitle: 'Vantar title-færibreytu (skjal þarf titil).',
   mcpNeedRegion: 'regionId vantar eða sá hluti er ekki til. Notaðu list_regions til að sjá hluta.',
-  mcpDescSavePost: 'Skrifar nýtt skjal í skjalasafnið. Aðeins nýskráning: ekki er hægt að breyta eða eyða fyrirliggjandi skjölum, breyta hlutum/flokkum eða skipta um gagnagrunn. code-færibreytan (vinnukóði fyrir gervigreind) er nauðsynleg, annars er kölluninni hafnað. Meginmál í Markdown (# fyrirsögn, - listi, **feitletur**, `kóði`); myndir og tenglar eru ekki studd.',
+  mcpDescSavePost: 'Búðu til nýtt skjal (aðeins nýtt; breytir ekki eldri skjölum). Áður en vistað er skaltu sækja regionId með list_regions, kóða reita með list_fields og athuga merki með list_tags (óþekkt merki búin til sjálfkrafa). code-færibreytan (AI-aðgangskóði) er nauðsynleg. Meginmál er Markdown; myndir og hlekkir varðveitast ekki.',
   mcpArgTitle: 'Titill skjals, nauðsynlegur, að hámarki 200 stafir',
   mcpArgBodyMd: 'Meginmál skjals í Markdown. Myndir og tenglar eru ekki studd og falla brott.',
   mcpArgRegionIdReq: 'Auðkenni hluta, nauðsynlegt (sjá list_regions)',
   mcpArgTags: 'Fylki af merkjanöfnum; óþekkt merki eru búin til sjálfkrafa',
   mcpArgCode: 'Vinnukóði fyrir gervigreind, 8 stafir og tölur. Biddu notandann um hann; endurtaktu hann ekki og notaðu ekki gamlan kóða úr fyrri skilaboðum.',
   // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · MCP export_site 工具文案（12 语）
-  mcpDescExportSite: 'Flytur út skjalasafnið sem kyrrstætt vefsvæði (sama útfærsla og á verkfærasíðunni). Styður umfang, valkosti vefsvæðis og skinn-tákn; code (aðgangskóði gervigreindar) er nauðsynlegur. Skrifar aðeins útgangsskrár og breytir aldrei skjölum.',
-  mcpArgOutDir: 'Algild slóð að úttaksskráarsafninu (til dæmis D:\\site eða /home/user/site). Hlutfallslegar slóðir eru hafnaðar.',
-  mcpArgScope: 'Umfang útflutnings: all = öll skjöl, ids = valin skjöl, one = eitt skjal. Sjálfgefið all.',
-  mcpArgIds: 'Fylki skjalauðkenna sem er nauðsynlegt þegar scope er ids eða one (allt að 500 færslur).',
-  mcpArgSiteOpts: 'Valkosta-hlutur vefsvæðis í sama formi og á verkfærasíðunni: siteTitle/siteDesc/withHome/withCats/showMeta/perPage/domain/accent/useSkin og fleira; afhendingarhvötin sem er búin til þar sýnir fulla lögun.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题参数只读工具的 12 语描述与参数说明 */
-  mcpDescThemeTokens: 'Lesur stillbreytur úr þemasafninu (CSS-breytur 9 þema, án aðgangskóða). mode=list sýnir þemalista, mode=get skilar öllum táknum vals þema (hrá css-gildi + dtcg-skiptiform), mode=css skilar aðeins CSS-texta til að líma. Fyrir vefútflutning: list síðan css.',
-  mcpArgThemeMode: 'Lestur: list=þemalisti (predigt), get=öll tákn þema, css=aðeins :root CSS-texti til að líma.',
-  mcpArgThemeName: 'Þemalykill (skyldur með mode=get/css). Kallaðu fyrst mode=list til að fá gilda lykla eins og light/dark/wire.',
-  mcpArgThemeKeys: 'Með mode=get, sækja aðeins þessi nöfn CSS-breytna (t.d. ["--bg","--accent"]) til að spara tákn; án þess alla.',
-  mcpThemeBadMode: 'mode verður að vera list / get / css.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题读取的错误与提示文案（用户可见中文必须走字典） */
-  mcpThemeNoCss: 'Enginn [data-theme]-hluti fannst í themes.css; neita að skila tómu töflu (fail closed).',
-  mcpThemeUnknown: 'Óþekkt þema {theme}; í boði: {keys}',
-  mcpThemeNoToken: 'Þemað {theme} er ekki með táknið {key}',
-  mcpThemeNext: 'Öll tákn með get_theme_tokens({ mode: "get", theme: "<key>" }); aðeins CSS-texti með mode="css".',
-  mcpArgThemeTokens: 'CSS-breytur skinsins (--bg/--surface/--text/--accent/--radius og fleiri) til að endurskapa þema forritsins; hlutlaus litapalle er notuð ef þær vantar.',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.458 · 新增 export_site 的 theme 参数说明（全量 token 从 themes.css 现场解析）
-  mcpArgExportTheme: "Þema-lykill (valfrjálst). Þegar hann er gefinn leysir forritið öll stílbreytur þemans úr themes.css í sjálfstætt theme.css; kallaðu fyrst í get_theme_tokens með mode=list. Annars er themeTokens eða hlutlaus litapalle notuð.",
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.459 · export_site 的 opts.themeKeys 手动裁剪说明（usage 派生 / 数组 / all）
-  mcpArgExportThemeKeys: "opts.themeKeys: tákn sem haldið er í theme.css. Vsett = aðeins þau sem site.css vísar til (minnst); fylki = skýr listi; 'all' = öll tákn.",
-  mcpArgClean: 'Hreinsar gamlar síður frá fyrri útflutningi sem bera framleiðslumerki þessa verkfæris. Sjálfgefið true; skrár notandans eru aldrei eyðilegðar.',
-  mcpNeedOutDir: 'outDir færibreyta vantar (algild slóð að úttaksskráarsafninu)',
-  mcpOutDirAbsolute: 'outDir verður að vera algild slóð; ekki er hægt að leysa hlutfallslega slóð áreiðanlega, því var hafnað',
-  mcpNoPostsToExport: 'Engin skjöl til að flytja út (athugaðu scope og ids)',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · MCP 全量工具文案（is） */
-  mcpDescUpdatePost: 'Update an existing post (title, body, region/category, tags, custom fields, status). This overwrites the body; every update keeps a history version you can restore. Requires the code parameter (AI operation code). Fields you omit keep their current values.',
-  mcpDescDeletePost: 'Move a post to the recycle bin (recoverable, not permanent). Requires the code parameter. Destructive tools also require the code in full-debug mode.',
+  mcpDescUpdatePost: 'Breyttu eldra skjali (titill, meginmál, svæði/flokkur, merki, reitir, staða). Yfirskrifar meginmálið og vistar útgáfu sjálfkrafa; lestu fyrst með get_post og slepptu reitum sem eiga að vera óbreyttir. code-færibreytan (AI-aðgangskóði) er nauðsynleg.',
+  mcpDescDeletePost: 'Færðu skjal í ruslið (hægt að endurheimta). Gakktu fyrst úr skugga um rétta skjalið með get_post eða search_posts; við kallið birtist staðfestingargluggi í forritinu og aðgerðin keyrir aðeins ef notandinn smellir „Leyfa“. code-færibreytan er nauðsynleg, einnig í fullum kembistillingum.',
   mcpDescPurgePost: 'Permanently delete a post and purge its tags, fields and all history versions. **Irreversible.** Requires code, and confirm_title must exactly match the current title (call get_post first).',
   mcpDescRestorePost: 'Restore a post from the recycle bin. Requires the code parameter.',
   mcpDescRestoreVersion: 'Restore a post to a historical version (written back as a new version; the current content stays in history). Requires the code parameter.',
@@ -278,14 +261,63 @@ module.exports = {
   mcpUiStale: 'Viðmótið hefur breyst og þetta ref er úrelt; kallaðu ui_controls aftur.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 删除确认：AI 需人确认文案 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 文案对齐实际行为：常规路径是「调用即弹框等人」，不是「先失败再带票重试」 */
-  mcpConfirmSuffix: '. Eyðingar krefjast staðfestingar: gluggi opnast í forritinu og aðgerðin keyrir aðeins eftir að notandi ýtir á „Leyfa“. Ef notandi hafnar eða svarar ekki innan 2 mínútna er engu eytt.',
+  mcpConfirmSuffix: '. Eyðingar krefjast staðfestingar notanda: gluggi opnast í forritinu og aðgerðin keyrir aðeins eftir að ýtt er á „Leyfa“. Ef hafnað er eða engin svör berast innan 2 mínútna er engu eytt. Við velgengni ber niðurstaðan confirmed: { via: \'ask\' | \'token\', title }: tilkynntu að notandinn hafi staðfest ásamt titli hlutarins; ef hafnað er eða tíminn rennur út keyrir ekkert – ekki reyna aftur.',
   mcpArgConfirmToken: 'Einskiptis staðfestingarmiði sem gefinn er út eftir staðfestingu í forritinu (bundinn þessu fyrirbæri)',
   mcpNeedConfirm: 'Þessi aðgerð krefst staðfestingar í forritinu: glugginn er opinn og bíður „Leyfa“. Ef hafnað er eða tíminn rennur út keyrir ekkert — EKKI reyna aftur í lykkju.',
-  mcpConfirmPending: 'Bíð eftir notanda; aðgerðin klárast þegar ýtt er á „Leyfa“ og keyrir ekki ef hafnað er eða tíminn rennur út.',
   aiTestName: 'AI-próf',
   idxNeedKey: '请先设置操作码',
   idxNotOpen: '数据库未打开',
   mcpSelfIntro: 'Við fyrstu tengingu, kynntu þig: tilgreindu forritsheiti (x-mcp-client / clientInfo.name) og líkansheiti (x-mcp-model / _meta.model) í hausum eða _meta, svo forritið greini rétt tækið og líkanið.',
   mcpArgAiCode: 'AI-aðgangskóði (sentur aðskilið frá viðskiptafæribreytunni code; til auðkenningar)',
   mcpUnknownFieldCodes: 'Óskilgreind skráareitakóðar: {codes} (búðu þá til með save_field fyrst)',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · MCP Resources + Prompts 新键 */
+  mcpResSiteInfo: 'Yfirlit yfir síðu og bókasafn (útgáfa forrits, núverandi notandi, talningar skjala/svæða/flokka/taga/reita/glósa/drög/rusl)',
+  mcpResTaxonomy: 'Flokkunaryfirlit (svæði með flokkum, tög, skilgreiningar sérsniðinna reita)',
+  mcpResRecent: 'Samantektir af 10 nýjustu skjölunum',
+  mcpResourceMissing: 'Óþekkt auðlind URI: {uri}',
+  mcpPromptMissing: 'Óþekkt kvaðningarsniðmát: {name}',
+  mcpPromptWrite: 'Ritari: athugaðu tvítekningar og svæði/tög/reiti, skrifaðu drög og vistaðu með AI-aðgangskóða',
+  mcpPromptNotes: 'Glósur í skjal: lestu glósur, sameinaðu í skipulögð drög og vistaðu eftir samþykki',
+  mcpPromptReview: 'Efnisyfirlestur: lestu skjalið, athugaðu titil, uppbyggingu, tög og reiti og stingaðu upp breytingum',
+  mcpPromptHealth: 'Heilsufar bókasafns: tómar svæði/flokkar, ónotuð tög, biðdrög og tvítekningar',
+  mcpPromptTranslate: 'Þýddu skjal á markmál og haltu Markdown uppbyggingu óbreyttri',
+  mcpPromptArgTopic: 'Efni eða titill til að skrifa um (valfrjálst)',
+  mcpPromptArgNoteIds: 'Auðkenni glósa til að raða, aðskilin með kommum (valfrjálst)',
+  mcpPromptArgPostId: 'Auðkenni skjals (valfrjálst; spurja notanda ef vantar)',
+  mcpPromptArgLang: 'Markmál (valfrjálst)',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器阅读页文案（浏览器端 JS/HTML 经 sys 域取词） */
+  lanWebTitle: 'ChillDoc · Staðarnetssamnýting',
+  lanWebSearchPh: 'Leita í samnýttum skjölum…',
+  lanWebSearch: 'Leita',
+  lanWebRegions: 'Samnýtt svæði',
+  lanWebLoading: 'Hleð…',
+  lanWebBack: 'Til baka í lista',
+  lanWebEmpty: 'Engin samnýtt skjöl',
+  lanWebNeedToken: 'Aðgangstóken nauðsynlegt: opnaðu þessa síðu með fullum samnýtingartengli frá deilanda.',
+  lanWebErr: 'Hleðsla mistókst: {msg}',
+  lanWebRetry: 'Reyna aftur',
+  lanWebAuthor: 'Höfundur',
+  lanWebUpdated: 'Uppfært',
+  lanWebCount: '{n} skjöl',
+  lanWebPage: 'Síða {page} / {pages}',
+  lanWebPrev: 'Fyrri síða',
+  lanWebNext: 'Næsta síða',
+  lanPageBrowserHint: 'Ef deilandi kveikti á „Leyfa öðrum að lesa í vafra“, opnaðu samnýtingartengilinn sem hann sendi þér (eins og http://…/?token=…) — það er lesningarsíða skjalanna.',
+  mcpDescCheckArchive: "Heildarprófun safnsins (löng, lesa eingöngu): skannar skjöl í hlutum og tilkynnir tóm titla/svið og vandamál í endurskoðunarkeðju; sendir notifications/progress yfir SSE meðan keyrt er.",
+  mcpArgBatch: "Skjöl í hverjum hlut (sjálfgefið 25, hámark 50)",
+  mcpArgDelayMs: "Töf milli hluta í ms (sjálfgefið 10, hámark 200)",
+  aiReportTitle: "Skýrsla um aðgerðir gervigreindar",
+  aiReportGeneratedAt: "Búið til",
+  aiReportSummary: "Samantekt",
+  aiReportChain: "Staða endurskoðunarkeðju",
+  aiReportColAction: "Aðgerð gervigreindar",
+  aiReportColTool: "Tæki",
+  aiReportColEntity: "Eining",
+  aiReportColReceipt: "Staðfestingarkvittun",
+  aiReportTimeCol: "Tími",
+  chainOkSys: "Endurskoðunarkeðja heil",
+  chainBadSys: "Frávik í endurskoðunarkeðju",
+  mcpDescExportLibrary: 'Flytur út alla bókasafnið sem staðlað Markdown (langtímaverk, aðeins lesning): byggir staðlaðan MD-lista í hlutum og skilar nafni og stærð hverrar skráar (að hámarki 500 færslur, með truncated-merki ef farið er yfir), skrifar ekkert á disk og inniheldur ekki meginmál — skrárnar eru búnar til með útflutningsaðgerð í forritinu; sendir notifications/progress yfir SSE meðan keyrir.'
 };

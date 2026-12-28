@@ -37,7 +37,15 @@ export function useExports(getParams) {
       }
     });
   }
-  return { exportPack, exportMd, exportTxt, exportPdf };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 批量标准 Markdown 导出（zip：每篇 md + front matter + assets/） */
+  async function exportStdMd() {
+    await run(() => A.mdExportStandard(getParams()), {
+      then: p => {
+        if (p) toastOk(okMsg.exported(p));
+      }
+    });
+  }
+  return { exportPack, exportMd, exportTxt, exportPdf, exportStdMd };
 }
 
 /**
@@ -72,7 +80,15 @@ export function usePostExports(postId) {
       }
     });
   }
-  return { exportOneMd, exportOneTxt, exportOnePdf };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 单篇标准 Markdown 导出 */
+  async function exportOneStdMd() {
+    await run(() => A.postMdExportStandard({ id: postId.value }), {
+      then: p => {
+        if (p) toastOk(okMsg.exported(p));
+      }
+    });
+  }
+  return { exportOneMd, exportOneTxt, exportOnePdf, exportOneStdMd };
 }
 
 /**

@@ -181,8 +181,10 @@
                 <b
                   >{{ u.name }}
                   <!-- 改动追溯：Tencent Hunyuan Hy（型号 fast-model）· Beta.466 · AI 测试文字徽标：图标库无 bot/robot，生造近义形会撞语义（icon-semantics 规矩） -->
-                  <em v-if="u.kind === 'ai-test'" class="badge-ai">{{ t('settings.aiTestBadge') }}</em></b
-                >
+                  <em v-if="u.kind === 'ai-test'" class="badge-ai">{{ t('settings.aiTestBadge') }}</em>
+                  <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 已关闭「登录绑定本机」的账户在登录门打「本机未绑定」徽标（换机可直接登） -->
+                  <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 复审修正：改用中性的 .badge-off，不再借用 AI 测试徽标类 .badge-ai（类名语义与配色不符） -->
+                  <em v-if="u.kind === 'human' && u.macBound === false" class="badge-off">{{ t('settings.macBindOff') }}</em></b>
                 <!-- ID 后接序号：同机多人 MAC 与 IP 都相同，序号是唯一能区分它们的线索 -->
                 <i>
                   {{ u.id }}<em class="seq-no">#{{ u.seq == null ? '—' : u.seq }}</em> ·
@@ -217,6 +219,10 @@
             {{ aiTestUser ? t('settings.aiTestExistsTip') : t('settings.aiTestCreate') }}
           </button>
           <p class="tip ai-desc">{{ t('settings.aiTestDesc') }}</p>
+          <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移：新机上首次启动（空库/注册态）也能直接导入迁移包 -->
+          <button class="btn" style="width: 100%; margin-top: 8px" @click="openMigrate">
+            {{ t('settings.migrateGateEntry') }}
+          </button>
         </template>
 
         <!-- 登录：输入密码 -->
@@ -292,6 +298,9 @@
       />
     </div>
 
+    <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导（登录门入口：导入后重载账户列表） -->
+    <MigrateModal v-if="migrateOpen" @close="migrateOpen = false" @done="onMigrateDone" />
+
     <!-- 跨机重新绑定设备：验证密码或安全问答后绑定本机 -->
     <RebindMacModal
       v-if="rebindTarget"
@@ -335,6 +344,8 @@ import SecretInput from './SecretInput.vue';
 import GateTitleBar from './GateTitleBar.vue';
 import RecoverForm from './RecoverForm.vue';
 import RebindMacModal from './RebindMacModal.vue';
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导 */
+import MigrateModal from './settings/MigrateModal.vue';
 import PasswordReqHint from './PasswordReqHint.vue';
 import { withTz } from '../utils/timefmt';
 import { t, lang, LANGS, applyLang } from '../i18n';
@@ -419,6 +430,17 @@ const recUser = ref(null);
 
 /* ---------- 跨机重新绑定设备 ---------- */
 const rebindTarget = ref(null); // 触发改绑的目标账号 { id, name, mac }
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导：登录门入口状态 + 导入完成后重载账户列表 */
+const migrateOpen = ref(false);
+function openMigrate() {
+  migrateOpen.value = true;
+}
+async function onMigrateDone() {
+  migrateOpen.value = false;
+  selected.value = null;
+  error.value = '';
+  await reloadUsers();
+}
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.471 · AI 账户正常账户化（Beta.474 反转）
  * 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.474 · 完全免密：aiCreateMode 仅切表单文案（无密码/问答/用户名/操作码）；
@@ -590,6 +612,7 @@ async function doLogin() {
     await storeLogin(selected.value.name, password.value);
   } catch (e) {
     // 跨机：账号绑定的是另一台设备的 MAC，引导重新绑定（验证密码或问答）
+    // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 账户级可选绑定：关闭绑定后此分支不会再触发（verifyLogin 跳过 MAC 校验）
     if (e && e.code === 'MAC_BOUND') {
       rebindTarget.value = selected.value;
       busy.value = false;

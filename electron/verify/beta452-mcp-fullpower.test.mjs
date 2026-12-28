@@ -47,7 +47,8 @@ section('1. 「暂停」拦整条 MCP 接口，而不只是拦新建');
   const server = stripComments(read('electron/api/server.js'));
   /* 判据：暂停判断必须在 dispatch 之前 —— 否则请求已经进业务层了 */
   const pauseAt = server.indexOf('wc.status().paused');
-  const dispatchAt = server.indexOf('await dispatch(msg)');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · dispatch 调用补 era 实参（双时代信封），判据改用前缀定位不写死完整调用 */
+  const dispatchAt = server.indexOf('await dispatch(msg');
   ok(pauseAt > 0, '★ server 在请求入口判断暂停态');
   ok(dispatchAt > 0 && pauseAt < dispatchAt, '★ 暂停判断在 dispatch 之前（否则请求已进业务层）');
   ok(/sendJson\(res,\s*503/.test(server), '★ 暂停时回 503（「服务暂时不可用」，客户端会退避而不是当业务结果）');
@@ -179,13 +180,14 @@ section('3. 全量权力：文档 / 分类体系 / 便签提醒 / 界面操作')
     分类体系: ['save_region', 'delete_region', 'save_category', 'delete_category', 'save_tag', 'delete_tag', 'save_field', 'delete_field'],
     便签提醒: ['save_note', 'delete_note', 'save_reminder', 'delete_reminder'],
     界面操作: ['ui_navigate', 'ui_open_post', 'ui_controls', 'ui_click'],
-    产物: ['export_site'],
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 产物类 export_site 随旧网站导出工具移除，不再要求登记 */
     /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.453 · 四张列表补全（删改前先能看见 ID） */
     列表补全: ['list_trash', 'list_versions', 'list_notes', 'list_reminders']
   };
   for (const [g, names] of Object.entries(groups)) {
     for (const n of names) ok(TOOL_MAP.has(n), `${g}：${n} 已登记`);
   }
+  ok(!TOOL_MAP.has('export_site'), '旧网站导出工具 export_site 已移除（静态站源不提供 MCP 导出，专业事给专业软件干）');
   /* 每个工具都有可读描述与 object schema（AI 靠它决定调不调） */
   for (const t of TOOLS) {
     ok(!!t.description && t.description.length > 10, `${t.name} 有可读 description`);

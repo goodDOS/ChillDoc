@@ -45,7 +45,8 @@ const rule = (sel) => {
 section('1. 结构：工具栏与沉浸按钮同属 .editor-bar（按钮不再浮在卡片上）');
 {
   const barAt = tpl.indexOf('<div class="editor-bar">');
-  const toolbarAt = tpl.indexOf('<div class="editor-toolbar">');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏节点加 ref="tbRef"（溢出测量），前缀匹配 */
+  const toolbarAt = tpl.indexOf('<div class="editor-toolbar"');
   const immAt = tpl.indexOf('<div class="editor-immersive-bar">');
   ok(barAt >= 0, '★ 书写卡内有 .editor-bar 容器（工具栏行）');
   ok(toolbarAt > barAt, '.editor-toolbar 在 .editor-bar 内');
@@ -174,7 +175,7 @@ section('5. 沉浸按钮位置：不再 absolute');
 section('6. 不回退：常态仍是卡片式，功能锚点全在');
 {
   ok(/\.editor-shell\s*\{[^}]*padding:\s*16px/.test(base), '★ 常态书写卡仍有 16px 内边距（卡片式外观不变）');
-  ok(/<div class="editor-toolbar">/.test(pv), '工具栏 DOM 未变（沉浸只是换容器与样式）');
+  ok(/<div class="editor-toolbar"/.test(pv), '工具栏 DOM 未变（沉浸只是换容器与样式）');
   ok(/@click="toggleImmersive"/.test(tpl), '沉浸入口仍接线 toggleImmersive');
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.447 · 退出图标换 minimize（四角向内收），与进入 maximize（四角向外扩）成对 */
   ok(/name="minimize"/.test(tpl) || /'minimize'/.test(tpl), '退出图标 minimize 在（四角向内）');

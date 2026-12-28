@@ -81,9 +81,11 @@ section('① 令牌框定宽，长文在框内横向拖选；文案「复制令�
   /* 四个调用点统一引用这两个 common 键（文案单一来源） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.487 · AiCodeSection 一次性码复制委托给全局
    * OpCodeResetDialog（kind=aicode），本清单移除 AiCodeSection；复制入口单一来源仍是该弹窗。 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.527 · ApiSection 令牌整合进目标客户端配置：
+   *   复制走 settings.apiCopyConfig（主 CTA），不再有 TokenField 的 copy-label/refresh-label props；
+   *   两处 TokenField 调用方（SharePanel / OpCodeResetDialog）的文案单一来源断言不变。 */
   const callers = [
     'src/components/SharePanel.vue',
-    'src/components/settings/ApiSection.vue',
     'src/components/OpCodeResetDialog.vue'
   ];
   for (const f of callers) {
@@ -91,14 +93,14 @@ section('① 令牌框定宽，长文在框内横向拖选；文案「复制令�
     ok(/\bcopy-label="t\('common\.copyToken'\)"/.test(s), `★ ${path.basename(f)} 复制按钮用 common.copyToken`);
     ok(!/copy-label="t\('common\.copy'\)"/.test(s), `★ 反向：${path.basename(f)} 不再用笼统的 common.copy`);
   }
-  /* SharePanel / ApiSection 有刷新按钮，统一用 refreshToken */
-  for (const f of ['src/components/SharePanel.vue', 'src/components/settings/ApiSection.vue']) {
-    const s = stripComments(read(f));
-    ok(/refresh-label="t\('common\.refreshToken'\)"/.test(s), `★ ${path.basename(f)} 刷新按钮用 common.refreshToken`);
-  }
-  ok(!/regenTokenTitle|apiResetToken'\)/.test(
-    ['src/components/SharePanel.vue', 'src/components/settings/ApiSection.vue'].map(f => stripComments(read(f))).join('\n')
-  ), '★ 反向：两个刷新按钮不再用 regenTokenTitle / apiResetToken 旧键');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.527 · SharePanel 用 TokenField refresh-label，
+   *   ApiSection 的重置令牌按钮整合进目标客户端折叠详情，仍复用 common.refreshToken（文案单一来源） */
+  const shareSrc = stripComments(read('src/components/SharePanel.vue'));
+  const apiSrc = stripComments(read('src/components/settings/ApiSection.vue'));
+  ok(/refresh-label="t\('common\.refreshToken'\)"/.test(shareSrc), '★ SharePanel 刷新按钮用 common.refreshToken');
+  ok(/\{\{ t\('common\.refreshToken'\) \}\}/.test(apiSrc), '★ ApiSection 令牌重置按钮仍用 common.refreshToken');
+  ok(!/regenTokenTitle/.test(shareSrc + apiSrc) && !/apiResetToken'\)/.test(shareSrc),
+    '★ 反向：不再用 regenTokenTitle / apiResetToken 旧键（ApiSection 的 A.apiResetToken() 为整合后功能所需）');
 }
 
 /* ══════════════ ② 三个浮窗全局化 ══════════════ */

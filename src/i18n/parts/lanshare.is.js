@@ -140,5 +140,28 @@ export default {
   tokenCopied: 'Lykill afritaður',
   copyTokenFailed: 'Afritun mistókst',
   hostNameRequired: 'Vélarheiti má ekki vera tómt',
-  nameSet: 'Heiti þessarar vélar stillt sem „{name}“'
+  nameSet: 'Heiti þessarar vélar stillt sem „{name}“',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器读取：开关/分享链接/提示 10 键（各语译入，繁体由 gen-zhtw 重算） */
+  webReadSwitch: 'Leyfa öðrum að lesa í vafra',
+  webReadDesc: 'Kveikt: býr til samnýtingartengil með tókeni; aðrir opna hann í vafra á tölvu eða síma til að lesa samnýtt skjöl (engin forrit þörf; allir sem hafa tengilinn geta lesið). Slökkt: vafrinn sýnir aðeins skýringarsíðu.',
+  confirmWebReadOn: 'Þegar kveikt er getur hver sem er á staðarnetinu með samnýtingartengilinn lesið samnýtt skjöl í vafra. Kveikja?',
+  webReadOn: 'Lestur í vafra virkjaður',
+  webReadOff: 'Lestur í vafra slökkt',
+  webLinkTitle: 'Samnýtingartengill fyrir vafra',
+  webLinkHint: 'Sendu tengilinn til annarra og opnaðu í vafra til að lesa; nýtt tóken gerir gamla tengla óvirka.',
+  copyLink: 'Afrita tengil',
+  linkCopied: 'Samnýtingartengill afritaður',
+  copyLinkFailed: 'Ekki tókst að afrita tengil',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  linkExpire: 'Gildistími hlekkjar',
+  expireNever: 'Aldrei rennur út',
+  expire1h: '1 klukkustund',
+  expire24h: '24 klukkustundir',
+  expire7d: '7 dagar',
+  linkExpiredTip: 'Deilingartengill er útrunninn',
+  revokeLink: 'Afturkalla hlekk',
+  linkRevoked: 'Deilingartengli var afturkallaður; gamli hlekkurinn virkar ekki lengur',
+  visitorSummaryTitle: 'Samantekt heimsókna (síðustu 7 dagar)',
+  summaryLine: '{day} · alls {total} (líka {ok} / hafnað {denied})'
 };

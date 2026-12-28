@@ -1,4 +1,5 @@
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 索引追溯：标签栏「已保存」标识新增 tabSaved 一键（值由脚本写入，不逐条标注） */
   bootLoading: 'Загрузка базы данных…',
   bootUnlocking: 'База данных зашифрована, подготовка к разблокировке…',
   dbUnavailable: 'База данных недоступна',
@@ -104,6 +105,7 @@ export default {
   tabCloseRight: 'Закрыть вкладки справа',
   tabCloseManyConfirm: 'В {n} вкладках есть несохранённые изменения. Закрыть все?',
   tabDirty: 'Не сохранено',
+  tabSaved: 'Сохранено',
   navHistory: 'История',
   historyTitle: 'История',
   historyEmpty: 'История пока пуста',

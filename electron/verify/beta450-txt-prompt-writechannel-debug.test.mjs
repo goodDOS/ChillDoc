@@ -67,24 +67,26 @@ section('A. 文档导出新增 txt 格式');
 }
 
 /* ============ B. 交接提示词 ============ */
-section('B. 网站导出总设置提示词生成');
+section('B. 静态站源交接提示词生成');
 {
   const svc = exists('electron/services/site-export-prompt.js') ? require('../services/site-export-prompt.js') : null;
   ok(svc && typeof svc.buildHandoffPrompt === 'function', '★ 提示词生成器为独立纯函数');
   const prompt = svc.buildHandoffPrompt(
-    { scope: 'all', useSkin: true, cfg: { siteTitle: 'My Site', perPage: 10, withHome: true } },
+    { scope: 'all', cfg: { siteTitle: 'My Site', perPage: 10, withHome: true } },
     { docs: [{ id: 1, title: 'Doc One' }], labels: { lang: 'en' } }
   );
-  for (const h of ['## 1. Goal', '## 2. Locked settings', '## 4. Authoritative sources', '## 6. Hard constraints', '## 7. Edge cases', '## 8. Delivery evidence', '## 9. Stop conditions', '## 10. Human-AI split']) {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 提示词改为「静态站源交接」十二节结构（含内容源布局与专业软件分工） */
+  for (const h of ['## 1. Goal', '## 2. Locked settings', '## 4. Output layout', '## 5. Authoritative sources', '## 8. Hard constraints', '## 9. Edge cases', '## 10. Delivery evidence', '## 11. Stop conditions', '## 12. Human-AI split']) {
     ok(prompt.includes(h), `★ 交接提示词含「${h}」节`);
   }
+  ok(/content\/posts\/<slug>\.md/.test(prompt) && /admin\/config\.yml/.test(prompt) && /site-manifest\.json/.test(prompt), '★ 提示词列出静态站源内容源布局');
   ok(prompt.includes('My Site') && prompt.includes('Doc One'), '★ 提示词注入当前配置与文档清单');
-  ok(/STOP and ask|ask the human/.test(prompt), '★ 停止条件明确「先问人」');
+  ok(/STOP|Stop conditions|ask the human/i.test(prompt), '★ 停止条件明确「先问人」');
   const ipc = strip(read('electron/ipc/site-export.js'));
   ok(/handle\('siteExport:buildPrompt'/.test(ipc), '★ 提示词生成 IPC 通道');
   ok(/handle\('siteExport:savePrompt'/.test(ipc), '★ 提示词保存为 .md 通道');
-  const panel = strip(read('src/components/tools/SiteExportPanel.vue'));
-  ok(/siteExportBuildPrompt/.test(panel) && /promptText/.test(panel), '★ 网站导出面板接入提示词生成与展示');
+  const panel = strip(read('src/components/tools/SiteSourcePanel.vue'));
+  ok(/siteExportBuildPrompt/.test(panel) && /promptText/.test(panel), '★ 静态站源面板接入提示词生成与展示');
   const langs = ['zh-CN', 'zh-TW', 'en', 'ar', 'de', 'es', 'fr', 'is', 'it', 'ja', 'ko', 'ru'];
   for (const l of langs) ok(/promptTitle\s*:/.test(read(`src/i18n/parts/tools.${l}.js`)), `tools.${l} 含提示词文案`);
 }

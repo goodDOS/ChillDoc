@@ -71,8 +71,8 @@ section('3. 图标单一来源：gen-icons 清单 → icon-antd.js');
 section('4. 两条长期规矩落盘（用户 2026-12-03 明确要求）');
 {
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.460 · 只校验项目级 .codebuddy/（已随源码纳入仓库、CI 干净 clone 可用）；去掉用户级 ../.codebuddy/ 依赖——那是本机私有目录，CI 不存在会导致 ENOENT 崩溃。规矩以版本化的项目级为权威源，守护强度不降。 */
-  const r1p = '.codebuddy/rules/ui-theme-rules/RULE.mdc';
-  const r2p = '.codebuddy/rules/concept-web-align/RULE.mdc';
+  const r1p = 'docs/rules/ui-theme-rules.md';
+  const r2p = 'docs/rules/concept-web-align.md';
   ok(existsSync(path.join(ROOT, r1p)), '★ 规矩①「UI 不确定处生成截图判断」在项目级规则目录存在');
   ok(/生成截图判断/.test(read(r1p)), '★ 项目级 ui-theme-rules 含「生成截图判断」硬约束');
   ok(existsSync(path.join(ROOT, r2p)), `★ 规矩②文件存在：${r2p}`);

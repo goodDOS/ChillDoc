@@ -144,5 +144,28 @@ export default {
   tokenCopied: 'Jeton copié',
   copyTokenFailed: 'Échec de la copie',
   hostNameRequired: "Le nom d'hôte ne peut pas être vide",
-  nameSet: 'Le nom de cet appareil a été défini sur « {name} »'
+  nameSet: 'Le nom de cet appareil a été défini sur « {name} »',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器读取：开关/分享链接/提示 10 键（各语译入，繁体由 gen-zhtw 重算） */
+  webReadSwitch: 'Autoriser la lecture par d\'autres dans un navigateur',
+  webReadDesc: 'Activé : génère un lien de partage contenant le jeton ; l\'autre personne l\'ouvre dans un navigateur d\'ordinateur ou de mobile pour lire les documents partagés en lecture seule (sans installer l\'application ; toute personne ayant le lien peut lire). Désactivé : le navigateur n\'affiche que la page d\'explication.',
+  confirmWebReadOn: 'Une fois activé, toute personne du réseau local disposant du lien de partage peut lire vos documents partagés dans un navigateur. Activer ?',
+  webReadOn: 'Lecture par navigateur activée',
+  webReadOff: 'Lecture par navigateur désactivée',
+  webLinkTitle: 'Lien de partage pour navigateur',
+  webLinkHint: 'Envoyez le lien ; ouvert dans un navigateur il permet la lecture. Régénérer le jeton invalide les anciens liens.',
+  copyLink: 'Copier le lien',
+  linkCopied: 'Lien copié',
+  copyLinkFailed: 'Échec de la copie du lien',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  linkExpire: 'Validité du lien',
+  expireNever: 'N\'expire jamais',
+  expire1h: '1 heure',
+  expire24h: '24 heures',
+  expire7d: '7 jours',
+  linkExpiredTip: 'Le lien de partage a expiré',
+  revokeLink: 'Révoquer le lien',
+  linkRevoked: 'Lien de partage révoqué ; l\'ancien lien est immédiatement invalidé',
+  visitorSummaryTitle: 'Résumé des accès (7 derniers jours)',
+  summaryLine: '{day} · {total} au total (ok {ok} / refusé {denied})'
 };

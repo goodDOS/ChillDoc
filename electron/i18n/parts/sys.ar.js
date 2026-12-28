@@ -1,6 +1,12 @@
 'use strict';
 
 module.exports = {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 索引追溯：新增 mcpDescExportLibrary（export_library 长任务工具描述，12 语逐语写入）；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 索引追溯：check_archive 长任务进度通知 3 键（mcpDescCheckArchive/mcpArgBatch/mcpArgDelayMs）+ 报告导出文案 11 键（aiReport 系列 / chainOkSys / chainBadSys） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：浏览器阅读页 17 键（lanWeb*）+ 根页补充提示 1 键（lanPageBrowserHint） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：mcpConfirmSuffix 补「成功后返回体带 confirmed{via,title}，据此转述；被拒/超时不执行、不重试」；删除死键 mcpConfirmPending */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：MCP Resources/Prompts 15 个新键 + 5 条工具描述补「使用时机」；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 索引追溯：删除旧网站导出/主题 token/站点预览工具专用 21 键（随旧网站导出工具移除） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.485 · 索引追溯：新增 mcpSelfIntro（要求接入模型自报家门），由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.453 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
@@ -107,7 +113,7 @@ module.exports = {
   metaCreated: 'أُنشئ',
   metaUpdated: 'حُدّث',
   metaAuthor: 'المؤلف',
-  exportFooter: 'صُدّر في {time} · {n} مستند(ات) · أُنشئ بواسطة {app}',
+  exportFooter: 'صُدّر في {time} · {n} مستند(ات) · أُنشئ بواسطة {app} {ver}',
   packZipLabel: 'ZIP حزمة المستندات ',
   importRegionName: 'نطاق مستورد',
   emptyTitle: '(بدون عنوان)',
@@ -150,15 +156,13 @@ module.exports = {
   mcpNeedQuery: 'المعامل query مفقود',
   mcpNeedId: 'المعامل id مفقود',
   mcpPostGone: 'المستند {id} غير موجود أو تم حذفه',
-  mcpDescSearch:
-    'ابحث في المستندات بكلمة مفتاحية ضمن العناوين وقيم الحقول المخصصة ونص المتن. يعيد ملخصات دون المتن؛ استخدم get_post لقراءة المتن.',
+  mcpDescSearch:'ابحث عن المستندات بكلمة مفتاحية (العنوان، قيم الحقول المخصصة، نص المحتوى) وأعد ملخصات دون المحتوى. استخدمه أولاً لتحديد المستند، ثم get_post عند الحاجة إلى النص الكامل أو قبل الكتابة.',
   mcpArgQuery: 'كلمة مفتاحية؛ تدعم الصينية والإنجليزية',
   mcpArgLimit10: 'عدد النتائج، الافتراضي 10 والحد الأقصى 50',
   mcpDescGetPost:
     'يقرأ مستندًا كاملًا: العنوان والمنطقة والتصنيف والوسوم والحقول المخصصة والمؤلف والتواريخ والمتن بصيغة Markdown. تظهر الصور المضمّنة كعناصر نائبة [صورة].',
   mcpArgPostId: 'معرّف المستند (من search_posts أو list_posts)',
-  mcpDescListPosts:
-    'تصفية قائمة المستندات حسب المنطقة أو التصنيف أو الوسم أو الحالة أو قيمة حقل، مع ترقيم الصفحات. ملخصات فقط دون المتن.',
+  mcpDescListPosts:'اعرض المستندات مع تصفية حسب القسم/التصنيف/الوسم/الحالة/قيمة الحقل ودعم الصفحات؛ ملخصات فقط. قبل تمرير regionId/categoryId/tagId/fieldCode احصل على المعرّفات والرموز عبر list_regions / list_tags / list_fields.',
   mcpArgRegionId: 'معرّف المنطقة (انظر list_regions)',
   mcpArgCatId: 'معرّف التصنيف (انظر list_regions)',
   mcpArgTagId: 'معرّف الوسم (انظر list_tags)',
@@ -176,41 +180,20 @@ module.exports = {
   mcpDescStats: 'إحصاءات عامة للمكتبة: المستندات والمناطق والتصنيفات والوسوم والحقول والمستخدمون والمضاف خلال 7 أيام والمسودات وسلة المحذوفات.',
   mcpNeedTitle: 'الوسيط title مفقود (لا بد للمستند من عنوان).',
   mcpNeedRegion: 'الوسيط regionId مفقود أو أن هذا القسم غير موجود. استخدم list_regions لمعرفة الأقسام المتاحة.',
-  mcpDescSavePost: 'يكتب مستندًا جديدًا في الأرشيف. إنشاء فقط: لا يمكن تعديل المستندات الحالية أو حذفها، ولا تغيير الأقسام/التصنيفات، ولا تبديل قاعدة البيانات. الوسيط code (رمز العمليات الخاص بالذكاء الاصطناعي) إلزامي وإلا يُرفض الطلب. النص بصيغة Markdown (# عنوان، - قائمة، **عريض**، `رمز`)؛ الصور والروابط غير مدعومة.',
+  mcpDescSavePost: 'أنشئ مستنداً جديداً فقط (لا يعدّل الموجود). قبل الحفظ احصل على regionId من list_regions ورموز الحقول من list_fields وتحقّق من الوسوم عبر list_tags (الوسوم غير الموجودة تُنشأ تلقائياً). المعامل code (رمز وصول AI) مطلوب. النص Markdown ولا تُحفظ الصور والروابط.',
   mcpArgTitle: 'عنوان المستند، إلزامي، حتى 200 حرف',
   mcpArgBodyMd: 'نص المستند بصيغة Markdown. الصور والروابط غير مدعومة وستُحذف.',
   mcpArgRegionIdReq: 'معرّف القسم، إلزامي (انظر list_regions)',
   mcpArgTags: 'مصفوفة أسماء وسوم؛ الوسوم غير الموجودة تُنشأ تلقائيًا',
   mcpArgCode: 'رمز العمليات الخاص بالذكاء الاصطناعي، 8 أحرف وأرقام. اطلبه من المستخدم؛ لا تكرره ولا تستخدم رمزًا قديمًا من رسائل سابقة.',
   // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · MCP export_site 工具文案（12 语）
-  mcpDescExportSite: 'صدّر مكتبة المستندات كموقع ثابت (نفس تنفيذ صفحة الأدوات). يدعم النطاق وخيارات الموقع ورموز المظهر؛ معلمة code (رمز وصول الذكاء الاصطناعي) مطلوبة. يكتب ملفات الإخراج فقط ولا يعدّل المستندات.',
-  mcpArgOutDir: 'المسار المطلق لمجلد الإخراج (مثل D:\\site أو /home/user/site). تُرفض المسارات النسبية.',
-  mcpArgScope: 'نطاق التصدير: all = كل المستندات، ids = مستندات محددة، one = مستند واحد. الافتراضي all.',
-  mcpArgIds: 'مصفوفة معرّفات المستندات المطلوبة عندما يكون النطاق ids أو one (حتى 500).',
-  mcpArgSiteOpts: 'كائن خيارات الموقع بنفس شكل صفحة الأدوات: siteTitle/siteDesc/withHome/withCats/showMeta/perPage/domain/accent/useSkin وغيرها؛ يوضح موجه التسليم المولّد في صفحة الأدوات الشكل الكامل.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题参数只读工具的 12 语描述与参数说明 */
-  mcpDescThemeTokens: 'يقرأ معلمات أنماط مكتبة الثيمات (متغيرات CSS لتسع ثيمات، بدون رمز وصول). mode=list يعرض قائمة الثيمات، وmode=get يُرجع كل الرموز للثيم المحدد (قيم css الأصلية + صيغة التبادل dtcg)، وmode=css يُرجع نص CSS جاهزًا للصق فقط. لتصدير الموقع:(list ثم css).',
-  mcpArgThemeMode: 'وضع القراءة: list=قائمة الثيمات (الافتراضي)، get=كل رموز الثيم، css=نص CSS الخاص بـ :root الجاهز للصق فقط.',
-  mcpArgThemeName: 'مفتاح الثيم (مطلوب مع mode=get/css). استدعِ mode=list أولًا للحصول على مفاتيح صالحة مثل light/dark/wire.',
-  mcpArgThemeKeys: 'مع mode=get، جلب أسماء متغيرات CSS هذه فقط (مثل ["--bg","--accent"]) لتوفير الرموز؛ وبدونها يُرجع الكل.',
-  mcpThemeBadMode: 'يجب أن يكون mode أحد القيم: list / get / css.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题读取的错误与提示文案（用户可见中文必须走字典） */
-  mcpThemeNoCss: 'لم يتم العثور على أي مقطع [data-theme] في themes.css؛ لن يُرجع جدول فارغ (fail closed).',
-  mcpThemeUnknown: 'ثيم غير معروف {theme}؛ المتاح: {keys}',
-  mcpThemeNoToken: 'الثيم {theme} لا يحتوي على الرمز {key}',
-  mcpThemeNext: 'كل الرموز عبر get_theme_tokens({ mode: "get", theme: "<key>" })، ونص CSS فقط بـ mode="css".',
-  mcpArgThemeTokens: 'متغيرات CSS للمظهر (--bg/--surface/--text/--accent/--radius وغيرها) لإعادة إنتاج مظهر التطبيق؛ يُستخدم لون محايد عند عدم تمريرها.',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.458 · 新增 export_site 的 theme 参数说明（全量 token 从 themes.css 现场解析）
-  mcpArgExportTheme: "مفتاح السمة (اختياري). إذا قدّمته، تستخرج الأطبيق جميع معاملات تنسيق السمة من themes.css إلى theme.css مستقل؛ استدعِ أولاً get_theme_tokens مع mode=list للحصول على المفاتيح. وإلا يُستخدم themeTokens أو لون محايد.",
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.459 · export_site 的 opts.themeKeys 手动裁剪说明（usage 派生 / 数组 / all）
-  mcpArgExportThemeKeys: "opts.themeKeys: الرموز المحتفظ بها في theme.css. إذا حُذفت = تلك التي يشير إليها site.css فقط (الأصغر)؛ مصفوفة = قائمة صريحة؛ 'all' = كل الرموز.",
-  mcpArgClean: 'حذف الصفحات القديمة من تصدير سابق التي تحمل علامة الإنشاء الخاصة بهذه الأداة. الافتراضي true؛ لا تُحذف ملفات المستخدم أبداً.',
-  mcpNeedOutDir: 'معلمة outDir مفقودة (المسار المطلق لمجلد الإخراج)',
-  mcpOutDirAbsolute: 'يجب أن يكون outDir مساراً مطلقاً؛ لا يمكن تحديد المسار النسبي بدقة، لذا رُفض الطلب',
-  mcpNoPostsToExport: 'لا توجد مستندات للتصدير (تحقق من scope و ids)',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · MCP 全量工具文案（ar） */
-  mcpDescUpdatePost: 'Update an existing post (title, body, region/category, tags, custom fields, status). This overwrites the body; every update keeps a history version you can restore. Requires the code parameter (AI operation code). Fields you omit keep their current values.',
-  mcpDescDeletePost: 'Move a post to the recycle bin (recoverable, not permanent). Requires the code parameter. Destructive tools also require the code in full-debug mode.',
+  mcpDescUpdatePost: 'عدّل مستنداً موجوداً (العنوان، النص، القسم/التصنيف، الوسوم، الحقول، الحالة). يستبدل النص ويحفظ نسخة تلقائياً؛ اقرأ أولاً عبر get_post واترك الحقول التي لا تتغير. المعامل code (رمز وصول AI) مطلوب.',
+  mcpDescDeletePost: 'انقل مستنداً إلى المهملات (قابل للاستعادة). تأكد أولاً من المستند عبر get_post أو search_posts؛ عند الاستدعاء يظهر مربع تأكيد داخل التطبيق ولا يُنفّذ إلا إذا ضغط المستخدم «سماح». المعامل code مطلوب حتى في وضع التصحيح الكامل.',
   mcpDescPurgePost: 'Permanently delete a post and purge its tags, fields and all history versions. **Irreversible.** Requires code, and confirm_title must exactly match the current title (call get_post first).',
   mcpDescRestorePost: 'Restore a post from the recycle bin. Requires the code parameter.',
   mcpDescRestoreVersion: 'Restore a post to a historical version (written back as a new version; the current content stays in history). Requires the code parameter.',
@@ -271,14 +254,63 @@ module.exports = {
   mcpUiStale: 'تغيّرت الواجهة وأصبح هذا المرجع غير صالح؛ استدعِ ui_controls مجدداً.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 删除确认：AI 需人确认文案 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 文案对齐实际行为：常规路径是「调用即弹框等人」，不是「先失败再带票重试」 */
-  mcpConfirmSuffix: '. تتطلب عمليات الحذف تأكيدًا: يفتح التطبيق نافذة تأكيد ولا يُنفَّذ الحذف إلا بعد ضغط «السماح». عند الرفض أو عدم الرد خلال دقيقتين لن يُحذف أي شيء.',
+  mcpConfirmSuffix: '. تتطلب عمليات الحذف تأكيدًا: يفتح التطبيق نافذة تأكيد ولا يُنفَّذ الحذف إلا بعد ضغط «السماح». عند الرفض أو عدم الرد خلال دقيقتين لن يُحذف أي شيء. عند النجاح يحمل الرد confirmed: { via: \'ask\' | \'token\', title }، فأبلغ بأن المستخدم أكّد مع عنوان الكائن؛ عند الرفض أو المهلة لا يُنفَّذ شيء ولا تُعِد المحاولة.',
   mcpArgConfirmToken: 'تذكرة تأكيد لمرة واحدة تصدر بعد التأكيد في التطبيق (مرتبطة بهذا الكائن)',
   mcpNeedConfirm: 'يتطلب هذا الإجراء تأكيدًا داخل التطبيق: النافذة مفتوحة الآن بانتظار ضغط «السماح». عند الرفض أو انتهاء المهلة لن يُنفَّذ شيء — لا تُعِد المحاولة في حلقة.',
-  mcpConfirmPending: 'في انتظار المستخدم؛ تكتمل العملية بعد ضغط «السماح»، ولا تُنفَّذ عند الرفض أو انتهاء المهلة.',
   aiTestName: 'اختبار ذكاء اصطناعي',
   idxNeedKey: '请先设置操作码',
   idxNotOpen: '数据库未打开',
   mcpSelfIntro: 'عند الاتصال الأول، عرّف بنفسك: صرّح باسم البرنامج (x-mcp-client / clientInfo.name) واسم الطراز (x-mcp-model / _meta.model) في الترويسات أو _meta، ليتمكن التطبيق من تحديد الأداة والطراز بدقة.',
   mcpArgAiCode: 'رمز وصول الذكاء الاصطناعي (يُمرَّر منفصلاً عن معامل الأعمال code؛ للمصادقة)',
   mcpUnknownFieldCodes: 'رموز حقول غير معرّفة: {codes} (أنشئها أولاً باستخدام save_field)',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · MCP Resources + Prompts 新键 */
+  mcpResSiteInfo: 'نظرة عامة على الموقع والمكتبة (إصدار التطبيق، المستخدم الحالي، عدد المستندات/الأقسام/التصنيفات/الوسوم/الحقول/الملاحظات/المسودات/المهملات)',
+  mcpResTaxonomy: 'لقطة للتصنيف (الأقسام مع التصنيفات، الوسوم، تعريفات الحقول المخصصة)',
+  mcpResRecent: 'ملخصات أحدث 10 مستندات تم تحديثها',
+  mcpResourceMissing: 'URI مورد غير معروف: {uri}',
+  mcpPromptMissing: 'قالب طلب غير معروف: {name}',
+  mcpPromptWrite: 'مساعد الكتابة: تحقق من التكرار والأقسام/الوسوم/الحقول ثم اكتب مسودة واحفظ باستخدام رمز وصول AI',
+  mcpPromptNotes: 'ملاحظات إلى مستند: اقرأ الملاحظات ودمجها في مسودة منظمة واحفظ بعد الموافقة',
+  mcpPromptReview: 'مراجعة المحتوى: اقرأ المستند وافحص العنوان والبنية والوسوم والحقول واقترح التعديلات',
+  mcpPromptHealth: 'فحص صحة المكتبة: أقسام/تصنيفات فارغة، وسوم غير مستخدمة، مسودات معلقة ومكررات',
+  mcpPromptTranslate: 'ترجمة مستند إلى اللغة الهدف مع الحفاظ على بنية Markdown',
+  mcpPromptArgTopic: 'موضوع أو عنوان للكتابة (اختياري)',
+  mcpPromptArgNoteIds: 'معرّفات الملاحظات المطلوب تنظيمها مفصولة بفواصل (اختياري)',
+  mcpPromptArgPostId: 'معرّف المستند (اختياري؛ اسأل المستخدم إن لم يُذكر)',
+  mcpPromptArgLang: 'اللغة الهدف (اختياري)',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器阅读页文案（浏览器端 JS/HTML 经 sys 域取词） */
+  lanWebTitle: 'ChillDoc · قراءة المشاركة المحلية',
+  lanWebSearchPh: 'ابحث في المستندات المشتركة…',
+  lanWebSearch: 'بحث',
+  lanWebRegions: 'الأقسام المشتركة',
+  lanWebLoading: 'جارٍ التحميل…',
+  lanWebBack: 'العودة إلى القائمة',
+  lanWebEmpty: 'لا توجد مستندات مشتركة',
+  lanWebNeedToken: 'مطلوب رمز وصول: افتح هذه الصفحة عبر رابط المشاركة الكامل المرسل من المشارِك.',
+  lanWebErr: 'فشل التحميل: {msg}',
+  lanWebRetry: 'إعادة المحاولة',
+  lanWebAuthor: 'المؤلف',
+  lanWebUpdated: 'آخر تحديث',
+  lanWebCount: '{n} مستند',
+  lanWebPage: 'الصفحة {page} / {pages}',
+  lanWebPrev: 'السابق',
+  lanWebNext: 'التالي',
+  lanPageBrowserHint: 'إذا فعّل المشارِك «السماح للآخرين بالقراءة عبر المتصفح»، فافتح رابط المشاركة الذي أرسله إليك مباشرة (بالشكل http://…/?token=…)؛ فتلك هي صفحة قراءة المستندات.',
+  mcpDescCheckArchive: "فحص شامل للأرشيف (طويل، للقراءة فقط): يمسح المستندات على دفعات ويبلغ عن العناوين/الحقول الفارغة ومشاكل سلسلة التدقيق؛ يرسل notifications/progress عبر SSE أثناء التنفيذ.",
+  mcpArgBatch: "عدد المستندات في الدفعة (افتراضي 25، أقصى 50)",
+  mcpArgDelayMs: "التأخير بين الدفعات بالمللي ثانية (افتراضي 10، أقصى 200)",
+  aiReportTitle: "تقرير نشاط الذكاء الاصطناعي",
+  aiReportGeneratedAt: "وقت الإنشاء",
+  aiReportSummary: "الملخص",
+  aiReportChain: "حالة سلسلة التدقيق",
+  aiReportColAction: "إجراء الذكاء الاصطناعي",
+  aiReportColTool: "الأداة",
+  aiReportColEntity: "العنصر",
+  aiReportColReceipt: "إيصال التأكيد",
+  aiReportTimeCol: "الوقت",
+  chainOkSys: "سلسلة التدقيق سليمة",
+  chainBadSys: "خلل في سلسلة التدقيق",
+  mcpDescExportLibrary: 'تصدير المكتبة كاملة بصيغة Markdown القياسية (مهمة طويلة، للقراءة فقط): يبني قائمة MD القياسية على دفعات ويعيد اسم كل ملف وحجمه (500 عنصر كحد أقصى مع علامة truncated عند تجاوزها)، دون كتابة على القرص ودون نص المحتوى — تُنتج الملفات عبر وظيفة التصدير داخل التطبيق؛ وأثناء التشغيل يرسل notifications/progress عبر SSE.'
 };

@@ -52,6 +52,7 @@
           @export-txt="exportTxt"
           @export-md="exportMd"
           @export-pdf="exportPdf"
+          @export-stdmd="exportStdMd"
         />
       </div>
     </div>
@@ -182,7 +183,8 @@ function go(p) {
 }
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 接 txt 导出 */
-const { exportPack, exportTxt, exportMd, exportPdf } = useExports(() => ({
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 解构标准 Markdown 批量导出 */
+const { exportPack, exportTxt, exportMd, exportPdf, exportStdMd } = useExports(() => ({
   ...currentFilters.value,
   limit: pageSize.value,
   offset: (page.value - 1) * pageSize.value

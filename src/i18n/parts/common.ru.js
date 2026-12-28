@@ -208,4 +208,12 @@ export default {
   errWriteChannelOwner: '编辑通道已被占用，请勿多人同时编辑',
   errWriteChannelPaused: 'MCP 编辑通道已暂停',
   errWriteChannelStale: '编辑通道已过期，请重试',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移包错误文案（12 语同步） */
+  errMigrateUnknownFormat: 'Неизвестный формат пакета переноса: он не экспортирован этим приложением',
+  errMigrateNewerVersion: 'Пакет создан более новой версией ({ver}); сначала обновите приложение, затем импортируйте',
+  errMigrateNotPackage: 'Выбранный файл не является пакетом переноса или полной резервной копией этого приложения',
+  errMigratePickFirst: 'Сначала выберите пакет переноса, затем импортируйте',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 迁移包导出口令必填错误文案（12 语同步） */
+  errMigratePassRequired: 'Для экспорта пакета миграции нужна парольная фраза'
 };

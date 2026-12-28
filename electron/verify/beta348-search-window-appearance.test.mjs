@@ -139,7 +139,8 @@ ok(
   /import\s+SearchWindow\s+from\s+['"]\.\/pages\/SearchWindow\.vue['"]/.test(mainS),
   'main.js 导入 SearchWindow 根组件'
 );
-ok(/createApp\([\s\S]{0,120}SearchWindow/.test(mainS), 'createApp 三元里挂 SearchWindow');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · createApp 三元新增 tool-window 分支后 SearchWindow 位置后移（超出 120 字符窗口） → 放宽匹配窗口到 200 */
+ok(/createApp\([\s\S]{0,200}SearchWindow/.test(mainS), 'createApp 三元里挂 SearchWindow');
 ok(!existsSync(path.join(ROOT, 'src/search.html')), '不另造 search.html 入口（复用同一份 dist/index.html）');
 
 /* ═══════════════ 2. 主进程搜索窗口生命周期 ═══════════════ */

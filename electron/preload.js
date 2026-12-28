@@ -101,6 +101,13 @@ const api = {
   aiCodeReset: p => call('aicode:reset', p),
   aiCodeRevoke: () => call('aicode:revoke'),
   aiCodeSetEnabled: p => call('aicode:setEnabled', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · AI 权限矩阵（2.1）与 AI 操作报告（2.2）通道 */
+  permissionStatus: () => call('permission:status'),
+  permissionSet: p => call('permission:set', p),
+  permissionReset: () => call('permission:reset'),
+  // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · preload 暴露 aiReportList / aiReportExport
+  aiReportList: p => call('aiReport:list', p),
+  aiReportExport: p => call('aiReport:export', p),
   /* 账户 */
   register: p => call('users:register', p),
   /* 登录门用的账户列表。
@@ -130,6 +137,11 @@ const api = {
   recover: p => call('users:recover', p),
   rebindMac: p => call('users:rebindMac', p),
   getMacHistory: p => call('users:getMacHistory', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 账户级「登录绑定本机」开关桥（读登录门/设置页、写设置页） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 读绑定开关桥 */
+  getMacBound: p => call('users:getMacBound', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 写绑定开关桥（验当前密码后切换） */
+  setMacBound: p => call('users:setMacBound', p),
   /* 设置 */
   settingsAll: () => call('settings:getAll'),
   setSetting: p => call('settings:set', p),
@@ -158,6 +170,8 @@ const api = {
   /* 文档 */
   posts: p => call('post:list', p),
   post: p => call('post:get', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 暴露 postBacklinks（PostView 反链区数据源） */
+  postBacklinks: p => call('post:backlinks', p),
   postSave: p => call('post:save', p),
   postCheckDup: p => call('post:checkDup', p),
   postMerge: p => call('post:merge', p),
@@ -194,6 +208,9 @@ const api = {
   postTxtExport: p => call('post:exportTxt', p),
   /* 单篇文档导出（分享用）：入参 { id }，与上面的批量导出分开走 */
   postMdExport: p => call('post:exportMd', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出通道（批量/单篇，输出 zip：md + assets/ 图片） */
+  mdExportStandard: p => call('md:exportStandard', p),
+  postMdExportStandard: p => call('post:exportStandardMd', p),
   postPdfExport: p => call('post:exportPdf', p),
   /* 局域共享文档导出：入参 { post, kind }。
      共享文档正文只存在于对方机器，本机库里没有，故由渲染进程把已取回的载荷传上来。 */
@@ -210,6 +227,13 @@ const api = {
   siteExportListPlans: () => call('siteExport:listPlans'),
   siteExportLoadPlan: p => call('siteExport:loadPlan', p),
   siteExportDeletePlan: p => call('siteExport:deletePlan', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 打开目录 / 取消导出 通道映射 */
+  siteExportOpenDir: p => call('siteExport:openDir', p),
+  siteExportCancel: p => ipcRenderer.send('siteExport:cancel', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 静态站源预览通道（内存构建文件清单，供面板右侧预览）；站点预览窗/目录巡检/旧导出通道随旧工具删除 */
+  siteExportPreviewSource: p => call('siteExport:previewSource', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 暴露 siteExportPreviewDiff（导出差异预览，不写盘） */
+  siteExportPreviewDiff: p => call('siteExport:previewDiff', p),
   packImportOpen: p => call('pack:importOpen', p),
   packImportApply: p => call('pack:importApply', p),
   packImportPreview: p => call('pack:importPreview', p),
@@ -220,6 +244,11 @@ const api = {
   storageOpen: () => call('storage:open'),
   storageBackup: p => call('storage:backup', p),
   storageRestore: p => call('storage:restore', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导（导出/选包探测/导入） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 迁移导出透传口令参数（迁移包整包加密，导出口令必填） */
+  migrateExport: p => call('migrate:export', p),
+  migratePick: () => call('migrate:pick'),
+  migrateImport: p => call('migrate:import', p),
   storageBackupEncrypted: p => call('storage:backupEncrypted', p),
   storageOpenDb: () => call('storage:openDb'),
   /* 存储占用统计（只读）：数据盘容量 + 所有数据库体积，供设置页顶部横条使用 */
@@ -268,6 +297,8 @@ const api = {
   lanSetAuth: p => call('lan:setAuth', p),
   /* 文档拷贝：开关 + 拷贝动作 + 被拷记录查询 */
   lanSetAllowCopy: p => call('lan:setAllowCopy', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 允许他人通过浏览器读取开关桥（返回 browserLinks 分享链接） */
+  lanSetBrowserRead: p => call('lan:setBrowserRead', p),
   lanCopyPost: p => call('lan:copyPost', p),
   lanCopyLog: () => call('lan:copyLog'),
   lanCopyRank: () => call('lan:copyRank'),
@@ -282,6 +313,11 @@ const api = {
   lanDiscover: () => call('lan:discover'),
   lanAudit: p => call('lan:audit', p),
   lanVisitorLog: () => call('lan:visitorLog'),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 分享链接有效期/撤销、访问聚合、远端阅读短链取图 4 个桥 */
+  lanSetLinkExpire: p => call('lan:setLinkExpire', p),
+  lanRevokeLink: () => call('lan:revokeLink'),
+  lanVisitorSummary: p => call('lan:visitorSummary', p),
+  lanFetchImage: p => call('lan:fetchImage', p),
   lanVisitorRank: () => call('lan:visitorRank'),
   lanPostViewRank: () => call('lan:postViewRank'),
   lanMyStats: () => call('lan:myStats'),
@@ -302,6 +338,11 @@ const api = {
   apiResetToken: () => call('api:resetToken'),
   apiClients: () => call('api:clients'),
   apiClientConfig: p => call('api:clientConfig', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · MCP 补完通道：端口设置 / 连接自检 / 工具目录 / 最近调用 */
+  apiSetPort: p => call('api:setPort', p),
+  apiSelfCheck: () => call('api:selfCheck'),
+  apiToolCatalog: () => call('api:toolCatalog'),
+  apiRecentCalls: () => call('api:recentCalls'),
   /* 运行日志 */
   logRead: () => call('log:read'),
   logOpen: () => call('log:open'),
@@ -326,6 +367,7 @@ const api = {
   guideWindowMinimize: () => call('guide:minimize'),
   guideWindowPin: p => call('guide:pin', p),
   guideWindowMaximize: () => call('guide:maximize'),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 工具独立窗口 API 已删（所有工具改主窗内弹窗，不再跨窗口） */
   /* 浏览打点：打开一篇已存在文档时记一笔，供托盘「最近浏览」使用 */
   markView: p => call('view:mark', p),
   /* 托盘悬停提示：文案由渲染层按当前语言推过来（fire-and-forget） */
@@ -366,6 +408,7 @@ const api = {
    * 与搜索窗同构，主进程 setAlwaysOnTop / isMaximized 后推送真实状态给说明窗自绘标题栏。 */
   onGuidePinned: cb => ipcRenderer.on('guide:pinned', (e, d) => cb(d)),
   onGuideMaximized: cb => ipcRenderer.on('guide:maximized', (e, d) => cb(d)),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 工具窗与站点预览窗的事件订阅已删（独立窗移除，工具改主窗内弹窗） */
   /* 换肤 / 毛玻璃 / 语言：任一窗口改动后主进程广播给所有窗口，各窗口只读应用 */
   onAppearanceChanged: cb => ipcRenderer.on('appearance:changed', (e, d) => cb(d)),
   /* 页面内查找的命中计数（每次 findInPage 结果更新都会推一次） */
@@ -373,7 +416,25 @@ const api = {
   /* 主进程请求「未保存修改」确认（关闭窗口 / 退出菜单），由前端弹应用内确认框后回执 */
   onConfirmClose: cb => ipcRenderer.on('win:confirmClose', (e, d) => cb(d)),
   /* 主进程拦下的标签快捷键（Ctrl+T/W/Tab/1..9）转给渲染端执行，见 services/tabKeys.js */
-  onTabShortcut: cb => ipcRenderer.on('tabs:shortcut', (e, d) => cb(d))
+  onTabShortcut: cb => ipcRenderer.on('tabs:shortcut', (e, d) => cb(d)),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 网站导出进度事件订阅（渲染层按 taskId 过滤；卸载时调用返回的函数退订） */
+  onSiteExportProgress: cb => {
+    const fn = (e, d) => cb(d);
+    ipcRenderer.on('siteExport:progress', fn);
+    return () => ipcRenderer.removeListener('siteExport:progress', fn);
+  },
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 权限矩阵变更广播订阅（实时联动：矩阵改后界面同帧刷新，不用刷新按钮） */
+  onPermissionChanged: cb => {
+    const fn = (e, d) => cb(d);
+    ipcRenderer.on('permission:changed', fn);
+    return () => ipcRenderer.removeListener('permission:changed', fn);
+  },
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · MCP 长任务进度广播订阅（桌面浮窗消费 mcp:progress；返回退订函数） */
+  onMcpProgress: cb => {
+    const fn = (e, d) => cb(d);
+    ipcRenderer.on('mcp:progress', fn);
+    return () => ipcRenderer.removeListener('mcp:progress', fn);
+  }
 };
 
 contextBridge.exposeInMainWorld('arch', api);

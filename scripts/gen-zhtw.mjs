@@ -41,7 +41,8 @@ let total = 0;
 const skipped = [];
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.464 · 繁简值转写+转义抽成单一来源：既有值同步与新增 key 补齐共用同一口径，杜绝两条路径漂移。 */
-const literal = v => toTw(v).replace(/'/g, "\\'").replace(/\\/g, '\\\\').replace(/\n/g, '\\n');
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.547 · 修正 literal() 转义顺序：先转义反斜杠再转义单引号，根治含引号简体文案生成双反斜杠 \\' 的漂移（Beta.461/546 反复手工修的根因） */
+const literal = v => toTw(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
 
 for (const { dir, domain } of TARGETS) {
   const zh = (await import(`file://${path.join(dir, `${domain}.zh-CN.js`)}`)).default;
@@ -59,8 +60,9 @@ for (const { dir, domain } of TARGETS) {
     if (typeof simplified !== 'string') continue;
     // 换行在源码里写成 \n 两个字符，转字形前先还原成真实换行（换行本身不参与转换），
     // 转完再转义回去——否则带换行的条目只能跳过，永远停在旧译（踩过）。
-    // 写回源码需按 JS 字面量规则重新转义：先 ' 再 \\（顺序不能反，
-    // 否则会把 \\n 的转义又加倍一次），换行最后压成 \\n。
+    // 写回源码需按 JS 字面量规则重新转义：先转义反斜杠、再转义单引号、
+    // 最后把真实换行压成 \\n（Beta.547 修正旧顺序「先 ' 再 \\」会把刚插入的
+    // 转义反斜杠再翻倍，在含引号文案里生成 \\' 导致语法与门禁漂移）。
     // 反斜杠这一条踩过：路径「ChillDoc\data」在生成后变成了「ChillDocdata」，
     // 因为简体值里的 \\ 被当普通字符写出去，JS 解析时又把 \d 吃掉了。
     const want = literal(simplified);

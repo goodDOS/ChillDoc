@@ -102,6 +102,9 @@ export default {
   tbQuote: 'Tilvitnun',
   tbHr: 'Aðgreiningarlína',
   tbImage: 'Setja inn mynd（staðbundin skrá, sett inn í meginmálið í base64）',
+  tbTaskList: 'Verklisti',
+  tbTable: 'Setja inn töflu',
+  outlineUntitled: '(ótitluð)',
   image: 'Mynd',
   imageInserted: 'Mynd sett inn, formlega vistuð í gagnagrunn eftir vistun',
   tbClearFormat: 'Hreinsa snið',
@@ -300,4 +303,21 @@ export default {
   remindBadge: 'Áminning sett',
   errRemindTime: 'Veldu bæði dagsetningu og tíma fyrir áminninguna',
   emojiCat: '表情分类',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复：链接按钮/弹窗 8 键（12 语同步） */
+  tbLink: 'Setja inn tengil',
+  linkDialogTitle: 'Setja inn tengil',
+  linkUrlLabel: 'Slóð tengils',
+  linkUrlPlaceholder: 'https://example.com',
+  linkHint: 'Ef enginn texti er valinn er slóðin sjálf sett inn sem texti tengilsins. Aðeins http://, https:// og mailto: eru studd.',
+  linkInvalid: 'Sláðu inn gilda slóð (byrjar á http://, https:// eða mailto:)',
+  linkApply: 'Staðfesta',
+  linkRemove: 'Fjarlægja tengil',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出（12 语同步） */
+  exportStdMd: 'Flytja út staðlað Markdown',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏折叠/源码视图 3 键（tbMore / tbRichMode / tbSourceMode；12 语同步） */
+  tbMore: 'Fleiri tól',
+  tbRichMode: 'Sniðtextasýn',
+  tbSourceMode: 'Frumkóðasýn',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  backlinksTitle: 'Bakktengingar ({n})'
 };

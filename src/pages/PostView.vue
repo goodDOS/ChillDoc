@@ -90,7 +90,8 @@
              位置在「历史版本」之前。导出是读操作，故不绑 canEdit —— 只读文档也能导出。
              文档包按当前这一篇的 id 走 pack:exportPost，口令由下拉内嵌口令框提供。 -->
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 接单篇 txt 导出事件 -->
-        <ShareMenu @export-pack="exportOnePack" @export-md="exportOneMd" @export-txt="exportOneTxt" @export-pdf="exportOnePdf" />
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 接标准 Markdown 导出事件 -->
+        <ShareMenu @export-pack="exportOnePack" @export-md="exportOneMd" @export-txt="exportOneTxt" @export-pdf="exportOnePdf" @export-stdmd="exportOneStdMd" />
         <!-- 版本号口径：当前内容也占一个版本号（saveVersion 保证最新版本 = 当前落库内容），
              故这里直接显示最新版本号，让用户在打开历史面板之前就知道「我在哪一版」。
              空文档没有版本时（versions 为空）退回到只显示条数。
@@ -103,6 +104,8 @@
         >
           <Icon name="clock" :size="16" /><span class="btn-count">{{ post.versions.length }}</span>
         </button>
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.505 · 查看（文章）页大纲入口：hover 展开大纲卡片（沿用导出卡 ctx-menu 皮肤），内容由 renderedHtml 实时派生 -->
+        <OutlineMenu :items="viewOutline" @pick="jumpToViewHeading" />
         <span class="badge warn" v-if="!canEdit" :title="t('post.readonlyTip')">{{ t('post.readonly') }}</span>
         <button
           class="btn btn-icon btn-danger"
@@ -194,6 +197,20 @@
             <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.456 · 非原生可点元素补 AI 可读语义（role/tabindex/键盘/名称） -->
             <div class="post-content" v-html="renderedHtml" @click="onContentClick" v-agent-click role="article" :aria-label="post.title"></div>
           </div>
+          <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 反向链接区：列出引用当前文档的其它文档，点击跳转 -->
+          <div v-if="backlinks.length" class="card backlinks-card">
+            <h3 class="backlinks-title">{{ t('post.backlinksTitle', { n: backlinks.length }) }}</h3>
+            <button
+              v-for="b in backlinks"
+              :key="b.id"
+              type="button"
+              class="backlink-item"
+              @click="goto('post', { id: b.id })"
+            >
+              <span class="backlink-name">{{ b.title }}</span>
+              <span v-if="b.snippet" class="backlink-snippet">{{ b.snippet }}</span>
+            </button>
+          </div>
         </div>
 
         <!-- 历史版本侧栏 -->
@@ -281,6 +298,19 @@
         >
           <Icon name="eye" :size="16" />
         </button>
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 编辑页可选文档版本：页头加版本入口，查看/预览/恢复走与查看态同一套 VersionHistory + previewVersion + restore -->
+        <button
+          class="btn btn-icon"
+          v-if="form.id"
+          @click="showVersions = !showVersions"
+          :title="t('post.versionHistory')"
+          :aria-label="t('post.versionHistory')"
+        >
+          <Icon name="clock" :size="16" />
+          <span class="btn-count" v-if="versions.length">{{ versions.length }}</span>
+        </button>
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.506 · 编辑态大纲与查看态对齐：删除原「点击开合侧栏」开关按钮，改用同一 OutlineMenu 悬浮卡（hover 展开、ctx-menu 皮肤），点击按 pos 走 setTextSelection 跳转 -->
+        <OutlineMenu :items="outline" @pick="item => jumpToHeading(item.pos)" />
         <!-- 保存组：主按钮「保存」+ 收纳式的「另存为」。
              原先这里有 4 个并列按钮（草稿箱 / 模板 / 存为草稿复选框 / 存为模板）+ 保存，
              挤成一排且语义重叠（草稿箱 vs 存为草稿、模板 vs 存为模板）。
@@ -475,172 +505,96 @@
                  ⑦ 字号触发器显示当前字号，下拉可选预设或自定义像素值。
                  图标 + title(悬停) + aria-label(读屏) 三件套由 t() 提供，
                  不硬编码中文（ui-theme-rules 第 8 节，standardize 会扫描断言两者齐全）。 -->
-              <div class="editor-toolbar">
-                <!-- 撤销 / 重做（ProseMirror 事务级历史栈） -->
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏改为数据驱动 + 溢出折叠：
+                   ① 按钮顺序/图标/文案/命令唯一来源是 tbItems（script），可见按钮与浮层菜单同源，不再两份清单；
+                   ② 放不下的项收进末尾「更多」三点浮层（联网对齐 PatternFly Overflow Menu / Priority+），不换行不横滚；
+                   ③ 浮层右侧紧邻「富文本 / 源码」视图切换（eye / code），沉浸态仍全显由胶囊换行兜底。
+                   历史分组（Beta.325 重构 / Beta.404 收敛 / Beta.405 分隔线 / Beta.503 任务列表与表格）见 tbItems 顺序。 -->
+              <div class="editor-toolbar" ref="tbRef">
+                <template v-for="(it, i) in tbItems" :key="it.id">
+                  <span v-if="it.sep" v-show="i < tbVisibleCount" class="tb-sep" :data-tb-id="it.id"></span>
+                  <EmojiPicker
+                    v-else-if="it.id === 'emoji'"
+                    v-show="i < tbVisibleCount"
+                    :ref="setEmojiRef"
+                    :data-tb-id="it.id"
+                    :disabled="!store.writable || viewMode === 'source'"
+                    @pick="onEmojiPick"
+                  />
+                  <button
+                    v-else
+                    v-show="i < tbVisibleCount"
+                    class="tb-btn"
+                    :class="{ on: it.on && it.on() }"
+                    :data-tb-id="it.id"
+                    :title="t(it.title)"
+                    :aria-label="t(it.title)"
+                    :disabled="tbItemDisabled(it)"
+                    @mousedown.prevent
+                    @click="it.run()"
+                  >
+                    <Icon :name="it.icon" :size="15" />
+                  </button>
+                </template>
+                <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 折叠按钮（三点 ellipsis，靠右对齐）：仅在确实有项被折叠时出现；aria-haspopup/aria-expanded 暴露菜单开合 -->
+                <button
+                  v-if="tbOverflowItems.length"
+                  ref="tbMoreBtnRef"
+                  class="tb-btn tb-more-btn"
+                  :class="{ on: tbMoreOpen }"
+                  :title="t('post.tbMore')"
+                  :aria-label="t('post.tbMore')"
+                  aria-haspopup="menu"
+                  :aria-expanded="tbMoreOpen"
+                  @mousedown.prevent
+                  @click="toggleTbMore"
+                >
+                  <Icon name="ellipsis" :size="15" />
+                </button>
+              </div>
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 折叠小浮层菜单：列出被折叠的工具（图标 + 名称），点选即执行并收起；Esc / 点外部关闭 -->
+              <div
+                v-if="tbMoreOpen && tbOverflowItems.length"
+                ref="tbMoreRef"
+                class="tb-more-pop"
+                role="menu"
+                :aria-expanded="tbMoreOpen"
+              >
+                <button
+                  v-for="it in tbOverflowItems"
+                  :key="it.id"
+                  class="tb-more-item"
+                  :class="{ on: it.on && it.on() }"
+                  role="menuitem"
+                  :disabled="tbItemDisabled(it)"
+                  @mousedown.prevent
+                  @click="runTbMore(it)"
+                >
+                  <Icon :name="it.icon" :size="15" />
+                  <span>{{ t(it.title) }}</span>
+                </button>
+              </div>
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 折叠按钮右侧：富文本 / 源码视图切换（参考截图布局：… | 富文本(eye) | 源码(code)）；当前模式 aria-pressed 高亮 -->
+              <div class="editor-mode-switch" role="group" :aria-label="t('post.tbRichMode')">
                 <button
                   class="tb-btn"
-                  :title="t('post.tbUndo')"
-                  :aria-label="t('post.tbUndo')"
-                  :disabled="!store.writable || !editor || !editor.can().undo()"
-                  @mousedown.prevent
-                  @click="TB.undo"
+                  :class="{ on: viewMode === 'rich' }"
+                  :aria-pressed="viewMode === 'rich'"
+                  :title="t('post.tbRichMode')"
+                  :aria-label="t('post.tbRichMode')"
+                  @click="setViewMode('rich')"
                 >
-                  <Icon name="rotate-ccw" :size="15" />
+                  <Icon name="eye" :size="15" />
                 </button>
                 <button
                   class="tb-btn"
-                  :title="t('post.tbRedo')"
-                  :aria-label="t('post.tbRedo')"
-                  :disabled="!store.writable || !editor || !editor.can().redo()"
-                  @mousedown.prevent
-                  @click="TB.redo"
+                  :class="{ on: viewMode === 'source' }"
+                  :aria-pressed="viewMode === 'source'"
+                  :title="t('post.tbSourceMode')"
+                  :aria-label="t('post.tbSourceMode')"
+                  @click="setViewMode('source')"
                 >
-                  <Icon name="rotate-cw" :size="15" />
-                </button>
-                <span class="tb-sep"></span>
-                <!-- 行内格式 -->
-                <button
-                  class="tb-btn"
-                  :class="{ on: isOn('bold') }"
-                  :title="t('post.tbBold')"
-                  :aria-label="t('post.tbBold')"
-                  :disabled="!store.writable"
-                  @mousedown.prevent
-                  @click="TB.bold"
-                >
-                  <Icon name="bold" :size="15" />
-                </button>
-                <button
-                  class="tb-btn"
-                  :class="{ on: isOn('italic') }"
-                  :title="t('post.tbItalic')"
-                  :aria-label="t('post.tbItalic')"
-                  :disabled="!store.writable"
-                  @mousedown.prevent
-                  @click="TB.italic"
-                >
-                  <Icon name="italic" :size="15" />
-                </button>
-                <button
-                  class="tb-btn"
-                  :class="{ on: isOn('strike') }"
-                  :title="t('post.tbStrike')"
-                  :aria-label="t('post.tbStrike')"
-                  :disabled="!store.writable"
-                  @mousedown.prevent
-                  @click="TB.strike"
-                >
-                  <Icon name="strikethrough" :size="15" />
-                </button>
-                <!-- ★ Beta.405：原此处有两条相邻的 tb-sep（双竖线排版瑕疵）。
-                     合并为一条「行内│段落」分隔线；「段落│插入」的分隔线移到 emoji 之前。 -->
-                <span class="tb-sep"></span>
-                <!-- 段落 / 块级格式（Word 的「段落」组：标题→正文→列表→引用→代码块→分割线→对齐） -->
-                <button
-                  class="tb-btn"
-                  :class="{ on: isOn('heading', { level: 2 }) }"
-                  :title="t('post.tbH1')"
-                  :aria-label="t('post.tbH1')"
-                  :disabled="!store.writable"
-                  @mousedown.prevent
-                  @click="TB.h1"
-                >
-                  <Icon name="heading-1" :size="15" />
-                </button>
-                <button
-                  class="tb-btn"
-                  :class="{ on: isOn('heading', { level: 3 }) }"
-                  :title="t('post.tbH2')"
-                  :aria-label="t('post.tbH2')"
-                  :disabled="!store.writable"
-                  @mousedown.prevent
-                  @click="TB.h2"
-                >
-                  <Icon name="heading-2" :size="15" />
-                </button>
-                <!-- ★ Beta.406：移除「段落（pilcrow）」与「添加段落（corner-down-left）」两个按钮。
-                     用户原话「不就是默认模式与回车嘛」——正文默认即段落，换行用回车，二者冗余。
-                     TB.paragraph / TB.splitPara 仍保留（setParagraph / splitBlock 供其它路径调用），仅撤按钮入口。 -->
-                <button
-                  class="tb-btn"
-                  :class="{ on: isOn('bulletList') }"
-                  :title="t('post.tbUl')"
-                  :aria-label="t('post.tbUl')"
-                  :disabled="!store.writable"
-                  @mousedown.prevent
-                  @click="TB.ul"
-                >
-                  <Icon name="list-ul" :size="15" />
-                </button>
-                <button
-                  class="tb-btn"
-                  :class="{ on: isOn('orderedList') }"
-                  :title="t('post.tbOl')"
-                  :aria-label="t('post.tbOl')"
-                  :disabled="!store.writable"
-                  @mousedown.prevent
-                  @click="TB.ol"
-                >
-                  <Icon name="list-ol" :size="15" />
-                </button>
-                <button
-                  class="tb-btn"
-                  :class="{ on: isOn('blockquote') }"
-                  :title="t('post.tbQuote')"
-                  :aria-label="t('post.tbQuote')"
-                  :disabled="!store.writable"
-                  @mousedown.prevent
-                  @click="TB.quote"
-                >
-                  <Icon name="quote" :size="15" />
-                </button>
-                <button
-                  class="tb-btn"
-                  :class="{ on: isOn('codeBlock') }"
-                  :title="t('post.tbCodeBlock')"
-                  :aria-label="t('post.tbCodeBlock')"
-                  :disabled="!store.writable"
-                  @mousedown.prevent
-                  @click="TB.codeBlock"
-                >
-                  <Icon name="code-block" :size="15" />
-                </button>
-                <button
-                  class="tb-btn"
-                  :title="t('post.tbHr')"
-                  :aria-label="t('post.tbHr')"
-                  :disabled="!store.writable"
-                  @mousedown.prevent
-                  @click="TB.hr"
-                >
-                  <Icon name="minus" :size="15" />
-                </button>
-                <!-- ★ Beta.404：对齐下拉移除（Markdown 无段落对齐语法） -->
-                <!-- ★ Beta.405：段落│插入 分组分隔线（原错放在行内组后造成双竖线，移到此处） -->
-                <span class="tb-sep"></span>
-                <!-- 插入：emoji 在图片前（Beta.325 用户要求）。面板分类固定（不存最近使用），
-                     默认插入到光标处，底栏可切换为「复制到剪贴板」以便在标题/标签等非富文本控件里用。 -->
-                <EmojiPicker ref="emojiRef" :disabled="!store.writable" @pick="onEmojiPick" />
-                <button
-                  class="tb-btn"
-                  :title="t('post.tbImage')"
-                  :aria-label="t('post.tbImage')"
-                  @mousedown.prevent
-                  @click="insertImage"
-                  :disabled="!store.writable"
-                >
-                  <Icon name="image" :size="15" />
-                </button>
-                <span class="tb-sep"></span>
-                <button
-                  class="tb-btn"
-                  :title="t('post.tbClearFormat')"
-                  :aria-label="t('post.tbClearFormat')"
-                  :disabled="!store.writable"
-                  @mousedown.prevent
-                  @click="TB.clearFormat"
-                >
-                  <Icon name="eraser" :size="15" />
+                  <Icon name="code" :size="15" />
                 </button>
               </div>
               <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.425 · 沉浸入口/退出按钮落在书写模块内（用户要求「沉浸模式按钮放在书写模块」）；同一枚按钮按 store.immersive 切换图标与文案 -->
@@ -658,12 +612,36 @@
                 </button>
               </div>
             </div>
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 富文本/源码双视图：同一文档模型互切；v-show 保留编辑器实例（不丢撤销栈与光标） -->
             <EditorContent
+              v-show="viewMode === 'rich'"
+              ref="editorAreaRef"
               class="editor-area"
               :editor="editor"
               :data-readonly="!store.writable"
               @click="onEditorAreaClick"
             />
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 源码视图：显示当前 HTML 源码（textarea 可编辑，只读态随 store.writable）；切回富文本时经 safeHtml + schema 复校 -->
+            <textarea
+              v-show="viewMode === 'source'"
+              class="editor-area editor-source"
+              :value="sourceText"
+              :readonly="!store.writable"
+              spellcheck="false"
+              aria-label="source"
+              @input="onSourceInput"
+            ></textarea>
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · 字数/段落状态条：只读展示，不写回文档 -->
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.504 · 状态栏四段常驻提示：打字机模式 + 字数/段落 + 自动保存（含间隔），全部复用现有 12 语 key，直接在模板内联以便 store.settings 变化时即时求值 -->
+            <div class="editor-status" v-if="editing">
+              <span>{{ t('settings.writingTypewriter') }}:{{ store.settings && store.settings['writing.typewriter'] === true ? t('common.on') : t('common.off') }}</span>
+              <span class="sep">·</span>
+              <span>{{ writingStats.chars }} {{ t('settings.writingWordCount') }}</span>
+              <span class="sep">·</span>
+              <span>{{ writingStats.paragraphs }} {{ t('settings.writingParagraphs') }}</span>
+              <span class="sep">·</span>
+              <span>{{ t('settings.writingTitle') }}:{{ autoSaveEnabled() ? t('common.on') + '(' + Math.round(autoSaveIntervalMs() / 60000) + t('settings.autoSaveIntervalUnit') + ')' : t('common.off') }}</span>
+            </div>
             <!-- 图片尺寸条（Beta.316，需求 4）：仅当光标停在一张图上才出现。
                  放在工具栏之外、编辑区之下 —— 工具栏是"随时可用的通用工具"，
                  而这一排只对选中的图片有意义，混进工具栏会让它频繁进出、把按钮推走。
@@ -780,7 +758,28 @@
           :selected="fieldSel"
           @add="mField = {}"
         />
+
       </div>
+
+      <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 编辑页版本面板：复用查看态同一 VersionHistory 组件与 preview/compare/restore 事件，只读预览、恢复生成新版本 -->
+      <Modal
+        v-if="showVersions && editing && form.id"
+        :title="t('post.versionHistory')"
+        icon="clock"
+        max-width="560px"
+        @close="showVersions = false"
+      >
+        <template #default>
+          <VersionHistory
+            :versions="versions"
+            :busy="busy"
+            :writable="store.writable && canEdit"
+            @preview="previewVersion"
+            @compare="openDiff"
+            @restore="restore"
+          />
+        </template>
+      </Modal>
     </template>
 
     <MergeDialog
@@ -796,6 +795,28 @@
         }
       "
     />
+
+    <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复：插入/编辑链接弹窗（白名单 http/https/mailto，裸域名自动补 https 协议头；已在链接上时可移除） -->
+    <Modal v-if="linkDlg.open" :title="t('post.linkDialogTitle')" icon="link" max-width="460px" @close="closeLinkDlg">
+      <div class="link-dlg">
+        <label class="field-label" for="link-dlg-url">{{ t('post.linkUrlLabel') }}</label>
+        <input
+          id="link-dlg-url"
+          ref="linkInputEl"
+          class="input"
+          type="text"
+          v-model.trim="linkDlg.url"
+          :placeholder="t('post.linkUrlPlaceholder')"
+          spellcheck="false"
+          @keydown.enter.prevent="applyLink"
+        />
+        <p class="dim link-dlg-hint">{{ t('post.linkHint') }}</p>
+        <div class="link-dlg-actions">
+          <button class="btn btn-primary" type="button" @click="applyLink">{{ t('post.linkApply') }}</button>
+          <button v-if="linkDlg.hasLink" class="btn" type="button" @click="removeLink">{{ t('post.linkRemove') }}</button>
+        </div>
+      </div>
+    </Modal>
 
     <!-- 草稿箱（收纳自「所有文档」页）：由「新建文档」页头部按钮进入，选中草稿即载入继续编辑 -->
     <Modal v-if="showDrafts" :title="t('post.draftBox')" icon="edit" max-width="560px" @close="showDrafts = false">
@@ -1022,6 +1043,10 @@ import {
   clearDirty,
   markDirty as markTabDirty,
   isTabDirty,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 引入标签保存态标记（load 成功后置 saved） */
+  markTabSaved,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 引入 setTabEditing：编辑态切换同步到 Tab（保存态图标仅编辑态显示，单一写入） */
+  setTabEditing,
   setLeaveGuard,
   clearLeaveGuard,
   setTabTitle,
@@ -1072,6 +1097,8 @@ import FieldRenderer from '../components/post/FieldRenderer.vue';
 import FieldTable from '../components/post/FieldTable.vue';
 import VersionHistory from '../components/post/VersionHistory.vue';
 import ShareMenu from '../components/post/ShareMenu.vue';
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.505 · 查看态大纲 hover 卡片组件 */
+import OutlineMenu from '../components/post/OutlineMenu.vue';
 import ReminderDialog from '../components/ReminderDialog.vue';
 import VersionDiffModal from '../components/post/VersionDiffModal.vue';
 import ImageLightbox from '../components/post/ImageLightbox.vue';
@@ -1082,9 +1109,21 @@ import Dropdown from '../components/Dropdown.vue';
 // Beta.325：computeFixedPosition 随链接浮层一起移除（最后的使用点已删），
 // 弹层定位统一由 Dropdown / ColorPicker / EmojiPicker 各自封装，本文件不再自算坐标。
 import { useEditor, EditorContent } from '@tiptap/vue-3';
+import { Extension, InputRule } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · 写作增强：任务列表/表格扩展 + 三个只读视图 composable */
+import TaskList from '@tiptap/extension-task-list';
+import TaskItem from '@tiptap/extension-task-item';
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · @tiptap/extension-table 在 v3 为命名导出 Table（无 default），用命名导入避免运行时 undefined */
+import { Table } from '@tiptap/extension-table';
+import TableRow from '@tiptap/extension-table-row';
+import TableCell from '@tiptap/extension-table-cell';
+import TableHeader from '@tiptap/extension-table-header';
+import { useTypewriter } from '../composables/useTypewriter';
+import { readStats } from '../composables/useWritingStats';
+import { readOutline, buildOutlineFromHtml } from '../composables/useOutline';
 /* ★ Beta.404：编辑器样式收敛到 Markdown 子集 —— 字号/下划线/上标/下标/文字颜色/
  *   高亮/对齐这 7 类 Markdown 无法表达的样式已从 schema 层根除（扩展与 import 全删）。
  *   保留删除线（StarterKit 内置，GFM ~~ 可表达）。link 保持 false。 */
@@ -1159,11 +1198,37 @@ const ImageSized = Image.extend({
   }
 }).configure({ inline: true, allowBase64: true });
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · Markdown 快捷输入：`[ ] ` / `[x] ` 行首转 GFM 任务列表项 */
+/* 任务列表快捷输入（Beta.503，格式与 Markdown 对齐）：
+ * StarterKit 已内置 `- `→bulletList、`# `→heading、`> `→blockquote、`---`→hr。
+ * 用户在 bulletList 项内接着敲 `[ ] `（即完整 `- [ ] ` 流）时，本规则把该项转成 taskItem。
+ * 匹配 textblock 全文 `^\[( |x)\]\s$`，删除标记串后 toggleTaskList 并置勾选态。 */
+const TaskListShortcut = Extension.create({
+  name: 'taskListShortcut',
+  addInputRules() {
+    return [
+      new InputRule({
+        find: /^\s*\[( |x)\]\s$/,
+        handler: ({ chain, match, range }) => {
+          const checked = match[1] === 'x';
+          chain()
+            .deleteRange(range)
+            .toggleTaskList()
+            .updateAttributes('taskItem', { checked })
+            .run();
+        }
+      })
+    ];
+  }
+});
+
 const loaded = ref(false);
 const editing = ref(false);
 const busy = ref(false);
 const post = ref({ versions: [] });
 const versions = ref([]);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 反链列表（post:backlinks 加载；空则不渲染区块） */
+const backlinks = ref([]);
 
 /* ── 收藏（Beta.386）──
  * 星标的选中态直接读 postList 的单一数据源：不在本地另存一份布尔，
@@ -1225,7 +1290,8 @@ async function loadReminders() {
 // 传的是文档 id（不是筛选条件），故用独立的 usePostExports 而非批量那套 useExports。
 const postIdForExport = computed(() => post.value.id);
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 接单篇 txt 导出 */
-const { exportOneMd, exportOneTxt, exportOnePdf } = usePostExports(postIdForExport);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 解构标准 Markdown 单篇导出 */
+const { exportOneMd, exportOneTxt, exportOnePdf, exportOneStdMd } = usePostExports(postIdForExport);
 // Beta.370 单篇文档包：按 id 导出当前这一篇（不是整库），与 MD/PDF 同源同页。
 const { exportPostPack: exportOnePack } = usePostPackExport(() => ({ id: postIdForExport.value }));
 const conflicts = ref(null);
@@ -1273,6 +1339,16 @@ const MAX_TAGS = 10;
 const titleRef = ref(null);
 // 正文同步：ProseMirror 文档不是响应式，经 onUpdate 手动同步，才能纳入变更追踪
 const contentHtml = ref('');
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · 字数/大纲只读派生状态 + 打字机开关 getter */
+const writingStats = ref({ chars: 0, paragraphs: 0 });
+const outline = ref([]);
+const editorAreaRef = ref(null);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.506 · 编辑态大纲与查看态对齐：删除 showOutline 开关状态（改由 OutlineMenu 的 hover/点击卡片自管开合）；jumpToHeading 保留，新增 pos 入参来自 OutlineMenu @pick 的 item.pos */
+/* Beta.503：大纲点击跳转——setTextSelection 定位到 heading 节点真实偏移，纯视图不改文档 */
+function jumpToHeading(pos) {
+  if (!editor.value || editor.value.isDestroyed) return;
+  editor.value.chain().focus().setTextSelection(pos).scrollIntoView().run();
+}
 /* ---- 富文本编辑器（Tiptap / ProseMirror，Beta.315 起取代 contenteditable + execCommand）----
  *
  * 【为什么换】execCommand 是已废弃的浏览器遗留 API：撤销栈不可控（浏览器栈与我们的
@@ -1330,9 +1406,29 @@ const isOn = (name, attrs) => {
 
 const editor = useEditor({
   extensions: [
-    // link: false —— 禁止插入链接（Beta.325）；underline: false —— 下划线无 Markdown 对应（Beta.404）
-    StarterKit.configure({ link: false, underline: false }),
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 第 1 阶段任务 1.1 恢复正文外链：撤 Beta.325 的 link:false，改为带白名单的 Link 配置（仅 http/https/mailto；点击不跳转、粘贴/输入自动识别；外链新窗口+noopener）；underline: false（下划线无 Markdown 对应，Beta.404）保持不变 */
+    StarterKit.configure({
+      link: {
+        openOnClick: false,
+        autolink: true,
+        linkOnPaste: true,
+        protocols: ['http', 'https', 'mailto'],
+        HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' },
+        isAllowedUri: url => /^(?:https?:|mailto:)/i.test(String(url || '').trim())
+      },
+      underline: false
+    }),
     ImageSized,
+    /* Beta.503：GFM 任务列表 + 表格（格式与 Markdown 对齐）。
+     * TaskItem nested:true 允许任务项内再嵌列表；表格首行默认表头，关闭 resizable 避免引入
+     * 无 Markdown 对应的列宽属性（列宽无法被 GFM pipe table 表达）。 */
+    TaskList,
+    TaskItem.configure({ nested: true }),
+    Table.configure({ resizable: false }),
+    TableRow,
+    TableHeader,
+    TableCell,
+    TaskListShortcut,
     // placeholder 传函数：文案在使用时求值，切换语言后新渲染的编辑器即用新语言
     Placeholder.configure({
       placeholder: () => t('post.editorPlaceholder'),
@@ -1348,15 +1444,29 @@ const editor = useEditor({
   editorProps: {
     attributes: { spellcheck: 'false' }
   },
+  /* Beta.503：字数/大纲只读派生随内容刷新——只读，不写回文档、不触发脏标记 */
   onUpdate: () => {
     contentHtml.value = editor.value ? editor.value.getHTML() : '';
+    writingStats.value = readStats(editor.value);
+    outline.value = readOutline(editor.value);
     markDirty();
     // 内容变了当前格式可能也变了（撤销、粘贴带格式文本），工具栏要重算
     bumpSelection();
   },
   // ★ 光标移动 / 拖选：工具栏全部格式状态依赖这里刷新（见 selectionTick 注释）
   onSelectionUpdate: bumpSelection,
-  onCreate: bumpSelection
+  onCreate: () => {
+    bumpSelection();
+    writingStats.value = readStats(editor.value);
+    outline.value = readOutline(editor.value);
+  }
+});
+/* Beta.503：打字机模式接线——开关来自 writing.typewriter，编辑器就绪后挂 selection 监听 */
+const typewriterEnabled = () => store.settings && store.settings['writing.typewriter'] === true;
+const { attach: typewriterAttach } = useTypewriter(editor, typewriterEnabled, () => editorAreaRef.value);
+// editor 创建晚于 composable 初始化，就绪或开关打开时补挂（attach 幂等）
+watch([editor, () => store.settings && store.settings['writing.typewriter']], () => {
+  if (typewriterEnabled()) typewriterAttach();
 });
 // 只读态（数据库不可写 / 全局只读模式）：同步禁用编辑
 watch(
@@ -1431,7 +1541,42 @@ watch(
   { deep: true }
 );
 
-const renderedHtml = computed(() => markSelectableMedia(safeHtml(post.value.content_html)));
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 双链渲染：把已解析的 [[raw]] 换成受控 <a class="wikilink">，未解析保留原文 */
+function escapeWikiText(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function applyWikilinks(html, linkList) {
+  let out = String(html || '');
+  if (!out || out.indexOf('[[') < 0 || !Array.isArray(linkList)) return out;
+  for (const l of linkList) {
+    if (!l || !l.raw || !l.targetId) continue;
+    const needle = '[[' + l.raw + ']]';
+    if (out.indexOf(needle) < 0) continue;
+    const label = escapeWikiText(l.alias || l.targetTitle || l.title || '');
+    const rep = `<a class="wikilink" href="#" data-wikilink="${Number(l.targetId)}">${label}</a>`;
+    out = out.split(needle).join(rep);
+  }
+  return out;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · renderedHtml 在 safeHtml 净化之后接 applyWikilinks（先净化再注入受控链接） */
+const renderedHtml = computed(() =>
+  markSelectableMedia(applyWikilinks(safeHtml(post.value.content_html), post.value.links))
+);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.505 · 查看态大纲实时派生：直接由 renderedHtml（computed）算 h1–h4，post 变/切换文档即刷新，不另存副本 */
+const viewOutline = computed(() => buildOutlineFromHtml(renderedHtml.value));
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.505 · 查看态大纲点击跳转：渲染正文是 v-html 无 ProseMirror pos，按同层 heading 序号在 .post-content 里定位并滚入视口 */
+function jumpToViewHeading(item) {
+  if (!item) return;
+  const root = document.querySelector('.post-main .post-content');
+  if (!root) return;
+  const hs = root.querySelectorAll('h1, h2, h3, h4');
+  const target = hs[item.index];
+  if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 // 归属：无主文档（author_id 为空）任何人可改；否则仅创建者可改（后端同样强制拦截）
 const canEdit = computed(() => {
   const a = post.value.author_id;
@@ -1517,6 +1662,14 @@ async function load(id) {
   post.value = p;
   versions.value = p.versions || [];
   loaded.value = true;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 载入文档后拉反链（失败静默，不阻断面开） */
+  try {
+    backlinks.value = (await A.postBacklinks({ id: p.id })) || [];
+  } catch (e) {
+    backlinks.value = [];
+  }
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 已存在文档载入成功 → 标记本 Tab 已持久化（无改动时 TabBar 显示「已保存」；空白新文档不标记） */
+  markTabSaved(props.tabId);
   // 浏览打点：供托盘菜单「最近浏览」使用（主进程落地 userData/view-history.json）。
   // fire-and-forget：失败只影响托盘列表新鲜度，不阻断面开文档本身。
   // 只在打开已存在文档时记 —— 新建态（form.id 为空）没有"浏览"可言。
@@ -1528,8 +1681,10 @@ async function load(id) {
   return true;
 }
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 进编辑态同步 tab.editing（TabBar 保存态图标仅编辑态显示） */
 async function enterEdit() {
   editing.value = true;
+  setTabEditing(props.tabId, true);
   form.id = post.value.id;
   form.title = post.value.title;
   form.regionId = post.value.region_id; // ★ Beta.253：编辑态分区下拉的初值 = 文档当前所属分区
@@ -1560,8 +1715,10 @@ async function enterEdit() {
   if (titleRef.value) titleRef.value.focus();
 }
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 新建文档进编辑态同步 tab.editing */
 async function newPostMode() {
   editing.value = true;
+  setTabEditing(props.tabId, true);
   form.id = null;
   form.title = '';
   form.regionId = props.tabParams.regionId; // ★ Beta.253：新建态的分区由进入上下文决定
@@ -1595,6 +1752,8 @@ async function cancelEdit() {
   }
   clearDirty(props.tabId);
   editing.value = false;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 取消编辑回转查看态同步 tab.editing=false（保存态图标隐藏） */
+  setTabEditing(props.tabId, false);
   // ★ Beta.257：取消编辑的去向按「本页是不是这条文档的详情页」分流。
   //   编辑模式是**同页切换**（v-if="!editing" / v-else），不是另开一个页面，
   //   所以「取消」的自然语义是「回到我刚才看的那个详情」，
@@ -1849,6 +2008,63 @@ function chainRun(fn) {
   if (!editor.value || !editor.value.isEditable) return;
   fn(editor.value.chain().focus()).run();
 }
+/* ---- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复：链接弹窗状态 + 地址归一 + 应用/移除 ----
+ * 归一规则（与主进程 core.js 的 allowedSchemesByTag 同口径）：
+ *   已有 http/https/mailto 前缀 → 原样；裸邮箱 → mailto:；裸域名/路径 → 补 https://；
+ *   javascript:/data:/vbscript:/file: 及其它未知协议 → null（拒收）。
+ * 选区为空时把地址本身作为链接文本插入（与主流编辑器一致），否则给选区套链接。 */
+const linkDlg = ref({ open: false, url: '', hasLink: false });
+const linkInputEl = ref(null);
+function normalizeLinkUrl(raw) {
+  const v = String(raw || '').trim();
+  if (!v) return '';
+  if (/^https?:\/\//i.test(v) || /^mailto:/i.test(v)) return v;
+  if (/^(javascript|data|vbscript|file):/i.test(v)) return null;
+  if (/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(v)) return 'mailto:' + v;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return null;
+  if (/^\/\//.test(v)) return 'https:' + v;
+  return 'https://' + v;
+}
+function openLinkDlg() {
+  const e = editor.value;
+  if (!e || !e.isEditable) return;
+  const href = String((e.getAttributes('link') || {}).href || '');
+  linkDlg.value = { open: true, url: href, hasLink: !!href };
+  nextTick(() => {
+    if (linkInputEl.value) {
+      linkInputEl.value.focus();
+      linkInputEl.value.select();
+    }
+  });
+}
+function closeLinkDlg() {
+  linkDlg.value.open = false;
+}
+function applyLink() {
+  const e = editor.value;
+  if (!e || !e.isEditable) return;
+  const href = normalizeLinkUrl(linkDlg.value.url);
+  if (!href) {
+    toast(t('post.linkInvalid'), 'err');
+    return;
+  }
+  if (e.state.selection.empty) {
+    e.chain()
+      .focus()
+      .insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] })
+      .run();
+  } else {
+    e.chain().focus().extendMarkRange('link').setLink({ href }).run();
+  }
+  closeLinkDlg();
+}
+function removeLink() {
+  const e = editor.value;
+  if (!e || !e.isEditable) return;
+  e.chain().focus().extendMarkRange('link').unsetLink().run();
+  closeLinkDlg();
+}
+
 const TB = {
   undo: () => chainRun(c => c.undo()),
   redo: () => chainRun(c => c.redo()),
@@ -1864,8 +2080,260 @@ const TB = {
   quote: () => chainRun(c => c.toggleBlockquote()),
   hr: () => chainRun(c => c.setHorizontalRule()),
   codeBlock: () => chainRun(c => c.toggleCodeBlock()),
+  /* Beta.503：GFM 任务列表 + 表格插入（格式与 Markdown 对齐） */
+  taskList: () => chainRun(c => c.toggleTaskList()),
+  table: () => chainRun(c => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true })),
   clearFormat: () => chainRun(c => c.unsetAllMarks().clearNodes())
 };
+
+/* ===== 工具栏溢出折叠 + 富文本/源码视图（Beta.546） =====
+ * 联网对齐：
+ *   · Overflow Menu（PatternFly / Priority+）：工具栏放不下的次要操作收进右侧「更多」三点浮层，
+ *     主操作始终保留、不换行不横滚；菜单项以图标 + 名称列出，可读可键盘操作。
+ *   · Source Editing（CKEditor / Typora 源码模式）：同一文档在所见即所得与 HTML 源码间切换；
+ *     切回富文本时走 safeHtml + ProseMirror schema（链接白名单等）复校，净化口径不降级。
+ * 单一来源：tbItems 是工具栏顺序/图标/文案 key/命令/激活态的唯一描述，
+ *   可见按钮与浮层菜单都从它派生（不维护两份按钮清单）。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 状态块：视图模式与折叠测量（viewMode/sourceText/tbRef/tbMoreOpen/tbVisibleCount/tbWidths） */
+const viewMode = ref('rich');
+const sourceText = ref('');
+const tbRef = ref(null);
+const tbMoreRef = ref(null);
+const tbMoreBtnRef = ref(null);
+const tbMoreOpen = ref(false);
+const tbVisibleCount = ref(9999);
+let tbWidths = null;
+let tbGap = 4;
+let tbResizeObs = null;
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏描述表 tbItems：顺序/图标/文案 key/命令/激活态/禁用唯一来源，可见按钮与浮层同源 */
+const tbItems = [
+  {
+    id: 'undo',
+    icon: 'rotate-ccw',
+    title: 'post.tbUndo',
+    run: () => TB.undo(),
+    disabled: () => !store.writable || !editor.value || !editor.value.can().undo()
+  },
+  {
+    id: 'redo',
+    icon: 'rotate-cw',
+    title: 'post.tbRedo',
+    run: () => TB.redo(),
+    disabled: () => !store.writable || !editor.value || !editor.value.can().redo()
+  },
+  { id: 'sep1', sep: true },
+  { id: 'bold', icon: 'bold', title: 'post.tbBold', on: () => isOn('bold'), run: () => TB.bold() },
+  { id: 'italic', icon: 'italic', title: 'post.tbItalic', on: () => isOn('italic'), run: () => TB.italic() },
+  {
+    id: 'strike',
+    icon: 'strikethrough',
+    title: 'post.tbStrike',
+    on: () => isOn('strike'),
+    run: () => TB.strike()
+  },
+  { id: 'sep2', sep: true },
+  {
+    id: 'h1',
+    icon: 'heading-1',
+    title: 'post.tbH1',
+    on: () => isOn('heading', { level: 2 }),
+    run: () => TB.h1()
+  },
+  {
+    id: 'h2',
+    icon: 'heading-2',
+    title: 'post.tbH2',
+    on: () => isOn('heading', { level: 3 }),
+    run: () => TB.h2()
+  },
+  { id: 'ul', icon: 'list-ul', title: 'post.tbUl', on: () => isOn('bulletList'), run: () => TB.ul() },
+  { id: 'ol', icon: 'list-ol', title: 'post.tbOl', on: () => isOn('orderedList'), run: () => TB.ol() },
+  {
+    id: 'quote',
+    icon: 'quote',
+    title: 'post.tbQuote',
+    on: () => isOn('blockquote'),
+    run: () => TB.quote()
+  },
+  {
+    id: 'codeBlock',
+    icon: 'code-block',
+    title: 'post.tbCodeBlock',
+    on: () => isOn('codeBlock'),
+    run: () => TB.codeBlock()
+  },
+  { id: 'hr', icon: 'minus', title: 'post.tbHr', run: () => TB.hr() },
+  {
+    id: 'taskList',
+    icon: 'task-list',
+    title: 'post.tbTaskList',
+    on: () => isOn('taskList'),
+    run: () => TB.taskList()
+  },
+  { id: 'sep3', sep: true },
+  { id: 'link', icon: 'link', title: 'post.tbLink', on: () => isOn('link'), run: () => openLinkDlg() },
+  { id: 'emoji', icon: 'face-smile', title: 'post.tbEmoji' },
+  { id: 'table', icon: 'table', title: 'post.tbTable', run: () => TB.table() },
+  { id: 'image', icon: 'image', title: 'post.tbImage', run: () => insertImage() },
+  { id: 'sep4', sep: true },
+  { id: 'clearFormat', icon: 'eraser', title: 'post.tbClearFormat', run: () => TB.clearFormat() }
+];
+
+function tbItemDisabled(it) {
+  if (viewMode.value === 'source') return true;
+  if (it.disabled) return it.disabled();
+  return !store.writable;
+}
+
+const tbOverflowItems = computed(() => tbItems.slice(tbVisibleCount.value).filter(it => !it.sep));
+
+/* 溢出测量：常态下 .editor-toolbar 宽度固定（flex:1 吃剩余宽）→ 以自身 clientWidth 为可用宽，
+ * 宽度逐个测一次缓存（按钮尺寸由 --tb-btn-w 固定、分隔线固定，不随语言变）；沉浸态胶囊是 fit-content，
+ * 若也按内容裁会与容器宽度互相追着收缩，故沉浸态全显、由胶囊既有换行兜底。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 溢出测量 measureToolbar：按各节点缓存宽度累加，超宽前的项保留、其余进「更多」浮层；沉浸态全显 */
+function measureToolbar() {
+  const el = tbRef.value;
+  if (!el) return;
+  const n = tbItems.length;
+  if (store.immersive || !el.clientWidth) {
+    tbVisibleCount.value = n;
+    return;
+  }
+  if (!tbWidths) {
+    const list = tbItems.map(it => {
+      const node = el.querySelector('[data-tb-id="' + it.id + '"]');
+      return node ? node.getBoundingClientRect().width : 0;
+    });
+    if (list.some(w => !(w > 0))) {
+      tbVisibleCount.value = n;
+      return;
+    }
+    tbWidths = list;
+    const cs = getComputedStyle(el);
+    const g = parseFloat(cs.columnGap || cs.gap || '4');
+    if (Number.isFinite(g) && g >= 0) tbGap = g;
+  }
+  const total = tbWidths.reduce((s, w) => s + w, 0) + tbGap * (n - 1);
+  if (total <= el.clientWidth) {
+    tbVisibleCount.value = n;
+    if (tbMoreOpen.value) tbMoreOpen.value = false;
+    return;
+  }
+  const avail = el.clientWidth - (30 + tbGap); // 预留折叠按钮自身（.tb-btn 最小宽 30 + 间距）
+  let w = 0;
+  let k = 0;
+  for (let i = 0; i < n; i++) {
+    const add = tbWidths[i] + (k ? tbGap : 0);
+    if (w + add > avail) break;
+    w += add;
+    k++;
+  }
+  while (k > 0 && tbItems[k - 1].sep) k--; // 末尾不留下孤立分隔线
+  tbVisibleCount.value = k;
+  if (tbMoreOpen.value && !tbOverflowItems.value.length) tbMoreOpen.value = false;
+}
+
+function toggleTbMore() {
+  if (!tbOverflowItems.value.length) return;
+  tbMoreOpen.value = !tbMoreOpen.value;
+}
+
+/* 浮层里点工具：表情项打开 EmojiPicker（触发器被折叠时以更多按钮为锚点，见 EmojiPicker.toggle(anchor)）；
+ * 其余直接执行命令（按钮 disabled 时原生不触发 click） */
+function runTbMore(it) {
+  tbMoreOpen.value = false;
+  if (it.id === 'emoji') {
+    nextTick(() => {
+      if (emojiRef.value) emojiRef.value.toggle(tbMoreBtnRef.value);
+    });
+    return;
+  }
+  it.run();
+}
+
+function onTbDocDown(e) {
+  const pop = tbMoreRef.value;
+  const btn = tbMoreBtnRef.value;
+  if (pop && pop.contains(e.target)) return;
+  if (btn && btn.contains(e.target)) return;
+  tbMoreOpen.value = false;
+}
+function onTbDocKey(e) {
+  if (e.key === 'Escape') tbMoreOpen.value = false;
+}
+watch(tbMoreOpen, open => {
+  if (open) {
+    document.addEventListener('pointerdown', onTbDocDown, true);
+    document.addEventListener('keydown', onTbDocKey);
+  } else {
+    document.removeEventListener('pointerdown', onTbDocDown, true);
+    document.removeEventListener('keydown', onTbDocKey);
+  }
+});
+
+/* 模板 ref 出现/替换（进入编辑态才挂载工具栏）时接管测量与宽度监听 */
+watch(tbRef, el => {
+  if (tbResizeObs) {
+    tbResizeObs.disconnect();
+    tbResizeObs = null;
+  }
+  if (!el) return;
+  nextTick(measureToolbar);
+  if (typeof window.ResizeObserver !== 'undefined') {
+    tbResizeObs = new window.ResizeObserver(() => measureToolbar());
+    tbResizeObs.observe(el);
+  }
+});
+/* 沉浸切换：退出沉浸时 toolbar 尺寸变了要重算；进入沉浸全显 */
+watch(
+  () => store.immersive,
+  () => {
+    tbMoreOpen.value = false;
+    nextTick(measureToolbar);
+  }
+);
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onTbDocDown, true);
+  document.removeEventListener('keydown', onTbDocKey);
+  if (tbResizeObs) {
+    tbResizeObs.disconnect();
+    tbResizeObs = null;
+  }
+});
+
+/* 富文本 ↔ 源码视图切换（同一文档两种表示） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 视图切换 setViewMode：rich→source 取 editor.getHTML()；source→rich 经 safeHtml + setContent 复校并 emitUpdate 同步大纲/统计 */
+function setViewMode(m) {
+  if (m !== 'rich' && m !== 'source') return;
+  if (m === viewMode.value) return;
+  if (m === 'source') {
+    sourceText.value = editor.value ? editor.value.getHTML() : contentHtml.value || '';
+    viewMode.value = 'source';
+    tbMoreOpen.value = false;
+    return;
+  }
+  const clean = safeHtml(sourceText.value || '');
+  if (editor.value && !editor.value.isDestroyed) {
+    editor.value.commands.setContent(clean, { emitUpdate: true });
+    contentHtml.value = editor.value.getHTML();
+    writingStats.value = readStats(editor.value);
+    outline.value = readOutline(editor.value);
+  } else {
+    contentHtml.value = clean;
+  }
+  viewMode.value = 'rich';
+  bumpSelection();
+}
+function onSourceInput(e) {
+  sourceText.value = e.target.value;
+  contentHtml.value = sourceText.value;
+  markDirty();
+}
+/* EmojiPicker 在 v-for 内用函数 ref 绑定（保持 emojiRef 单例） */
+function setEmojiRef(el) {
+  emojiRef.value = el;
+}
 /* ★ Beta.404：对齐 / 字号 / 文字颜色 / 高亮 / 上下标 / 下划线这些 Markdown 无法表达的
  *   样式命令与状态已整体移除（连同 ColorPicker 取色器绑定、字号下拉、对齐下拉）。
  *   ColorPicker 组件本体仍被 RegionModal 等弹窗使用，但本页 import 与绑定已清。 */
@@ -2214,6 +2682,14 @@ function openLightbox(src, alt) {
  *   外链图（导入旧包残留的 http 图）在 markSelectableMedia 里就没打标记，不接管。
  */
 function onContentClick(e) {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 查看态双链点击：拦截 .wikilink，按 data-wikilink 目标 id 跳转 */
+  const wiki = e.target && e.target.closest ? e.target.closest('.post-content a.wikilink') : null;
+  if (wiki) {
+    e.preventDefault();
+    const tid = Number(wiki.getAttribute('data-wikilink'));
+    if (tid > 0) goto('post', { id: tid });
+    return;
+  }
   const img = e.target && e.target.closest ? e.target.closest('.post-content img[data-img-zoom]') : null;
   if (!img) return;
   const sel = window.getSelection();
@@ -2391,6 +2867,8 @@ async function doSave(draft) {
   }
   conflicts.value = null;
   editing.value = false;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 保存成功回转查看态同步 tab.editing=false */
+  setTabEditing(props.tabId, false);
   clearDirty(props.tabId);
   await load(r.id);
   // 新建/编辑文档（含改所属分区）会改变分区 post_count，需通知常驻侧栏 RegionNav。
@@ -2400,6 +2878,76 @@ async function doSave(draft) {
   bus.emit('refresh');
 }
 
+/* ===== 自动保存（Beta.502）=====
+ * 概念对齐：AutoSave = dirty 标记解耦「变了」与「存了」，仅脏时写盘、存后清标记，
+ *   间隔兜底，静默路径不弹任何对话框（来源见 docs/规格-CloseBook.502）。
+ * ★ 为什么不复用 doSave：doSave 会 editing=false + load(id)，把用户踢出编辑态并
+ *   重置光标/表单——自动保存绝不能打断正在输入的用户。这里走独立静默路径。
+ * ★ 脏检查：snapshot 与 editSnapshot 的比对已由上方 watch(snapshot) 维护 Tab 脏标记，
+ *   本函数再校验一次「内容真变了」，双保险：只认真正发生修改的文档。 */
+const AUTO_SAVE_DEFAULT_MIN = 5;
+const AUTO_SAVE_MIN_MIN = 1;
+const AUTO_SAVE_MAX_MIN = 120;
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 自动保存定时器句柄，进编辑态启动/退出与卸载清理 */
+let autoSaveTimer = null;
+
+/* 设置读取：开关默认开、间隔默认 5 分钟，非法值走 clamp 防御（单一口径与设置页 WritingSection 一致） */
+function autoSaveEnabled() {
+  const s = store.settings || {};
+  return s['writing.autoSave'] !== false;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 从设置读取保存间隔（分钟→毫秒），默认 5、clamp 1–120 */
+function autoSaveIntervalMs() {
+  const s = store.settings || {};
+  const raw = Number(s['writing.autoSaveInterval']);
+  const min = Number.isFinite(raw) && raw > 0 ? raw : AUTO_SAVE_DEFAULT_MIN;
+  return Math.min(AUTO_SAVE_MAX_MIN, Math.max(AUTO_SAVE_MIN_MIN, min)) * 60000;
+}
+
+/* 静默保存：仅当「在编辑态 + 不忙 + 本 Tab 脏 + 内容真变了 + 可写」才写盘 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 静默自动保存：仅脏且真变才写盘，不踢出编辑态 */
+async function autoSave() {
+  if (!editing.value || busy.value) return;
+  if (!isTabDirty(props.tabId)) return;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 内容基线双检查：快照未变则不重复写盘 */
+  if (snapshot.value === editSnapshot.value) return;
+  if (!form.title || !draftRegionId.value || !store.writable || !canEdit.value) return;
+  const draft = buildDraft();
+  try {
+    const r = await A.postSave(draft);
+    if (r && r.unchanged) return;
+    // 把「已存」这一刻定为新基线：脏标记归零，避免反复保存同一内容
+    editSnapshot.value = snapshot.value;
+    clearDirty(props.tabId);
+    /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.504 · 自动保存后 await 刷新：等 refresh 的所有监听器（含 reloadCurrent→versions）跑完，让版本历史立即反映新版本；allSettled 保证单个监听器异常不阻断版本刷新 */
+    // 发 refresh 刷新版本列表与侧栏计数；reloadCurrent 只更新 post/versions，不碰 form/editor
+    await Promise.allSettled(bus.emit('refresh'));
+  } catch (e) {
+    // 静默失败：保留脏标记，下一个 tick 重试；不弹阻断弹窗、不打断输入
+    console.error('[autoSave]', e);
+  }
+}
+
+/* 定时器生命周期：进入编辑态且开关打开时启动，退出/关闭/卸载时清理。设置变更即时生效。 */
+function restartAutoSaveTimer() {
+  if (autoSaveTimer) {
+    clearInterval(autoSaveTimer);
+    autoSaveTimer = null;
+  }
+  if (!editing.value || !autoSaveEnabled()) return;
+  autoSaveTimer = setInterval(autoSave, autoSaveIntervalMs());
+}
+watch(
+  () => [editing.value, store.settings && store.settings['writing.autoSave'], store.settings && store.settings['writing.autoSaveInterval']],
+  restartAutoSaveTimer
+);
+onBeforeUnmount(() => {
+  if (autoSaveTimer) {
+    clearInterval(autoSaveTimer);
+    autoSaveTimer = null;
+  }
+});
+
 async function onMerge(targetId) {
   await run(() => A.postMerge({ targetId, draft: buildDraft() }), {
     busy,
@@ -2407,6 +2955,8 @@ async function onMerge(targetId) {
     then: async () => {
       conflicts.value = null;
       editing.value = false;
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 合并成功回转查看态同步 tab.editing=false */
+      setTabEditing(props.tabId, false);
       clearDirty(props.tabId);
       loaded.value = false;
       await load(targetId);
@@ -2608,6 +3158,28 @@ async function restore(v) {
       then: async p => {
         post.value = p;
         versions.value = p.versions || [];
+        /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 编辑页版本选择：恢复后若仍在编辑态，把已恢复内容灌回表单/编辑器并重置基线，
+         * 避免旧脏数据残留被自动保存写回覆盖恢复结果（feature-linkage：restore 产出 → form/editor/dirty 三消费端）。 */
+        if (editing.value) {
+          form.id = p.id;
+          form.title = p.title;
+          form.regionId = p.region_id;
+          form.categoryId = p.category_id;
+          form.tags = cleanTags(p.tags);
+          form.fields = { ...(p.fields || {}) };
+          form.status = p.status;
+          form.no = p.no || '';
+          originalFields.value = JSON.parse(JSON.stringify(p.fields || {}));
+          originalTitle.value = p.title || '';
+          tracking.value = false;
+          await nextTick();
+          if (editor.value) editor.value.commands.setContent(p.content_html || '', false);
+          contentHtml.value = p.content_html || '';
+          editSnapshot.value = snapshot.value;
+          clearDirty(props.tabId);
+          syncFieldSel(p.fields);
+          tracking.value = true;
+        }
       }
     }
   );
@@ -2759,6 +3331,11 @@ watch(editing, async () => {
   if (!editing.value && store.immersive) setImmersive(false);
   await nextTick();
   if (findState.open && findState.text) findSet(findState.text);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 退出编辑态复位源码视图与溢出浮层（下次进入从富文本开始，浮层不残留） */
+  if (!editing.value) {
+    viewMode.value = 'rich';
+    tbMoreOpen.value = false;
+  }
 });
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.424 · 沉浸焦点：进入时把焦点交给持有 editor 的本组件（App 只管显隐），退出不强抢焦点；nextTick 等 editor-area 挂载/展开完成 */
 watch(
@@ -3483,6 +4060,64 @@ watch(
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 链接弹窗样式（沿用全局 .input/.field-label/.btn，只补排列） */
+.link-dlg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.link-dlg-hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+}
+.link-dlg-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 双链与反链区样式（沿用主题变量，含 :deep 命中 v-html 内链接） */
+.post-content :deep(a.wikilink) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.backlinks-card {
+  margin-top: 12px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.backlinks-title {
+  margin: 0 0 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.backlink-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.backlink-item:hover {
+  background: var(--surface-2);
+}
+.backlink-name {
+  font-size: var(--fs-base);
+}
+.backlink-snippet {
   font-size: var(--fs-xs);
   color: var(--text-3);
 }

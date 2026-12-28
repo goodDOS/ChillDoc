@@ -6,8 +6,12 @@ const i18n = require('../i18n');
  * - PDF：借助 Electron 渲染进程 Chromium 的 printToPDF，中文与图片由浏览器内核处理，零额外依赖
  * 正文 contentHtml 中的图片已是 base64 内联（data: URI），PDF 由浏览器内核直接渲染，其余 HTML 标签转为可读文本
  */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出：图片改落 assets/ 相对路径，文件名按内容 sha256 去重，需 crypto */
+const crypto = require('crypto');
 const { stamp, withTz } = require('./timefmt');
-const { APP_NAME, EXPORT_FONT_STACK } = require('./appinfo');
+const { APP_NAME, EXPORT_FONT_STACK, appVersion } = require('./appinfo');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 导出落款统一带程序版本号：md / pdf / txt 三处落款都传 ver=appVersion()，文案由 sys.exportFooter 的 {ver} 占位渲染 */
+const exportVer = () => appVersion();
 
 /** 正文图片已是 base64 内联（data: URI），浏览器内核打印 PDF 时直接渲染，无需再处理 */
 function embedImages(html) {
@@ -50,7 +54,8 @@ function decodeEntities(s) {
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.491 · 新增 decode 参数：
  * htmlToMarkdown 内部各块先只剥标签、最后由外层统一解码一次；
  * 若各块各自解码，`&lt;tag&gt;` 会先变 `<tag>`、再被兜底 stripTags 当真标签剥掉（用户实测「尖括号：<tag>」读回丢内容）。 */
-function inlineToMd(html, decode = true) {
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · inlineToMd 增 opts.onImage 回调（标准 Markdown 把 base64 图换成 assets/ 相对路径；不传则保持原样，旧导出零变化） */
+function inlineToMd(html, decode = true, opts) {
   let s = String(html || '');
   // 行内代码先抽出来占位：避免内部的 < > 被当成标签剥掉，也避免里面的 * 被当强调
   const codes = [];
@@ -61,7 +66,9 @@ function inlineToMd(html, decode = true) {
   // 图片（data: 内联原样保留）
   s = s.replace(/<img[^>]*\ssrc=["']([^"']+)["'][^>]*>/gi, (m, src) => {
     const altM = m.match(/alt=["']([^"']*)["']/i);
-    return `![${altM ? altM[1] : ''}](${src})`;
+    const alt = altM ? altM[1] : '';
+    const next = opts && opts.onImage ? opts.onImage(src, alt) : src;
+    return `![${alt}](${next})`;
   });
   // 链接
   s = s.replace(/<a[^>]*\shref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)');
@@ -93,11 +100,17 @@ function codeBlockToMd(html) {
  * 嵌套 <ul> 会被 inlineToMd 剥掉、层级永久丢失（用户实测四个平级项）。
  * 改栈式扫描 <ul>/<ol>/<li>：按列表栈深度给每项 2 空格缩进，父项在子列表开始时先收口。
  * 仍不走 DOM（主进程无 document），纯正则标签扫描。 */
-function listToMd(listHtml) {
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · GFM 任务列表导出：识别 ul data-type="taskList" 与 li data-checked="true"，输出 - [ ] / - [x] */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 列表项行内转换透传 opts（标准 Markdown 图片相对路径） */
+function listToMd(listHtml, opts) {
   const html = String(listHtml || '');
-  const tagRe = /<(\/?)(ul|ol|li)\b[^>]*>/gi;
-  const items = []; // { depth, ordered, text }
-  const stack = []; // { tag }
+  const tagRe = /<(\/?)(ul|ol|li)\b([^>]*)>/gi;
+  /* Beta.503：字面量匹配，与编辑器 taskList/taskItem 产出及落库白名单同源 */
+  const isTaskList = a => a.indexOf('data-type="taskList"') >= 0 || a.indexOf("data-type='taskList'") >= 0;
+  const isTaskItem = a => a.indexOf('data-type="taskItem"') >= 0 || a.indexOf("data-type='taskItem'") >= 0;
+  const isChecked = a => a.indexOf('data-checked="true"') >= 0 || a.indexOf("data-checked='true'") >= 0;
+  const items = []; // { depth, ordered, task, checked, text }
+  const stack = []; // { tag, task }
   let cur = null;
   let lastIndex = 0;
   let m;
@@ -110,6 +123,7 @@ function listToMd(listHtml) {
   while ((m = tagRe.exec(html))) {
     const closing = !!m[1];
     const kind = m[2].toLowerCase();
+    const attrs = m[3] || '';
     const between = html.slice(lastIndex, m.index);
     if (cur) cur.text += between;
     lastIndex = tagRe.lastIndex;
@@ -117,14 +131,21 @@ function listToMd(listHtml) {
       if (closing) flush();
       else {
         flush(); // 上一个 li 未收口时兜底
-        cur = { depth: Math.max(0, stack.length - 1), ordered: stack.length && stack[stack.length - 1].tag === 'ol', text: '' };
+        const parent = stack[stack.length - 1];
+        cur = {
+          depth: Math.max(0, stack.length - 1),
+          ordered: !!(parent && parent.tag === 'ol'),
+          task: !!(parent && parent.task) || isTaskItem(attrs),
+          checked: isChecked(attrs),
+          text: ''
+        };
       }
       continue;
     }
     // ul / ol
     if (!closing) {
-      flush(); // 父项文本到此为止，子列表项单独成项
-      stack.push({ tag: kind });
+      flush();
+      stack.push({ tag: kind, task: isTaskList(attrs) });
     } else {
       flush();
       stack.pop();
@@ -145,19 +166,31 @@ function listToMd(listHtml) {
         counters.length = it.depth;
         counters[it.depth] = 0;
       }
+      // Beta.503：任务列表在 marker 后补 GFM 勾选框 [x] / [ ]
+      if (it.task) marker += ' ' + (it.checked ? '[x]' : '[ ]');
+      /* taskItem 结构 = <label><input><span>副本文字</span></label><div><p>正文</p></div>。
+       * label 里的 span 是 checkbox 的显示副本，与 div 正文重复。落库白名单会剥掉 <label>
+       * 但留下其中文字，所以这里不能只删 label 标签——改为：task 项若含 <div>，只取 div 正文。 */
+      let body = it.text;
+      if (it.task) {
+        const div = body.match(/<div\b[^>]*>([\s\S]*?)<\/div>/i);
+        if (div) body = div[1];
+        else body = body.replace(/<label\b[\s\S]*?<\/label>/gi, '');
+      }
       const indent = '  '.repeat(it.depth);
-      return indent + marker + ' ' + inlineToMd(it.text, false).replace(/\n+/g, ' ').trim();
+      return indent + marker + ' ' + inlineToMd(body, false, opts).replace(/\n+/g, ' ').trim();
     })
     .join('\n');
 }
 
 /** 表格 → Markdown（单元格内行内格式走 inlineToMd，不再 stripTags） */
-function tableToMd(tb) {
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 表格单元格行内转换透传 opts（标准 Markdown 图片相对路径） */
+function tableToMd(tb, opts) {
   const rows = [...tb.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
   if (!rows.length) return '';
   const cellsOf = r =>
     [...r[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(m =>
-      inlineToMd(m[1], false).replace(/\n/g, ' ').trim()
+      inlineToMd(m[1], false, opts).replace(/\n/g, ' ').trim()
     );
   const out = [];
   rows.forEach((r, i) => {
@@ -168,7 +201,8 @@ function tableToMd(tb) {
   return '\n' + out.join('\n') + '\n';
 }
 
-function htmlToMarkdown(html) {
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · htmlToMarkdown 增 opts 透传（onImage 图片改写）；缺省行为与原实现完全一致 */
+function htmlToMarkdown(html, opts) {
   if (!html) return '';
   let s = String(html);
 
@@ -180,35 +214,35 @@ function htmlToMarkdown(html) {
   });
 
   // 标题（h1-h4；h5/h6 编辑器不产出、白名单不放行）
-  s = s.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, (m, c) => '\n\n# ' + inlineToMd(c, false).trim() + '\n\n');
-  s = s.replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, (m, c) => '\n\n## ' + inlineToMd(c, false).trim() + '\n\n');
-  s = s.replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, (m, c) => '\n\n### ' + inlineToMd(c, false).trim() + '\n\n');
-  s = s.replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi, (m, c) => '\n\n#### ' + inlineToMd(c, false).trim() + '\n\n');
+  s = s.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, (m, c) => '\n\n# ' + inlineToMd(c, false, opts).trim() + '\n\n');
+  s = s.replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, (m, c) => '\n\n## ' + inlineToMd(c, false, opts).trim() + '\n\n');
+  s = s.replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, (m, c) => '\n\n### ' + inlineToMd(c, false, opts).trim() + '\n\n');
+  s = s.replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi, (m, c) => '\n\n#### ' + inlineToMd(c, false, opts).trim() + '\n\n');
 
   // 引用（内部走 inlineToMd，粗斜体/删除线不丢）
   s = s.replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, (m, c) => {
-    const body = inlineToMd(c.replace(/<\/?p[^>]*>/gi, '\n'), false).trim();
+    const body = inlineToMd(c.replace(/<\/?p[^>]*>/gi, '\n'), false, opts).trim();
     return '\n\n' + body.split('\n').map(l => '> ' + l.trim()).join('\n') + '\n\n';
   });
 
   // 表格
-  s = s.replace(/<table[^>]*>([\s\S]*?)<\/table>/gi, (m, tb) => tableToMd(tb));
+  s = s.replace(/<table[^>]*>([\s\S]*?)<\/table>/gi, (m, tb) => tableToMd(tb, opts));
 
   // 列表：逐个 <ol>/<ul> 块转换（用占位保护，避免内部 <li> 被全局规则再处理）
   s = s.replace(/<(ol|ul)[^>]*>([\s\S]*?)<\/\1>/gi, m => {
-    const mdList = listToMd(m);
+    const mdList = listToMd(m, opts);
     return '\n\n' + mdList + '\n\n';
   });
 
   // 段落 / 换行 / 分隔线
-  s = s.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, (m, c) => '\n\n' + inlineToMd(c, false).trim() + '\n\n');
+  s = s.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, (m, c) => '\n\n' + inlineToMd(c, false, opts).trim() + '\n\n');
   s = s.replace(/<br\s*\/?>/gi, '\n');
   s = s.replace(/<hr[^>]*>/gi, '\n\n---\n\n');
 
   // 兜底：剩余任意标签走行内转换（剥掉不兼容样式标签、保留文字与合法格式）
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.491 · 兜底不二次解码：decode=false 只剥标签，
    * 之后统一 decodeEntities 一次。旧实现此处 decode 会把已转义的 &lt;tag&gt; 还原成 <tag> 又被当真标签剥掉。 */
-  s = inlineToMd(s, false);
+  s = inlineToMd(s, false, opts);
   s = decodeEntities(s);
 
   // 代码块占位还原
@@ -253,7 +287,7 @@ function buildMd(posts, defs, options = {}) {
 
   return `# ${title}
 
-> ${i18n.t('sys.exportFooter', { time: exportedAt, n: posts.length, app: APP_NAME })}
+> ${i18n.t('sys.exportFooter', { time: exportedAt, n: posts.length, app: APP_NAME, ver: exportVer() })}
 
 ${blocks}
 `;
@@ -342,7 +376,7 @@ function buildPdfHtml(posts, defs, options = {}) {
 <body>
 <div class="doc-head">
   <h1>${escHtml(title)}</h1>
-  <div class="info">${i18n.t('sys.exportFooter', { time: exportedAt, n: posts.length, app: APP_NAME })}</div>
+  <div class="info">${i18n.t('sys.exportFooter', { time: exportedAt, n: posts.length, app: APP_NAME, ver: exportVer() })}</div>
 </div>
 <div class="container">
 ${cards}
@@ -422,7 +456,81 @@ function buildTxt(posts, defs, options = {}) {
         fieldBlock + contentBlock;
     })
     .join('\n\n──────────\n\n');
-  return `${title}\n\n${i18n.t('sys.exportFooter', { time: stamp(), n: posts.length, app: APP_NAME })}\n\n${blocks}\n`;
+  return `${title}\n\n${i18n.t('sys.exportFooter', { time: stamp(), n: posts.length, app: APP_NAME, ver: exportVer() })}\n\n${blocks}\n`;
 }
 
-module.exports = { buildMd, buildPdfHtml, embedImages, htmlToMarkdown, htmlToPlainText, buildTxt };
+/* ===== 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出（发展方案 1.3）=====
+ * 目标：导出物能被 Obsidian / Hugo 等直接读 —— 每篇一个 .md（不再拼成合集）、
+ * 自定义字段与标题/日期/分区/分类/标签进 YAML front matter、正文 base64 图片落
+ * assets/<sha256 前 12 位>.<ext> 并以相对路径引用（同一图片全包只落一份）。
+ * 复用 htmlToMarkdown（onImage 回调），不重写 HTML→Markdown。 */
+function yamlScalar(v) {
+  return JSON.stringify(String(v == null ? '' : v));
+}
+function stdMdName(title, used) {
+  const base =
+    String(title || '')
+      .replace(/[\\/:*?"<>|]/g, '_')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 60) || i18n.t('sys.exportTitle');
+  let name = base + '.md';
+  let n = 2;
+  while (used.has(name)) name = `${base}-${n++}.md`;
+  used.add(name);
+  return name;
+}
+function frontMatterMd(p, defs) {
+  const L = [];
+  L.push('title: ' + yamlScalar(p.title || ''));
+  if (p.created_at) L.push('date: ' + yamlScalar(String(p.created_at)));
+  if (p.updated_at) L.push('updated: ' + yamlScalar(String(p.updated_at)));
+  if (p.rname) L.push('region: ' + yamlScalar(p.rname));
+  if (p.cname) L.push('category: ' + yamlScalar(p.cname));
+  const tags = String(p.tnames || '')
+    .split('；')
+    .map(x => x.trim())
+    .filter(Boolean);
+  if (tags.length) L.push('tags: [' + tags.map(yamlScalar).join(', ') + ']');
+  if (p.author_name) L.push('author: ' + yamlScalar(p.author_name));
+  const fv = (defs || [])
+    .map(fd => [fd.code, p.fields ? p.fields[fd.code] : ''])
+    .filter(([code, v]) => code && v != null && String(v) !== '');
+  if (fv.length) {
+    L.push('fields:');
+    for (const [code, v] of fv) L.push('  ' + code + ': ' + yamlScalar(v));
+  }
+  return L;
+}
+/** @returns {{files: Array<{name:string, content:string}>, assets: Array<{name:string, buffer:Buffer}>}} */
+function buildStandardMd(posts, defs) {
+  const assets = new Map();
+  const used = new Set();
+  const files = [];
+  const pickImage = src => {
+    const m = /^data:image\/([a-z0-9.+-]+);base64,(.+)$/i.exec(String(src || ''));
+    if (!m) return src;
+    let ext = m[1].toLowerCase();
+    if (ext === 'svg+xml') ext = 'svg';
+    if (ext === 'jpeg') ext = 'jpg';
+    const buf = Buffer.from(m[2], 'base64');
+    if (!buf.length) return src;
+    const name = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12) + '.' + ext;
+    if (!assets.has(name)) assets.set(name, buf);
+    return 'assets/' + name;
+  };
+  for (const p of posts || []) {
+    const body = htmlToMarkdown(p.content_html || '', { onImage: src => pickImage(src) });
+    const fm = frontMatterMd(p, defs);
+    files.push({
+      name: stdMdName(p.title, used),
+      content: '---\n' + fm.join('\n') + '\n---\n\n' + body + '\n'
+    });
+  }
+  return {
+    files,
+    assets: [...assets.entries()].map(([name, buffer]) => ({ name, buffer }))
+  };
+}
+
+module.exports = { buildMd, buildPdfHtml, embedImages, htmlToMarkdown, htmlToPlainText, buildTxt, buildStandardMd };

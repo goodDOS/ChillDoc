@@ -101,7 +101,8 @@ onBeforeUnmount(() => {
   background: var(--accent);
   color: var(--accent-text);
   border: none;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：硬编码浓投影改用共享浅阴影 token */
+  box-shadow: var(--shadow);
   transition: filter 0.16s ease, transform 0.16s ease;
 }
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.478 · 上一版 hover：亮度微调 + 上移，

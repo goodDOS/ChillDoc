@@ -319,4 +319,24 @@ export default {
   remindBadge: '已設提醒',
   errRemindTime: '提醒時間不完整，請選擇日期與時間',
   emojiCat: '表情分類',
+  tbTaskList: '待办列表',
+  tbTable: '插入表格',
+  outlineUntitled: '（無標題）',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复：链接按钮/弹窗 8 键（12 语同步） */
+  tbLink: '插入鏈接',
+  linkDialogTitle: '插入鏈接',
+  linkUrlLabel: '鏈接地址',
+  linkUrlPlaceholder: 'https://example.com',
+  linkHint: '未選中文字時，將把地址本身作為鏈接文本插入；僅支持 http://、https:// 與 mailto:。',
+  linkInvalid: '請輸入有效的鏈接地址（http://、https:// 或 mailto: 開頭）',
+  linkApply: '確定',
+  linkRemove: '移除鏈接',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出（12 语同步） */
+  exportStdMd: '導出標準 Markdown',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏折叠/源码视图 3 键（tbMore / tbRichMode / tbSourceMode；12 语同步） */
+  tbMore: '更多工具',
+  tbRichMode: '富文本視圖',
+  tbSourceMode: '源碼視圖',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  backlinksTitle: '反向鏈接（{n}）'
 };

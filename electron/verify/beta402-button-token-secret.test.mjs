@@ -143,10 +143,10 @@ section('③ 所有令牌显示改为同一结构（值框 + 文字按钮）');
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.487 · AiCodeSection 的一次性码展示委托给全局
    * OpCodeResetDialog（kind=aicode），本卡片不再自写 TokenField 面板；
    * 一次性码展示的单一来源仍是 OpCodeResetDialog，故调用方清单移除 AiCodeSection（不是漏用）。 */
-  /* 三处调用方全部换成 TokenField（share / api / opReset；aiCode 已并入 opReset 弹窗） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.527 · ApiSection 令牌整合进目标客户端配置（不再单独调 TokenField），
+   *   TokenField 单一来源继续由 SharePanel / OpCodeResetDialog 两处守住（aiCode 已并入 opReset 弹窗） */
   const CALLERS = [
     ['src/components/SharePanel.vue', 'TokenField', 'sp-token-block'],
-    ['src/components/settings/ApiSection.vue', 'TokenField', 'refresh-label'],
     ['src/components/OpCodeResetDialog.vue', 'TokenField', 'hero']
   ];
   for (const [f, comp, marker] of CALLERS) {

@@ -32,21 +32,21 @@
  */
 const db = require('../db');
 const i18n = require('../i18n');
-const path = require('path');
-const { htmlToMarkdown } = require('../services/export-text');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · export_library 复用 buildStandardMd（导出功能同一份标准 MD 构建器，单一来源），不另写一套 front matter / 转换 */
+const { htmlToMarkdown, buildStandardMd } = require('../services/export-text');
 const aiWrite = require('../services/ai-write');
-/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · export_site 复用网站导出的取数/生成/落盘三层（IPC 与 MCP 同一份实现，不另写一套导出） */
-const siteData = require('../services/site-export-data');
-const siteExport = require('../services/site-export');
-const siteFs = require('../services/site-export-fs');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 删除 MCP export_site（旧网站导出工具随功能移除；静态站源由工具页导出，专业事给专业软件干） */
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · MCP 写入走 mcp 编辑通道令牌（与人互斥 + fencing epoch） */
 const writeChannel = require('../services/write-channel');
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 全权调试开关引用 */
 const mcpDebug = require('../services/mcp-debug');
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · 写工具实现与 markdownToHtmlLite 迁到 api/tools-write.js（职责拆分 + 单一来源） */
 const W = require('./tools-write');
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题库样式参数：只读工具复用 services/theme-tokens 的 CSS 解析单一来源 */
-const themeTokens = require('../services/theme-tokens');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 权限矩阵单一判定点（visibleTools / 工具目录可见性；不另写一套判定） */
+const aiPermission = require('../services/ai-permission');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 长任务进度通知（check_archive 经 SSE 通道 emitProgress） */
+const mcpStream = require('./mcp-stream');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 删除 theme-tokens 依赖（get_theme_tokens 随旧站点导出工具一并移除） */
 
 /** 取文案的短名：工具描述与控制台报错都用同一份字典，不散落硬编码 */
 const tt = (k, params) => i18n.t(k, params);
@@ -149,26 +149,32 @@ function listPosts(args) {
   return { total, offset, limit, count: rows.length, rows: rows.map(briefRow) };
 }
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.507 · list_regions 返回形态统一为 { count, rows } 对象（原顶层裸数组，客户端/中间层可能把数组返回体吞成空），与 list_posts 等其余 list_* 工具一致 */
 function listRegions() {
   /* 分区 + 其下分类一起给：AI 要按分区筛文档，先得知道 key 是 id 而不是名字。
    * 不带文档数 —— 那是 stats 的事，混进来会让这个工具的结果随数据变化而变长。 */
   const regions = db.listRegions();
   const cats = db.listCategories();
-  return regions.map(r => ({
+  const rows = regions.map(r => ({
     id: r.id,
     name: r.name,
     categories: cats.filter(c => c.region_id === r.id).map(c => ({ id: c.id, name: c.name }))
   }));
+  return { count: rows.length, rows };
 }
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.507 · list_tags 返回形态统一为 { count, rows } 对象（同 list_regions，不再顶层裸数组） */
 function listTags() {
-  return db.listTags().map(t => ({ id: t.id, name: t.name }));
+  const rows = db.listTags().map(t => ({ id: t.id, name: t.name }));
+  return { count: rows.length, rows };
 }
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.507 · list_fields 返回 { count, rows } 对象（原顶层数组被客户端吞成「空」，见用户报告）；rows 项仍是 code/name/type */
 function listFields() {
   /* 字段定义：AI 要按字段筛（fieldCode/fieldValue）必须先知道有哪些 code。
    * 只给 code/name/type —— 选项列表等内部结构对检索没用。 */
-  return db.listFieldDefs().map(f => ({ code: f.code, name: f.name, type: f.type }));
+  const rows = db.listFieldDefs().map(f => ({ code: f.code, name: f.name, type: f.type }));
+  return { count: rows.length, rows };
 }
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.453 · 补全「删之前先能看见」：
@@ -239,6 +245,67 @@ function getStats() {
   return db.homeStats();
 }
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 长任务 check_archive（整库体检，只读）：
+ *   发展方案 2.3「长耗时工具触发进度通知」——分批扫描全库文档，每批按 ctx.progressToken 经 mcp-stream.emitProgress 推送。
+ *   无 progressToken 时照常跑完（不推帧，也不报错）；批次大小与轮次休眠可配，测试用小间隔验证进度递增。 */
+async function checkArchive(args, uid, ctx) {
+  const token = ctx && ctx.progressToken;
+  const rows = db.postsWithFields({ limit: 100000 });
+  const total = rows.length || 1;
+  const batch = Math.max(1, Math.min(50, int(args && args.batch, 25) || 25));
+  const delayMs = Math.max(0, Math.min(200, int(args && args.delayMs, 10) || 10));
+  const issues = [];
+  for (let i = 0; i < rows.length; i += batch) {
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · done 直接声明在循环体里（去无用初值赋值）；空字段值不算问题，仅保留占位 */
+    const done = Math.min(rows.length, i + batch);
+    const p = rows[i];
+    if (!p.title) issues.push({ id: p.id, kind: 'empty_title' });
+    // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · check_archive 分批推送 notifications/progress
+    if (token) mcpStream.emitProgress(token, done, total, `check_archive ${done}/${rows.length}`);
+    if (delayMs) await new Promise(r => setTimeout(r, delayMs));
+  }
+  if (!rows.length && token) mcpStream.emitProgress(token, 1, 1, 'check_archive 0/0');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 审计链只算一次（原先在循环前多余调用一次，已删） */
+  return { scanned: rows.length, total: rows.length, issues, chain: db.verifyAuditChain() };
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 新长任务 export_library（整库导出标准 MD，只读）：
+ *   · 复用 buildStandardMd（单一来源）逐篇构建，内存累计，不落盘（不写任何文件，无副作用）；
+ *   · 分批循环 + 每批经 mcpStream.emitProgress 推 notifications/progress（progressToken 来自 ctx）；
+ *   · 返回只含清单与体积（files ≤500 条，超限 truncated:true），不携带正文，避免撑爆 AI 上下文。 */
+const EXPORT_LIBRARY_FILES_CAP = 500;
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · export_library：整库分批构建标准 MD 清单（复用 buildStandardMd），按 ctx.progressToken 推送 SSE 进度；不写盘、只返回文件名与大小 */
+async function exportLibrary(args, uid, ctx) {
+  const token = ctx && ctx.progressToken;
+  const rows = db.postsWithFields({ limit: 100000 });
+  const defs = db.listFieldDefs();
+  const total = rows.length || 1;
+  const batch = Math.max(1, Math.min(50, int(args && args.batch, 20) || 20));
+  const delayMs = Math.max(0, Math.min(200, int(args && args.delayMs, 0) ?? 0));
+  const files = [];
+  let assets = 0;
+  for (let i = 0; i < rows.length; i += batch) {
+    const chunk = rows.slice(i, i + batch);
+    for (const row of chunk) {
+      const one = buildStandardMd([row], defs);
+      for (const f of one.files) files.push({ name: f.name, size: Buffer.byteLength(String(f.content || ''), 'utf8') });
+      assets += one.assets.length;
+    }
+    const done = Math.min(rows.length, i + batch);
+    if (token) mcpStream.emitProgress(token, done, total, `export_library ${done}/${rows.length}`);
+    if (delayMs) await new Promise(r => setTimeout(r, delayMs));
+  }
+  if (!rows.length && token) mcpStream.emitProgress(token, 1, 1, 'export_library 0/0');
+  const truncated = files.length > EXPORT_LIBRARY_FILES_CAP;
+  return {
+    format: 'md',
+    count: rows.length,
+    files: truncated ? files.slice(0, EXPORT_LIBRARY_FILES_CAP) : files,
+    assets,
+    truncated
+  };
+}
+
 /**
  * 凭码写入一篇新文档。
  *
@@ -270,8 +337,13 @@ function savePost(args, uid) {
    * 顺序有讲究 —— 先校验参数能让 AI 立刻发现自己少给了必填项，
    * 不必为一个格式错误的调用去问用户要码；而码错时不该泄露"这个 regionId 存在"这类信息，
    * 所以验码必须在真正查询/写入之前。 */
-  const g = aiWrite.gate(uid, 'save_post', args.code);
-  if (!g.ok) throw codedError(tt(g.msgKey), g.reason === 'wrong-code' ? 'AI_CODE_WRONG' : 'AI_CODE_DENIED');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 写闸带 regionId 进矩阵判定（分区级写权限） */
+  const g = aiWrite.gate(uid, 'save_post', args.code, { regionId });
+  if (!g.ok) {
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 矩阵拒绝写审计（AI 权限拒绝 / matrix-denied）：越权调用可查 */
+    if (g.reason === 'matrix-denied') db.safeAudit(uid, 'AI 权限拒绝', 'post', null, `source=mcp-direct;tool=save_post;reason=matrix-denied;region=${regionId}`);
+    throw codedError(tt(g.msgKey), g.reason === 'wrong-code' ? 'AI_CODE_WRONG' : 'AI_CODE_DENIED');
+  }
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.490 · 新建同样校验字段定义，未知 code 明确报错 */
   W.assertFieldsDefined(args.fields);
 
@@ -299,77 +371,7 @@ function savePost(args, uid) {
   return { id: r.id, title, url_hint: tt('sys.mcpSavedHint'), unchanged: !!r.unchanged };
 }
 
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 新增只读工具 run：主题参数按需读取，不凭码、不写库。
- * 【为什么必须能主动读】此前 AI 只能拿到 UI 生成提示词时顺手塞进去的 8 个 token；
- *   想看其它主题或字体/阴影/语义色只能猜。本工具让 AI 从 CSS 权威源现取，list→get→css 三档避免一次倒出全量。 */
-function getThemeTokens(args) {
-  const mode = str(args && args.mode, 20) || 'list';
-  if (!['list', 'get', 'css'].includes(mode)) throw new Error(tt('sys.mcpThemeBadMode'));
-  if (mode === 'list') return themeTokens.list();
-  const theme = str(args && args.theme, 40);
-  if (mode === 'css') return themeTokens.cssText(theme);
-  const keys = Array.isArray(args && args.keys)
-    ? args.keys.map(k => str(k, 60)).filter(Boolean).slice(0, 200)
-    : [];
-  return themeTokens.get(theme, keys);
-}
-
-/**
- * 凭码把文档库导出为静态网站（MCP 侧）。
- *
- * 【为什么需要这个工具】
- *   工具页能生成「总设置提示词」交给 AI，但如果 AI 只能读文档、不能导出，
- *   交接提示词就只是一份说明书。这里是提示词的执行端：AI 按提示词里的
- *   配置形状传 opts / themeTokens，落到与工具页完全相同的 buildSite。
- *
- * 【风险与闸门】
- *   写文件系统比写数据库更敏感，所以：① 必须携带 AI 专用操作码；
- *   ② outDir 必须是绝对路径（相对路径会落到进程 cwd，用户与 AI 都无法预期）；
- *   ③ 只写不删用户文件 —— 清理只针对带本工具生成标记的旧产物。
- *
- * @param {object} args
- * @param {string} args.outDir        输出目录（绝对路径）
- * @param {string} [args.scope]       all | ids | one
- * @param {number[]} [args.ids]       scope=ids/one 时的文档 id
- * @param {object} [args.opts]        站点配置（与工具页同构）
- * @param {string} [args.theme]       主题 key（可选，先用 get_theme_tokens mode=list 取）；给了就从 themes.css 现场解析全量 token
- * @param {object} [args.themeTokens] 皮肤 token（兼容旧调用；给了 theme 时以 CSS 解析结果为准）
- * @param {boolean} [args.clean]      是否清理旧产物，默认 true
- * @param {string} args.code          AI 专用操作码
- * @param {string} uid                当前登录用户（由 mcp.js 注入）
- */
-/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · 新增 MCP export_site：让「交给 MCP 导出网站」真的可执行（此前只有提示词、没有执行端） */
-async function exportSite(args, uid) {
-  const outDir = str(args.outDir, 1024);
-  if (!outDir) throw new Error(tt('sys.mcpNeedOutDir'));
-  if (!path.isAbsolute(outDir)) throw new Error(tt('sys.mcpOutDirAbsolute'));
-  const scope = ['all', 'ids', 'one'].includes(String(args.scope || '')) ? String(args.scope) : 'all';
-  const ids = Array.isArray(args.ids) ? args.ids.map(v => int(v, 0)).filter(Boolean).slice(0, 500) : [];
-
-  /* 闸门顺序与 save_post 一致：先校验参数（AI 能立刻改正），再验码（不泄露库内信息） */
-  const g = aiWrite.gate(uid, 'export_site', args.code);
-  if (!g.ok) throw codedError(tt(g.msgKey), g.reason === 'wrong-code' ? 'AI_CODE_WRONG' : 'AI_CODE_DENIED');
-
-  const posts = siteData.loadPosts(scope, ids);
-  if (!posts.length) throw new Error(tt('sys.mcpNoPostsToExport'));
-  const opts = args.opts && typeof args.opts === 'object' ? args.opts : {};
-  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.458 · AI 只需传 theme key 即得主题全量 token（写进独立 theme.css），
-   * 不再依赖提示词塞进来的 8 项白名单；未传 theme 时兼容旧 themeTokens 入参；都不传则中立配色。 */
-  let exportTokens = args.themeTokens && typeof args.themeTokens === 'object' ? args.themeTokens : {};
-  const theme = str(args.theme, 40);
-  if (theme && opts.useSkin !== false) {
-    try {
-      exportTokens = themeTokens.forExport(theme).tokens;
-    } catch (e) {
-      throw codedError(tt('sys.mcpThemeUnknown', { theme, keys: themeTokens.list().themes.map(t => t.key).join(', ') }), 'AI_BAD_THEME');
-    }
-  }
-  const built = siteExport.buildSite(posts, opts, exportTokens);
-  const w = await siteFs.writeSite(outDir, built.files, { clean: args.clean !== false });
-
-  db.safeAudit(uid, 'AI 导出网站', 'site', String(posts.length), `source=mcp-direct;tool=export_site;files=${built.files.length}`);
-  return { outDir, scope, count: posts.length, files: built.files.length, removed: w.removed, entry: 'index.html' };
-}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 删除 getThemeTokens / exportSite 实现（旧网站导出工具的两条 MCP 通道） */
 
 /**
  * 给错误挂上 code，便于 mcp.js 在响应里带上机器可读标识。
@@ -500,31 +502,38 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: {} },
     run: listReminders
   },
-  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 只读工具：读取程序主题库样式参数（9 套主题的 CSS 变量），
-   * 供 AI 导出网站时复现皮肤。list→get→css 三档按需取，不凭操作码。 */
-  {
-    /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 工具定义：只读、免码、三档按需取 */
-    name: 'get_theme_tokens',
-    description: tt('sys.mcpDescThemeTokens'),
-    inputSchema: {
-      type: 'object',
-      properties: {
-        mode: {
-          type: 'string',
-          enum: ['list', 'get', 'css'],
-          description: tt('sys.mcpArgThemeMode')
-        },
-        theme: { type: 'string', description: tt('sys.mcpArgThemeName') },
-        keys: { type: 'array', items: { type: 'string' }, description: tt('sys.mcpArgThemeKeys') }
-      }
-    },
-    run: getThemeTokens
-  },
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 删除 get_theme_tokens / export_site 工具定义（旧网站导出工具；静态站源不再渲染站点/皮肤） */
   {
     name: 'get_stats',
     description: tt('sys.mcpDescStats'),
     inputSchema: { type: 'object', properties: {} },
     run: getStats
+  },
+  {
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 新增长耗时只读工具 check_archive（整库体检；逐批发 notifications/progress） */
+    name: 'check_archive',
+    description: tt('sys.mcpDescCheckArchive'),
+    inputSchema: {
+      type: 'object',
+      properties: {
+        batch: { type: 'number', description: tt('sys.mcpArgBatch') },
+        delayMs: { type: 'number', description: tt('sys.mcpArgDelayMs') }
+      }
+    },
+    run: checkArchive
+  },
+  {
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 新增长任务只读工具 export_library（整库导出标准 MD 清单；逐批发 notifications/progress；不写盘） */
+    name: 'export_library',
+    description: tt('sys.mcpDescExportLibrary'),
+    inputSchema: {
+      type: 'object',
+      properties: {
+        batch: { type: 'number', description: tt('sys.mcpArgBatch') },
+        delayMs: { type: 'number', description: tt('sys.mcpArgDelayMs') }
+      }
+    },
+    run: exportLibrary
   },
   {
     name: 'save_post',
@@ -543,31 +552,6 @@ const TOOLS = [
     },
     run: savePost
   },
-  {
-    name: 'export_site',
-    description: tt('sys.mcpDescExportSite'),
-    inputSchema: {
-      type: 'object',
-      properties: {
-        outDir: { type: 'string', description: tt('sys.mcpArgOutDir') },
-        scope: {
-          type: 'string',
-          enum: ['all', 'ids', 'one'],
-          description: tt('sys.mcpArgScope')
-        },
-        ids: { type: 'array', items: { type: 'number' }, description: tt('sys.mcpArgIds') },
-        /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.459 · export_site 的 opts 说明补 themeKeys 手动裁剪用法（usage 派生 / 数组 / all） */
-        opts: { type: 'object', description: `${tt('sys.mcpArgSiteOpts')} ${tt('sys.mcpArgExportThemeKeys')}` },
-        theme: { type: 'string', description: tt('sys.mcpArgExportTheme') },
-        themeTokens: { type: 'object', description: tt('sys.mcpArgThemeTokens') },
-        clean: { type: 'boolean', description: tt('sys.mcpArgClean') },
-        code: { type: 'string', description: tt('sys.mcpArgCode') }
-      },
-      required: ['outDir', 'code']
-    },
-    run: exportSite
-  },
-
   /* ================= 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 =================
    * 用户要求 MCP「全量权力，包括任何删改/创建/点击」，以下工具按四类补齐。
    * 每个写工具的描述里都写明 code 参数与「会不会删除」，因为 AI 靠描述决定调不调用，
@@ -933,9 +917,11 @@ const TOOL_MAP = new Map(TOOLS.map(t => [t.name, t]));
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.453 · 只读分类从两份测试里的手抄清单收敛到这里：
  * 分类是「这个工具要不要凭码」的答案，必须只有一处声明；测试只校验「每个工具都有归属」。
  * 写工具的唯一权威仍是 services/ai-write.js 的 ALLOWED，两者不相交。 */
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · get_theme_tokens 加入只读集合：读 CSS 主题参数不写库，无需操作码 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 只读集合去掉 get_theme_tokens（工具已删） */
 const READ_ONLY = Object.freeze(
-  new Set(['search_posts', 'get_post', 'list_posts', 'list_regions', 'list_tags', 'list_fields', 'get_stats', 'list_trash', 'list_versions', 'list_notes', 'list_reminders', 'ui_controls', 'get_theme_tokens'])
+  // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · READ_ONLY 加入 check_archive（长任务只读工具）
+  // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · READ_ONLY 加入 export_library（长任务只读工具）
+  new Set(['search_posts', 'get_post', 'list_posts', 'list_regions', 'list_tags', 'list_fields', 'get_stats', 'list_trash', 'list_versions', 'list_notes', 'list_reminders', 'ui_controls', 'check_archive', 'export_library'])
 );
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · NEEDS_CONFIRM：删除类的**操作面**清单。
@@ -944,4 +930,47 @@ const READ_ONLY = Object.freeze(
  * 漏加会被 beta455 契约的「NEEDS_CONFIRM ≡ 有 confirm_token 的工具」这条不变量抓住。 */
 const NEEDS_CONFIRM = new Set(TOOLS.filter(t => t.inputSchema && t.inputSchema.properties && 'confirm_token' in t.inputSchema.properties).map(t => t.name));
 
-module.exports = { TOOLS, TOOL_MAP, READ_ONLY, NEEDS_CONFIRM };
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 工具目录（只读面板用）：分组判据从 READ_ONLY / NEEDS_CONFIRM 派生，不手抄清单；
+ *   ui_* 归「界面操作」，带 confirm_token 归「删除需确认」，READ_ONLY 归「只读」，其余归「写入」。 */
+function groupOf(name) {
+  if (/^ui_/.test(name)) return 'ui';
+  if (NEEDS_CONFIRM.has(name)) return 'confirm';
+  if (READ_ONLY.has(name)) return 'read';
+  return 'write';
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 工具目录（只读面板用）：分组判据从 READ_ONLY / NEEDS_CONFIRM 派生，不手抄清单；目录快照数据形状在本轮不变 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 工具目录快照（名称/描述/分组 + 各组计数），供设置面板展示「AI 现在能做什么」 */
+function catalog() {
+  const rows = TOOLS.map(t => ({ name: t.name, description: t.description, group: groupOf(t.name) }));
+  const counts = { read: 0, write: 0, confirm: 0, ui: 0 };
+  for (const r of rows) counts[r.group] = (counts[r.group] || 0) + 1;
+  return { total: rows.length, counts, rows };
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · visibleTools：tools/list 的能力分级可见性。
+ *   【为什么过滤而不是全部露出】
+ *     写总开关（api.allowAiCode）未开时，写工具必然被 aiWrite.gate 拒绝；把它们列在 tools/list 里只会让 AI
+ *     反复尝试注定失败的调用（对齐 Gridea Pro 的 DEPLOY_ENABLED：未开启的能力不注册）。
+ *   【判据单一来源】
+ *     写能力开启 = aiWrite.isAllowed()（写总开关）或 mcpDebug.isActive()（AI 测试账户全权）；
+ *     只读工具永远可见，归属直接复用 READ_ONLY 集合，不另抄一份清单。
+ *   【纵深防御】tools/call 的闸门不变：即使调用方猜到了名字，仍会被 gate 拒绝。 */
+function visibleTools() {
+  const writeOn = (() => {
+    try {
+      return aiWrite.isAllowed() || mcpDebug.isActive();
+    } catch (e) {
+      return false; // 读不到开关按未开启（fail closed），与 aiWrite.isAllowed 同口径
+    }
+  })();
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 权限矩阵参与可见性（单一判定 ai-permission.decide，每次现读不缓存）：
+   *   写总开关开 + 矩阵放行写 → 全量工具；否则只读工具。矩阵改一次，tools/list 同帧变。
+   *   全权身份（mcpDebug）仍按既有语义可见全量（其写工具执行仍受 gate 约束）。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · visibleTools 接入矩阵判定（放行写才全量可见；全权身份仍全量） */
+  if (writeOn && aiPermission.decide(null, { tool: 'save_post', kind: 'write' }).allow) return TOOLS;
+  if (mcpDebug.isActive()) return TOOLS;
+  return TOOLS.filter(t => READ_ONLY.has(t.name));
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 导出 visibleTools（tools/list 可见性过滤的唯一入口） */
+module.exports = { TOOLS, TOOL_MAP, READ_ONLY, NEEDS_CONFIRM, catalog, visibleTools };

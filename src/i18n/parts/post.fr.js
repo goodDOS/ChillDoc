@@ -104,6 +104,9 @@ export default {
   tbQuote: 'Citation',
   tbHr: 'Ligne de séparation',
   tbImage: 'Insérer une image (fichier local, intégré au corps en base64)',
+  tbTaskList: 'Liste de tâches',
+  tbTable: 'Insérer un tableau',
+  outlineUntitled: '(sans titre)',
   image: 'Image',
   imageInserted: 'Image insérée, elle sera intégrée après enregistrement',
   tbClearFormat: 'Effacer la mise en forme',
@@ -313,4 +316,21 @@ export default {
   remindBadge: 'Rappel activé',
   errRemindTime: "Choisissez à la fois une date et une heure pour le rappel",
   emojiCat: '表情分类',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复：链接按钮/弹窗 8 键（12 语同步） */
+  tbLink: 'Insérer un lien',
+  linkDialogTitle: 'Insérer un lien',
+  linkUrlLabel: 'Adresse du lien',
+  linkUrlPlaceholder: 'https://example.com',
+  linkHint: "Sans texte sélectionné, l'adresse elle-même est insérée comme texte du lien. Seuls http://, https:// et mailto: sont pris en charge.",
+  linkInvalid: 'Saisissez une adresse valide (commençant par http://, https:// ou mailto:)',
+  linkApply: 'Valider',
+  linkRemove: 'Retirer le lien',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出（12 语同步） */
+  exportStdMd: 'Exporter en Markdown standard',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏折叠/源码视图 3 键（tbMore / tbRichMode / tbSourceMode；12 语同步） */
+  tbMore: 'Plus d’outils',
+  tbRichMode: 'Vue texte enrichi',
+  tbSourceMode: 'Vue source',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  backlinksTitle: 'Rétroliens ({n})'
 };

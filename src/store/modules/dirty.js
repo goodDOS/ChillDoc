@@ -40,3 +40,23 @@ export function clearDirty(tabId) {
   const active = tabOf();
   store.dirty = !!(active && active.dirty);
 }
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 标签保存态：已持久化标记 + 单一判据 tabSaveState（TabBar 徽标唯一来源）。
+ *   · tab.saved=true：该 Tab 已载入库内文档（PostView.load 成功）或保存成功；换页（applyTabEntry）时重置 false；
+ *   · 有改动（dirty）→ 'unsaved'（未保存优先，与是否持久化无关）；
+ *   · 无改动且已持久化 → 'saved'；
+ *   · 非文档页或未持久化的空白新文档 → ''（不显示徽标）。 */
+export function markTabSaved(tabId) {
+  const tab = tabOf(tabId);
+  if (tab) tab.saved = true;
+}
+
+/** 某个 Tab 的保存态：'unsaved' | 'saved' | ''（跨标签/浮层列表共用，不各写一份判断）。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · tabSaveState 判据（主列表/溢出列表共用）：非文档页空、脏=unsaved、已持久化=saved */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · tabSaveState 增编辑态门：只有编辑态（tab.editing=true）才显示保存态，
+ *   查看/预览态（!editing）返回 '' 不显示（用户：「文档预览态不应显示，只有编辑态显示」）。门放判据内 → 主列表/溢出列表/aria-label 三处同源，不各写 one if。 */
+export function tabSaveState(tab) {
+  if (!tab || tab.page !== 'post' || !tab.editing) return '';
+  if (tab.dirty) return 'unsaved';
+  return tab.saved ? 'saved' : '';
+}

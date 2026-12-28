@@ -23,6 +23,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const share = require('../db/share');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器阅读页资源模块（HTML/CSS/JS 拆分独立，lan-share 只管路由分发） */
+const lanWeb = require('./lan-web');
 const db = require('../db');
 const { getLog } = require('../services/logger');
 const timefmt = require('./timefmt');
@@ -36,6 +38,9 @@ const COPY_BODY_MAX = 8192; // /api/copy-report 请求体上限（字节），�
 
 /** 令牌校验失败的统一文案：IPC 层捕获该字符串用于识别 401（见 ipc/lanshare.js），改动需同步 */
 const ERR_BAD_TOKEN = '无效的访问令牌';
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 分享链接过期文案 + 运行时过期时刻（0 = 永不过期） */
+const ERR_LINK_EXPIRED = '分享链接已过期';
+let linkExpireAt = 0;
 
 let servers = []; // http server 实例数组（多地址各一个，Node 单实例不能二次 listen）
 let listenAddrs = []; // 实际发起监听的地址（诊断用）
@@ -44,6 +49,8 @@ let sharePort = 0;
 let token = '';
 let authEnabledRuntime = true; // 认证开关运行时值（默认开，与 DB 侧 !== '0' 兜底口径一致）
 let allowCopyRuntime = false; // 是否允许他人拷贝文档（默认关：新增的危险能力必须显式开启）
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 是否允许他人用浏览器读取共享文档（默认关：默认仍只有说明页，开启后 / 才发阅读页） */
+let browserReadRuntime = false;
 
 /* 访客浏览记录：被他人浏览时由 HTTP 服务写入（运行日志 + 操作记录 + 此列表） */
 let visitorLog = [];
@@ -400,6 +407,12 @@ function genToken() {
  * 即便放行 text/html，也**不带** Access-Control-Allow-Origin：通配 CORS 会让任意网页
  * （用户浏览器里打开的任何站点）跨域读取共享内容；本机渲染层走 IPC 代理，不需要 CORS。
  */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · HTML 响应唯一出口（说明页与浏览器阅读页共用；全文件只有这一处声明 text/html） */
+function sendHtml(res, html) {
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end(String(html));
+}
+
 function sendJson(res, code, obj, type = 'application/json; charset=utf-8') {
   // ★ 必须用 headers 对象形式，不能写 writeHead(code, type) ★
   //   Node 的重载是 writeHead(statusCode[, statusMessage][, headers])——第二个位置是
@@ -408,6 +421,23 @@ function sendJson(res, code, obj, type = 'application/json; charset=utf-8') {
   const isJson = /^application\/json/.test(type);
   res.writeHead(code, { 'Content-Type': type });
   res.end(isJson ? JSON.stringify(obj) : String(obj));
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 二进制图片响应唯一出口（/api/img 白名单：nosniff + private 缓存） */
+function sendImage(res, img) {
+  const buf = Buffer.from(String(img.data || ''), 'base64');
+  res.writeHead(200, {
+    'Content-Type': img.mime,
+    'Content-Length': buf.length,
+    'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'private, max-age=60'
+  });
+  res.end(buf);
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 分享链接是否已过期（统一判定入口） */
+function isLinkExpired() {
+  return Number(linkExpireAt) > 0 && Date.now() > Number(linkExpireAt);
 }
 
 /**
@@ -423,7 +453,10 @@ function sendJson(res, code, obj, type = 'application/json; charset=utf-8') {
  *   只有恰好是 `/` 才给说明页。其余未知路径维持原有的机器可读 404，
  *   免得给扫描器/工具造成「本端口有网页」的错觉，也避免把探测面撑大。
  */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 说明页补「浏览器阅读」提示段（仍不含令牌；开启后 / 由 sendBrowserPage 接管） */
 function sendRootPage(res) {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 根路径入口：开启「允许他人通过浏览器读取」时转交阅读页，否则仍是说明页 */
+  if (browserReadRuntime) return sendBrowserPage(res);
   const port = db.getSetting('lan.port') || DEFAULT_PORT;
   // ★ 这个模板字符串把三个坑都踩过一遍，改之前请读完 ★
   //
@@ -458,8 +491,16 @@ function sendRootPage(res) {
 <li>${i18n.t('sys.lanPageLi2')}</li>
 </ul>
 <p>${i18n.t('sys.lanPageOk4')}</p>
+<p>${i18n.t('sys.lanPageBrowserHint')}</p>
 </body></html>`;
-  return sendJson(res, 200, html, 'text/html; charset=utf-8');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 说明页改走 sendHtml（HTML 输出单一出口，不再在 sendJson 的 type 参数里声明 text/html） */
+  return sendHtml(res, html);
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器阅读页入口：开启 browserRead 时根路径返回阅读页 HTML（页面不含令牌，令牌由分享链接查询串带入） */
+function sendBrowserPage(res) {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 阅读页与说明页共用 sendHtml 出口 */
+  return sendHtml(res, lanWeb.pageHtml());
 }
 
 function checkToken(req) {
@@ -583,17 +624,40 @@ function makeHandler() {
       const info = {
         app: 'ChillDoc',
         version: require('../../package.json').version,
-        allowCopy: allowCopyRuntime
+        allowCopy: allowCopyRuntime,
+        /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · /api/version 能力位补 browserRead（客户端/自查据此判断是否开放浏览器阅读） */
+        browserRead: browserReadRuntime
       };
       return sendJson(res, 200, { ok: true, ...info, data: info });
     }
     // 根路径给一句人话，其余未知路径维持机器可读的 404（见 sendRootPage 注释）。
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 阅读页静态资源路由（仅开启时暴露；关闭时同样 404，不扩大探测面；根路径仍走 sendRootPage 内部分流） */
     if (p === '/') return sendRootPage(res);
+    if (browserReadRuntime && p === '/lan-web.js')
+      return sendJson(res, 200, lanWeb.clientJs(), 'application/javascript; charset=utf-8');
+    if (browserReadRuntime && p === '/lan-web.css')
+      return sendJson(res, 200, lanWeb.PAGE_CSS, 'text/css; charset=utf-8');
     if (!p.startsWith('/api/')) return sendJson(res, 404, { error: 'not found' });
     if (!checkToken(req)) {
       recordVisitor(ip, false, p, u, peer);
       getLog().warn(`[LAN访客] 令牌校验失败 ${ip} ${p}`);
       return sendJson(res, 401, { error: ERR_BAD_TOKEN });
+    }
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 分享链接过期后所有 /api/* 数据接口 403（明确过期文案，不再返回数据） */
+    if (isLinkExpired()) {
+      recordVisitor(ip, false, p, u, peer);
+      getLog().warn(`[LAN访客] 分享链接已过期 ${ip} ${p}`);
+      return sendJson(res, 403, { error: ERR_LINK_EXPIRED });
+    }
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 新增 /api/img/:id 白名单路由（仅 browserRead 开启；令牌已校验；只认副本 post_images 且 mime 白名单） */
+    if (p.startsWith('/api/img/')) {
+      if (!browserReadRuntime) return sendJson(res, 404, { error: 'not found' });
+      if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { error: '仅支持 GET' });
+      const im = /^\/api\/img\/(\d+)$/.exec(p);
+      if (!im) return sendJson(res, 400, { error: '图片 id 非法' });
+      const img = share.getImage(Number(im[1]));
+      if (!img) return sendJson(res, 404, { error: 'not found' });
+      return sendImage(res, img);
     }
     // ---- 唯一写路由：拷贝上报 ----
     if (p === '/api/copy-report') {
@@ -668,11 +732,16 @@ function stopServers() {
   listenAddrs = [];
 }
 
-function startShare({ port, token: t, name, authEnabled = true, allowCopy = false }) {
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · startShare 增 browserRead（由 ipc/lanshare.js 的 isBrowserRead 单一来源传入） */
+function startShare({ port, token: t, name, authEnabled = true, allowCopy = false, browserRead = false, expireAt = 0 }) {
   token = t || genToken();
   sharePort = port;
   authEnabledRuntime = !!authEnabled;
   allowCopyRuntime = !!allowCopy;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 分享链接过期时刻随启动入参会话（0 = 永不过期） */
+  linkExpireAt = Number(expireAt) || 0;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 运行时浏览器阅读能力位与入参同步 */
+  browserReadRuntime = !!browserRead;
   const logDir = accountLogDir();
   try {
     visitorPath = logDir ? path.join(logDir, 'lan-visitors.json') : null;
@@ -781,6 +850,15 @@ function setAllowCopy(v) {
 function isAllowCopy() {
   return allowCopyRuntime;
 }
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 运行时切换「允许他人通过浏览器读取」能力位（无需重启监听） */
+function setBrowserRead(v) {
+  browserReadRuntime = !!v;
+  return browserReadRuntime;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 读取浏览器阅读运行时能力位（/api/version 与状态查询共用） */
+function isBrowserRead() {
+  return browserReadRuntime;
+}
 
 /** 发现：临时监听收集信标，去重后返回共享源列表 */
 function discover(timeoutMs = 3000) {
@@ -817,6 +895,52 @@ function discover(timeoutMs = 3000) {
 
 function getSharePort() {
   return sharePort;
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 访问日志聚合：按本地日 / 来源 IP / 访问类别汇总（安全巡检用，排除自访问与脏时间） */
+function visitorSummary(days = 7) {
+  const d = Math.max(1, Math.min(90, parseInt(days, 10) || 7));
+  const since = Date.now() - d * 86400000;
+  const pad = n => (n < 10 ? '0' + n : '' + n);
+  const byDayMap = new Map();
+  const ipMap = new Map();
+  const byKind = { post: 0, list: 0, api: 0, other: 0 };
+  let total = 0;
+  let okCount = 0;
+  let denied = 0;
+  for (const e of visitorLog) {
+    if (!e || !e.ts) continue;
+    if (isSelfIp(e.ip)) continue;
+    const t = new Date(e.ts).getTime();
+    if (!Number.isFinite(t) || t < since) continue;
+    const dt = new Date(t);
+    const day = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+    let bucket = byDayMap.get(day);
+    if (!bucket) {
+      bucket = { day, total: 0, ok: 0, denied: 0 };
+      byDayMap.set(day, bucket);
+    }
+    bucket.total++;
+    if (e.ok) {
+      bucket.ok++;
+      okCount++;
+    } else {
+      bucket.denied++;
+      denied++;
+    }
+    total++;
+    if (e.ip) ipMap.set(e.ip, (ipMap.get(e.ip) || 0) + 1);
+    if (e.kind === 'post') byKind.post++;
+    else if (e.kind === 'list') byKind.list++;
+    else if (e.kind === 'api') byKind.api++;
+    else byKind.other++;
+  }
+  const byDay = [...byDayMap.values()].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+  const topIp = [...ipMap.entries()]
+    .map(([ip, count]) => ({ ip, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+  return { days: d, total, ok: okCount, denied, byDay, topIp, byKind };
 }
 
 /* 访客 / 文档 排行：基于访客日志近 N 天聚合，取访问量前 top 名 */
@@ -887,6 +1011,10 @@ function postViewRank(days = 7, top = 7) {
 
 module.exports = {
   ERR_BAD_TOKEN,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 导出过期文案 / 过期判定 / 访问聚合（ipc/lanshare 消费） */
+  ERR_LINK_EXPIRED,
+  isLinkExpired,
+  visitorSummary,
   startShare,
   stopShare,
   discover,
@@ -905,6 +1033,9 @@ module.exports = {
   // 拷贝能力与上报记录
   setAllowCopy,
   isAllowCopy,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 导出浏览器阅读能力位读写（ipc/lanshare.js 调用） */
+  setBrowserRead,
+  isBrowserRead,
   recordCopy,
   getCopyLog,
   copyRank,

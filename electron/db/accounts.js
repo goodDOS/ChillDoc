@@ -96,6 +96,8 @@ function migrateIdx() {
     encrypted INTEGER DEFAULT 0,
     ui_theme TEXT, ui_lang TEXT, ui_fontmode TEXT,
     register_seq INTEGER, register_ip TEXT,
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 新建表含 mac_bound（默认 1=绑定本机；0=关闭绑定，换机只验密码） */
+    mac_bound INTEGER DEFAULT 1,
     created_at TEXT NOT NULL, last_login TEXT
   );
   CREATE TABLE IF NOT EXISTS account_events(
@@ -129,6 +131,9 @@ function migrateIdx() {
   add('register_ip', 'TEXT');
   /* 改动追溯：Tencent Hunyuan Hy（型号 fast-model）· Beta.466 · accounts 加 kind 列：'human' 真人 / 'ai-test' AI 测试沙盒（全机唯一），列缺省 'human' 保证存量账户零迁移 */
   add('kind', "TEXT DEFAULT 'human'");
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · accounts 加 mac_bound 列：账户级可选「登录绑定本机物理地址」，默认 1（开启）；
+   * 关闭 = 该账户允许换机登录（不校验 MAC）；存量账户 ALTER 后取 DEFAULT 1，行为与改前一致（默认仍绑定，零迁移） */
+  add('mac_bound', 'INTEGER DEFAULT 1');
   const evCols = all('PRAGMA table_info(account_events)').map(r => r.name);
   if (!evCols.includes('account_ip')) idxDb.run('ALTER TABLE account_events ADD COLUMN account_ip TEXT');
   if (!evCols.includes('account_seq')) idxDb.run('ALTER TABLE account_events ADD COLUMN account_seq INTEGER');
@@ -464,7 +469,8 @@ function clearEncrypted(id) {
 /* 改动追溯：Tencent Hunyuan Hy（型号 fast-model）· Beta.466 · SELECT 带 kind：登录门据此渲染「AI 测试」徽标 */
 function listAccounts() {
   return all(
-    `SELECT id,name,mac,register_seq,register_ip,created_at,last_login,encrypted,ui_theme,ui_lang,kind,
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · SELECT 带 mac_bound（登录门与账户设置据此显示「绑定本机」状态） */
+    `SELECT id,name,mac,register_seq,register_ip,created_at,last_login,encrypted,ui_theme,ui_lang,kind,mac_bound,
             (op_code IS NOT NULL AND op_code<>'') has_op,
             (ai_code IS NOT NULL AND ai_code<>'') has_ai
        FROM accounts ORDER BY created_at`
@@ -481,7 +487,8 @@ function getAccountByName(name) {
  * 新建账户行。只写身份与密钥元数据，**不建目录、不建库** ——
  * 建库是 keystore.openAccount 的事，且必须能整体回滚（见 ipc/auth.js 的注册流程）。
  */
-function createAccount({ name, mac, password, secQa, encrypted, dek, kekSalt, ip, kind }) {
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · createAccount 增 macBound 可选（缺省 true=绑定；显式写库，不依赖列默认） */
+function createAccount({ name, mac, password, secQa, encrypted, dek, kekSalt, ip, kind, macBound }) {
   name = String(name || '').trim();
   if (!name || name.length > 30) throw new Error(i18n.errKey('settings.errUserNameRule'));
   if (getAccountByName(name)) throw new Error(i18n.errKey('settings.errUserNameTaken'));
@@ -518,8 +525,8 @@ function createAccount({ name, mac, password, secQa, encrypted, dek, kekSalt, ip
 
   run(
     /* 改动追溯：Tencent Hunyuan Hy（型号 fast-model）· Beta.466 · INSERT 显式写 kind 列：恒写 'human'/'ai-test'，不依赖列默认值，避免存量行出现 NULL 分支 */
-    `INSERT INTO accounts(id,name,mac,pass_hash,sec_qa,encrypted,dek_wrap,kek_salt,dek_wrap_recovery,recovery_salt,register_seq,register_ip,kind,created_at)
-     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO accounts(id,name,mac,pass_hash,sec_qa,encrypted,dek_wrap,kek_salt,dek_wrap_recovery,recovery_salt,register_seq,register_ip,kind,mac_bound,created_at)
+     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [
       id,
       name,
@@ -534,10 +541,11 @@ function createAccount({ name, mac, password, secQa, encrypted, dek, kekSalt, ip
       seq,
       regIp || null,
       accKind,
+      macBound === false ? 0 : 1,
       nowIso()
     ]
   );
-  return { id, name, mac, seq, ip: regIp, kind: accKind };
+  return { id, name, mac, seq, ip: regIp, kind: accKind, macBound: macBound !== false };
 }
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 fast-model）· Beta.466 · getAiTest：kind='ai-test' 的全机唯一账户行；
@@ -565,6 +573,9 @@ function normalizeSecQa(qa) {
 }
 
 /** 登录校验（只验身份，不开库）。返回账户行。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · verifyLogin 的 MAC 绑定改为账户级可选：
+ *   mac_bound=1（默认，存量行为）→ MAC 不一致抛 MAC_BOUND；mac_bound=0（用户已关闭绑定）→ 跳过 MAC 校验，只验密码。
+ *   开关只影响「这台机器能不能登进来」，不改变密码/问答/操作码任何校验。 */
 function verifyLogin(name, mac, password) {
   name = String(name || '').trim();
   const a = getAccountByName(name);
@@ -572,7 +583,8 @@ function verifyLogin(name, mac, password) {
     event(null, name, mac, '登录失败', { reason: 'account-not-found' });
     throw new Error(i18n.errKey('settings.errUserNotFound'));
   }
-  if (a.mac !== mac) {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · MAC 校验受账户级开关控制：关闭时跳过，只验密码 */
+  if (isMacBound(a) && a.mac !== mac) {
     event(a.id, a.name, mac, '登录失败', { reason: 'mac-mismatch' });
     const e = new Error(i18n.errKey('settings.errMacBound'));
     e.code = 'MAC_BOUND';
@@ -880,11 +892,13 @@ function hasCode(id, col) {
   const a = getAccount(id);
   return !!(a && a[col]);
 }
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · AI 码/操作码写入后立即 persistIdx 落盘（修「重装/重启后 AI 码被重置」根因：索引库是 sql.js 内存库，之前只 run 不落盘，退出即丢） */
 function writeCode(id, col, hintCol, raw) {
   const a = getAccount(id);
   if (!a) return null;
   const code = normalizeOpCode(raw) || normalizeOpCode(generateOpCode());
   run(`UPDATE accounts SET ${col}=?, ${hintCol}=? WHERE id=?`, [hashPassword(code), code, id]);
+  persistIdx();
   return code;
 }
 function verifyCode(id, col, raw) {
@@ -894,8 +908,10 @@ function verifyCode(id, col, raw) {
   if (!code) return false;
   return verifyHash(code, a[col]);
 }
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 清码（撤销/重置为无）同样 persistIdx 落盘，否则重启后旧码复活 */
 function clearCode(id, col, hintCol) {
   run(`UPDATE accounts SET ${col}=NULL, ${hintCol}=NULL WHERE id=?`, [id]);
+  persistIdx();
 }
 function codeMask(id, hintCol) {
   const a = getAccount(id);
@@ -1047,7 +1063,29 @@ function resetAiCodeByIdentity(id, by, credential, want) {
   return resetCodeByIdentity(id, 'ai_code', 'ai_code_hint', by, credential, want);
 }
 
+/* ---------------- 登录绑定本机（账户级可选，Beta.543） ---------------- */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · isMacBound 单一判据：列缺省/空值按 1（绑定）处理，只有显式 0 才算关闭 */
+function isMacBound(a) {
+  if (!a) return true;
+  return !(a.mac_bound === 0 || a.mac_bound === '0');
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · setMacBound：账户级开关写入（1 开 / 0 关），返回最新账户行 */
+function setMacBound(id, on) {
+  const a = getAccount(id);
+  if (!a) throw new Error(i18n.errKey('settings.errUserNotFound'));
+  const v = on ? 1 : 0;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 复审修正：早退判据统一走 isMacBound（单一判据），不再手写 0/1 归一 */
+  if (isMacBound(a) === !!on) return a;
+  run('UPDATE accounts SET mac_bound=? WHERE id=?', [v, id]);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 事件链 action 用固定中文落库标识（分支写成字面量，便于 standardize 识别为落库标识而非界面文案） */
+  if (v) event(id, a.name, a.mac, '开启本机绑定', {});
+  else event(id, a.name, a.mac, '关闭本机绑定', {});
+  return getAccount(id);
+}
+
 /* ---------------- 改绑设备 ---------------- */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · rebindMac 只改 mac 值，不翻 mac_bound 开关（绑定开关由用户显式开关控制） */
 function rebindMac(id, newMac, verify) {
   const a = getAccount(id);
   if (!a) throw new Error(i18n.errKey('settings.errUserNotFound'));
@@ -1255,6 +1293,9 @@ module.exports = {
   answersMatch,
   rebindMac,
   macHistory,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 导出账户级「绑定本机」开关的读写（isMacBound / setMacBound） */
+  isMacBound,
+  setMacBound,
   uiPrefs,
   setUiPrefs,
   event,

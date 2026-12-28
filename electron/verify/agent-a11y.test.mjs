@@ -20,7 +20,7 @@ section('1. 单一来源');
   ok(/if \(!el\.hasAttribute\('role'\)\)/.test(dir), '不覆盖已有的 option/menuitem/tab 语义');
   ok(exists('docs/design-system/local-first/MASTER.md'), '设计系统 MASTER 存在');
   ok(exists('docs/design-system/local-first/pages/mcp.md'), 'MCP 页面覆盖存在（页面优先，未定义回落 MASTER）');
-  ok(exists('.codebuddy/rules/agent-a11y/RULE.mdc'), '规矩文件存在（长期有效）');
+  ok(exists('docs/rules/agent-a11y.md'), '规矩文件存在（长期有效）');
 }
 
 section('2. 全站零违规（从磁盘派生文件，不手抄清单）');
@@ -93,7 +93,7 @@ section('5. 权威依据落档');
 {
   const master = read('docs/design-system/local-first/MASTER.md');
   ok(/WAI-ARIA/.test(master) && /web\.dev/.test(master) && /aria snapshot/i.test(master), '设计系统记录联网对齐来源');
-  const rule = read('.codebuddy/rules/agent-a11y/RULE.mdc');
+  const rule = read('docs/rules/agent-a11y.md');
   ok(/role.*name.*state/i.test(rule) && /aria-live/.test(rule), '规矩写明三元组不变量与动态内容要求');
 }
 

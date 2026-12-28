@@ -758,7 +758,8 @@
   height: var(--sw-ball);
   border-radius: 50%;
   background: var(--surface);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：开关球硬编码投影改用共享浅阴影 token */
+  box-shadow: var(--shadow);
   transition: transform 0.15s ease;
   transform: translateX(0);
 }
@@ -982,4 +983,136 @@
   padding: 0 6px;
   margin-left: 6px;
   vertical-align: 1px;
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · .badge-off：中性「已关闭」徽标（登录门「本机未绑定」），独立语义不再借用 .badge-ai */
+.badge-off {
+  display: inline-block;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 6px;
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+
+/* ---------- 工具浮窗面板（ApiSection / AiCodeSection / SiteExportPanel 共用） ----------
+ * 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.515 · 工具 UI 重构：浮窗内面板统一用这套轻量布局件
+ *   （区块 .tool-sec / 标题 .tool-head / 开关行 .tool-row / 代码 .tool-code / 说明 .tool-tip），
+ *   颜色字号全部取主题 token，不新增硬编码色值；组件内不再各写一份同名规则。 */
+.tool-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.tool-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.tool-sec + .tool-sec {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.tool-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 13px;
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.540 · 新增共享分区标题 .tool-sec-title（12px / semibold / text-2），与静态站源 .ss-sec-title 同口径，MCP 面板与 AI 操作码区共用 */
+.tool-sec-title {
+  font-size: 12px;
+  font-weight: var(--fw-semibold);
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.tool-head .badge {
+  font-weight: var(--fw-normal);
+}
+.tool-desc {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  line-height: 1.65;
+}
+/* 开关行：左文右开关的一体化卡片（替换旧的裸控件堆叠） */
+.tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.tool-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tool-row-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+.tool-row-sub {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  line-height: 1.6;
+}
+.tool-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tool-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tool-tip {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  line-height: 1.6;
+}
+/* 代码 / 配置 / 提示词块：等宽、可滚动、可整段选中 */
+.tool-code {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: auto;
+  max-height: 220px;
+  white-space: pre;
+  tab-size: 2;
+  user-select: all;
+  -webkit-user-select: all;
 }

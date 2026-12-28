@@ -1,5 +1,6 @@
 /** Shell dell'app: schermata di avvio / barra laterale / barra del titolo / banner globali */
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 索引追溯：标签栏「已保存」标识新增 tabSaved 一键（值由脚本写入，不逐条标注） */
   bootLoading: 'Caricamento database…',
   bootUnlocking: 'Il database è cifrato. Preparazione allo sblocco…',
   dbUnavailable: 'Database non disponibile',
@@ -103,6 +104,7 @@ export default {
   tabCloseRight: 'Chiudi le schede a destra',
   tabCloseManyConfirm: '{n} scheda/e hanno modifiche non salvate. Chiuderle tutte?',
   tabDirty: 'Non salvato',
+  tabSaved: 'Salvato',
   navHistory: 'Cronologia',
   historyTitle: 'Cronologia',
   historyEmpty: 'Nessuna cronologia',

@@ -74,7 +74,9 @@ for (const f of files) {
     if (!litPat.test(line)) return;
     const isComment = rel.endsWith('themes.css') && line.includes('Beta.337 之前 StatCards');
     const isExportTemplate = rel.endsWith('export-text.js') && line.includes('.card .idx');
-    if (isComment || isExportTemplate) return;
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash） · Beta.544 · 独立页面例外：lan-web.js 的 PAGE_CSS 是发给外部浏览器单独渲染的静态资源，不加载主题 tokens.css，字面量 600 无法替换 var(--fw-*)，已改用页面内自定义属性 --lw-fw-semibold 单一来源；本豁免只认该文件 */
+    const isLanWeb = rel.endsWith('electron/services/lan-web.js') && line.includes('font-weight:');
+    if (isComment || isExportTemplate || isLanWeb) return;
     literalCount++;
     if (offenders.length < 10) offenders.push(`${rel}:${i + 1}`);
   });

@@ -52,8 +52,10 @@ const sec = strip(read('src/components/settings/AiCodeSection.vue'));
 ok(/openOpcodeReset/.test(sec), '★ AiCodeSection 调用全局弹窗');
 ok(/kind:\s*'aicode'/.test(sec), '★ 传 kind=aicode');
 ok(!/A\.aiCodeReset\(\{\}\)/.test(sec), '不再一键随机生成（空参 reset）');
-// 风险确认与开关保留
-ok(/ai-ack/.test(sec) && /acked/.test(sec), '★ 风险确认勾选保留');
+// 风险确认与开关保留（Beta.523 起风险确认勾选取消：风险列表保留为提示但不拦路；启用开关保留）
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 用户「取消风险确认」：断言从「ai-ack/acked 保留」改为「风险确认勾选已取消、风险提示保留」 */
+ok(!/ai-ack/.test(sec) && !/acked/.test(sec), '★ 风险确认勾选已取消（不再有 acked 拦路）');
+ok(/ai-warn/.test(sec) && /aiCodeWarnTitle/.test(sec), '风险提示列表保留（只作提示不拦路）');
 ok(/ai-switch/.test(sec) && /st\.allowed/.test(sec), '★ 启用开关保留');
 
 section('5. preload 已支持传参（无需新增通道）');

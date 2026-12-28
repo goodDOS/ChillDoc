@@ -210,4 +210,12 @@ export default {
   errWriteChannelOwner: '编辑通道已被占用，请勿多人同时编辑',
   errWriteChannelPaused: 'MCP 编辑通道已暂停',
   errWriteChannelStale: '编辑通道已过期，请重试',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移包错误文案（12 语同步） */
+  errMigrateUnknownFormat: 'Unbekanntes Migrationspaket-Format: nicht von dieser App exportiert',
+  errMigrateNewerVersion: 'Das Paket stammt aus einer neueren Version ({ver}); aktualisieren Sie die App vor dem Import',
+  errMigrateNotPackage: 'Die gewählte Datei ist kein Migrationspaket und keine vollständige Sicherung dieser App',
+  errMigratePickFirst: 'Wählen Sie zuerst ein Migrationspaket, bevor Sie importieren',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 迁移包导出口令必填错误文案（12 语同步） */
+  errMigratePassRequired: 'Zum Exportieren eines Migrationspakets ist eine Passphrase erforderlich'
 };

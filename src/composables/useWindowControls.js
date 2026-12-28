@@ -114,6 +114,8 @@ const guide = {
   }
 };
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 删除 sitePreview / toolWindow 两个独立窗通道（两窗已移除） */
+
 /** 文案 key 随 mode 分派：主窗 ui.win* / 搜索窗 search.* / 说明窗沿用 search.*（三域 12 语已齐全）。 */
 const LABELS = {
   main: {
@@ -148,6 +150,7 @@ export function useWindowControls(mode) {
   const isSearch = mode === 'search';
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.465 · mode 增 guide 分支，分派到独立说明窗通道 */
   const isGuide = mode === 'guide';
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 分派去掉 site-preview / tool-window 两支（两窗已移除） */
   const api = isGuide ? guide : isSearch ? search : main;
   const labels = isGuide ? LABELS.guide : isSearch ? LABELS.search : LABELS.main;
   const pinned = ref(false);

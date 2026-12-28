@@ -1,5 +1,6 @@
 /** 應用外殼：啟動畫面 / 側欄 / 標題欄 / 全域告警條 */
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 索引追溯：标签栏「已保存」标识新增 tabSaved 一键（值由脚本写入，不逐条标注） */
   bootLoading: '正在加載數據庫…',
   bootUnlocking: '數據庫已加密，準備解鎖…',
   dbUnavailable: '數據庫不可用',
@@ -115,4 +116,5 @@ export default {
   favRemoveN: '移除 {n} 項',
   favRemoveConfirm: '確定從收藏夾移除 {n} 篇文檔嗎？（不會刪除文檔本身）',
   favRemoved: '已移除 {n} 項',
+  tabSaved: '已保存'
 };

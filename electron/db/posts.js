@@ -6,6 +6,8 @@
 const core = require('./core');
 const taxonomy = require('./taxonomy');
 const dbImages = require('../services/db-images');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 双链/反链模块（保存/改名联动、getPost 附带 links） */
+const links = require('./links');
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.454 · 操作来源上下文：MCP 写入的署名由 actor-context 统一给出 */
 const actorCtx = require('../services/actor-context');
 const i18n = require('../i18n');
@@ -213,7 +215,9 @@ function getPost(id, opts = {}) {
   // 出库还原：正文短链 → data: URI，编辑器/预览/导出拿到的仍是自包含 HTML（零改动）。
   // 存量 data: 正文不含短链，hydrate 快路径原样返回。raw 模式跳过还原（见函数注释）。
   const contentHtml = opts.raw ? p.content_html : dbImages.hydrateImages(p.content_html);
-  return { ...p, content_html: contentHtml, fields, tags, versions };
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 详情附带双链解析结果（前端据此渲染 [[标题]] 链接） */
+  const linkList = links.linksOf(id);
+  return { ...p, content_html: contentHtml, fields, tags, versions, links: linkList };
 }
 function snapshotOf(id) {
   // ★ raw 模式：快照必须存【库里的原始形态】（短链）★
@@ -408,6 +412,9 @@ function savePost(payload, userId, opts = {}) {
   if (id) {
     // 归属已在函数入口校验（opts.skipOwnerCheck 仅供文档包导入内部链路使用）
     if (opts.skipOwnerCheck && !getPostRaw(id)) throw new Error(i18n.errKey('common.errPostMissing'));
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 记下旧标题：保存后若改名，联动重写全库 [[旧标题]] 引用 */
+    const prevRow = get('SELECT title FROM posts WHERE id=?', [id]);
+    const prevTitle = prevRow ? prevRow.title || '' : '';
     // ★ 内容没变就不写版本、也不动 updated_at（Beta.240）。
     //
     // 【缺陷现象（用户反馈）】「文档没改动就不能存为新版本」——
@@ -443,6 +450,12 @@ function savePost(payload, userId, opts = {}) {
     // 先存快照会把改动前的字段/标签写进版本里。
     applyFieldsAndTags(id, payload.fields, payload.tags, userId);
     saveVersion(id, userId);
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 双链联动：标题变了先重写全库引用（反链不丢），再重建本文档出链 */
+    if (prevTitle && prevTitle !== v.title) {
+      links.renameTitleLinks(prevTitle, v.title, id);
+      links.resolvePendingLinks(v.title, id);
+    }
+    links.syncLinks(id, html);
     audit(userId, '修改文档', 'post', id, { title: v.title });
   } else {
     // opts.imported = { at, from }：来源标记（由文档包导入时写入，供甄别/溯源）
@@ -478,6 +491,9 @@ function savePost(payload, userId, opts = {}) {
     );
     applyFieldsAndTags(nid, payload.fields, payload.tags, userId);
     saveVersion(nid, userId);
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 新建文档：解析出链并补齐此前指向该标题的待解析链接 */
+    links.syncLinks(nid, html);
+    links.resolvePendingLinks(v.title, nid);
     audit(userId, '新建文档', 'post', nid, { title: v.title });
     persist();
     return { id: nid };
@@ -615,6 +631,8 @@ function mergePost({ targetId, draft }, userId, opts = {}) {
   // 与 savePost 同一顺序口径：先落库（含字段/标签）再存快照，快照才等于合并后的真实状态
   applyFieldsAndTags(target, mergedFields, mergedTags, userId);
   saveVersion(target, userId);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 合并改写了目标正文：重建其出链 */
+  links.syncLinks(target, mergedHtml);
   // 来源标记：合并来自文档包的内容时，为目标文档补打标记（供甄别/溯源）
   if (opts.imported) {
     run('UPDATE posts SET imported_at=?, imported_from=? WHERE id=?', [
@@ -684,6 +702,8 @@ function purgePost(id, userId, opts) {
   run('DELETE FROM post_fields WHERE post_id=?', [id]);
   run('DELETE FROM post_versions WHERE post_id=?', [id]);
   run('DELETE FROM posts WHERE id=?', [id]);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 彻底删除：清掉该文档的出链与被链，不留孤儿 */
+  links.removeFor(id);
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.415 · 级联清掉这条文档的提醒（幂等：deletePost 软删除时已清一次，
    * 这里再清一次兜底从回收站直接彻底删除的路径；deleteRemindersFor 用 DELETE 天然幂等）。
    * 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.418 · 提醒清理的唯一入口：文档物理删除后宿主不存在，
@@ -808,12 +828,20 @@ function restoreVersion(postId, versionId, userId, opts) {
   // 幂等归一，顺带把存量内联图搬进 images 表瘦身。
   const restoredHtml = dbImages.extractImages(snap.content_html);
   const text = htmlToText(restoredHtml).slice(0, 20000);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 恢复历史版本可能改回旧标题/旧正文：同样走重命名联动 + 重建出链 */
+  const prevRestoreRow = get('SELECT title FROM posts WHERE id=?', [postId]);
+  const prevRestoreTitle = prevRestoreRow ? prevRestoreRow.title || '' : '';
   run(
     'UPDATE posts SET region_id=?,category_id=?,title=?,content_html=?,content_text=?,status=?,updated_at=? WHERE id=?',
     [snap.region_id, snap.category_id, snap.title, restoredHtml, text, snap.status || 'published', nowIso(), postId]
   );
   applyFieldsAndTags(postId, snap.fields, snap.tags, userId);
   saveVersion(postId, userId);
+  if (prevRestoreTitle && prevRestoreTitle !== snap.title) {
+    links.renameTitleLinks(prevRestoreTitle, snap.title, postId);
+    links.resolvePendingLinks(snap.title, postId);
+  }
+  links.syncLinks(postId, restoredHtml);
   audit(userId, '恢复历史版本', 'post', postId, { version_no: v.version_no });
   persist();
 }
@@ -856,6 +884,8 @@ module.exports = {
   requirePost,
   authorName,
   normalizePage,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 导出反链查询（post:backlinks 通道消费） */
+  backlinks: links.backlinks,
   /* 纯函数（不触库）：供 electron/verify 直接断言 WHERE 子句与绑定值。
    * 收藏夹按 id 取文档时，「空 ids 退化成整库」是最危险的回归，只匹配关键字看不出来。 */
   buildWhere

@@ -1,4 +1,5 @@
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：局域共享说明补「浏览器读取」口径（默认说明页，可开启分享链接在浏览器查看） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · 索引追溯：软件说明→帮助文档改名 + 文案纰漏修正，本域批量改动由本行承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.426 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   title: 'Aide',
@@ -56,7 +57,7 @@ export default {
   f8Body:
     "Les appareils d'un même réseau ayant installé ce logiciel et accédé au « partage local » découvrent automatiquement les sources de partage (une balise est diffusée toutes les 5 secondes, sans transmission manuelle d'adresse ; si le correspondant n'apparaît pas, cliquez sur « Redécouvrir » en secours). Le contenu partagé est en lecture seule, avec recherche et recherche dans la page de détail. Les brouillons, modèles et le contenu de la corbeille ne sont pas partagés.",
   f8Limit:
-    "Limite : le partage est en lecture seule, le correspondant ne peut pas modifier vos données locales ; la copie de documents est interdite par défaut et doit être explicitement autorisée dans « Mon partage » en activant « Autoriser la copie vers cet appareil ». Le service de partage n'offre pas d'interface web ; accéder directement à l'adresse dans un navigateur n'affiche qu'une page d'explication.",
+    "Limite : le partage est en lecture seule, le correspondant ne peut pas modifier vos données locales ; la copie de documents est interdite par défaut et doit être explicitement autorisée dans « Mon partage » en activant « Autoriser la copie vers cet appareil ». Par défaut, le service de partage n'offre pas d'interface web ; accéder directement à l'adresse dans un navigateur n'affiche qu'une page d'explication ; après avoir activé « Autoriser la lecture par d'autres dans un navigateur » dans « Mon partage », le lien généré permet de lire les documents partagés dans un navigateur.",
   f9Title: 'Migration en fichier unique',
   f9Body:
     "Export au format de pack .chilldocpack (structure ZIP, avec manifeste, sommes de contrôle et signature), couvrant corps, images, champs, étiquettes, régions et catégories. À l'import, le dédoublonnage se fait par titre, région et catégorie, avec quatre stratégies : ignorer, fusionner, créer et sans dédoublonnage.",

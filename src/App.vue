@@ -957,7 +957,8 @@ onBeforeUnmount(() => {
   border: 1px solid var(--danger);
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：只读气泡硬编码投影改用共享浅阴影 token（保留 danger 语义辉光动画） */
+  box-shadow: var(--shadow);
   animation: ax-pulse-glow 2s ease-in-out infinite;
 }
 /* 系统时钟异常告警条 */

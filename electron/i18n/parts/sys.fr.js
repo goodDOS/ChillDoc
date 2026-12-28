@@ -1,6 +1,12 @@
 'use strict';
 
 module.exports = {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 索引追溯：新增 mcpDescExportLibrary（export_library 长任务工具描述，12 语逐语写入）；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 索引追溯：check_archive 长任务进度通知 3 键（mcpDescCheckArchive/mcpArgBatch/mcpArgDelayMs）+ 报告导出文案 11 键（aiReport 系列 / chainOkSys / chainBadSys） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：浏览器阅读页 17 键（lanWeb*）+ 根页补充提示 1 键（lanPageBrowserHint） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：mcpConfirmSuffix 补「成功后返回体带 confirmed{via,title}，据此转述；被拒/超时不执行、不重试」；删除死键 mcpConfirmPending */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：MCP Resources/Prompts 15 个新键 + 5 条工具描述补「使用时机」；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 索引追溯：删除旧网站导出/主题 token/站点预览工具专用 21 键（随旧网站导出工具移除） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.485 · 索引追溯：新增 mcpSelfIntro（要求接入模型自报家门），由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.453 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
@@ -117,7 +123,7 @@ module.exports = {
   metaCreated: 'créé',
   metaUpdated: 'mis à jour',
   metaAuthor: 'auteur',
-  exportFooter: 'Exporté le {time} · {n} document(s) · généré par {app}',
+  exportFooter: 'Exporté le {time} · {n} document(s) · généré par {app} {ver}',
   packZipLabel: 'ZIP du paquet de documents ',
   importRegionName: 'Région importée',
   emptyTitle: '(sans titre)',
@@ -165,15 +171,13 @@ module.exports = {
   mcpNeedQuery: 'Paramètre query manquant',
   mcpNeedId: 'Paramètre id manquant',
   mcpPostGone: 'Le document {id} n’existe pas ou a été supprimé',
-  mcpDescSearch:
-    'Rechercher des documents par mot-clé dans les titres, les valeurs de champs personnalisés et le corps du texte. Renvoie des résumés sans le corps ; utilisez get_post pour lire un corps.',
+  mcpDescSearch:'Rechercher des documents par mot-clé (titre, valeurs de champs personnalisés, texte) et renvoyer des résumés sans le corps. À utiliser d’abord pour localiser un document ; appeler get_post pour le texte complet ou avant toute écriture.',
   mcpArgQuery: 'Mot-clé ; chinois et anglais acceptés',
   mcpArgLimit10: 'Nombre de résultats, 10 par défaut, 50 maximum',
   mcpDescGetPost:
     'Lire un document en entier : titre, zone, catégorie, étiquettes, champs personnalisés, auteur, horodatages et corps en Markdown. Les images intégrées apparaissent comme espaces réservés [image].',
   mcpArgPostId: 'ID du document (via search_posts ou list_posts)',
-  mcpDescListPosts:
-    'Filtrer la liste des documents par zone, catégorie, étiquette, statut ou valeur de champ, avec pagination. Résumés uniquement, sans le corps.',
+  mcpDescListPosts:'Lister les documents filtrés par région/catégorie/tag/statut/valeur de champ, avec pagination ; résumés seulement. Avant de passer regionId/categoryId/tagId/fieldCode, obtenir IDs et codes via list_regions / list_tags / list_fields.',
   mcpArgRegionId: 'ID de zone (voir list_regions)',
   mcpArgCatId: 'ID de catégorie (voir list_regions)',
   mcpArgTagId: 'ID d’étiquette (voir list_tags)',
@@ -191,41 +195,20 @@ module.exports = {
   mcpDescStats: 'Statistiques globales de la bibliothèque : documents, zones, catégories, étiquettes, champs, utilisateurs, ajouts des 7 derniers jours, brouillons et corbeille.',
   mcpNeedTitle: 'Paramètre title manquant (un document doit avoir un titre).',
   mcpNeedRegion: 'regionId manquant, ou cette zone n’existe pas. Utilisez list_regions pour voir les zones disponibles.',
-  mcpDescSavePost: 'Écrit un nouveau document dans le fonds. Création uniquement : impossible de modifier ou supprimer un document existant, de changer zones/catégories ou de changer de base. Le paramètre code (code d’opération IA) est obligatoire, sinon l’appel est refusé. Le corps est en Markdown (# titre, - liste, **gras**, `code`) ; images et liens ne sont pas pris en charge.',
+  mcpDescSavePost: 'Créer un nouveau document (création seule, ne modifie pas les documents existants). Avant d’enregistrer, obtenir regionId via list_regions, les codes de champs via list_fields et vérifier les noms de tags via list_tags (les tags inconnus sont créés). Le paramètre code (code d’accès AI) est obligatoire. Le corps est en Markdown ; images et liens ne sont pas conservés.',
   mcpArgTitle: 'Titre du document, obligatoire, 200 caractères maximum',
   mcpArgBodyMd: 'Corps du document en Markdown. Les images et liens ne sont pas pris en charge et seront supprimés.',
   mcpArgRegionIdReq: 'ID de zone, obligatoire (voir list_regions)',
   mcpArgTags: 'Tableau de noms d’étiquettes ; les étiquettes inconnues sont créées automatiquement',
   mcpArgCode: 'Code d’opération IA, 8 caractères alphanumériques. Demandez-le à l’utilisateur ; ne le répétez pas et ne réutilisez pas un ancien code.',
   // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · MCP export_site 工具文案（12 语）
-  mcpDescExportSite: 'Exporte la bibliothèque de documents en site statique (même implémentation que la page Outils). Prend en charge la portée, les options du site et les jetons de skin ; le paramètre code (code d’accès IA) est obligatoire. N’écrit que des fichiers de sortie et ne modifie jamais les documents.',
-  mcpArgOutDir: 'Chemin absolu du dossier de sortie (par exemple D:\\site ou /home/user/site). Les chemins relatifs sont refusés.',
-  mcpArgScope: 'Portée de l’export : all = tous les documents, ids = documents sélectionnés, one = un seul document. Par défaut all.',
-  mcpArgIds: 'Tableau d’ID de documents requis lorsque scope vaut ids ou one (jusqu’à 500 entrées).',
-  mcpArgSiteOpts: 'Objet d’options du site de même forme que la page Outils : siteTitle/siteDesc/withHome/withCats/showMeta/perPage/domain/accent/useSkin et d’autres ; le prompt de transfert généré dans cette page montre la forme complète.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题参数只读工具的 12 语描述与参数说明 */
-  mcpDescThemeTokens: 'Lit les paramètres de style de la bibliothèque de thèmes (variables CSS de 9 thèmes, aucun code requis). mode=list donne la liste des thèmes, mode=get tous les jetons d’un thème (valeurs css brutes + format d’échange dtcg), mode=css uniquement le texte CSS prêt à coller. Pour l’export de site : list puis css.',
-  mcpArgThemeMode: 'Mode de lecture : list=liste des thèmes (par défaut), get=tous les jetons d’un thème, css=texte CSS :root prêt à coller uniquement.',
-  mcpArgThemeName: 'Clé de thème (obligatoire pour mode=get/css). Appelez d’abord mode=list pour obtenir des clés valides comme light/dark/wire.',
-  mcpArgThemeKeys: 'Avec mode=get, ne récupérer que ces noms de variables CSS (ex. ["--bg","--accent"]) pour économiser des jetons ; sinon tous.',
-  mcpThemeBadMode: 'mode doit valoir list / get / css.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题读取的错误与提示文案（用户可见中文必须走字典） */
-  mcpThemeNoCss: 'Aucun bloc [data-theme] trouvé dans themes.css ; refus de renvoyer une liste vide (fail closed).',
-  mcpThemeUnknown: 'Thème inconnu {theme} ; disponibles : {keys}',
-  mcpThemeNoToken: 'Le thème {theme} n’a pas de jeton {key}',
-  mcpThemeNext: 'Tous les jetons via get_theme_tokens({ mode: "get", theme: "<key>" }) ; texte CSS seul avec mode="css".',
-  mcpArgThemeTokens: 'Variables CSS du skin (--bg/--surface/--text/--accent/--radius et autres) pour reproduire le thème de l’application ; une palette neutre est utilisée si elles sont omises.',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.458 · 新增 export_site 的 theme 参数说明（全量 token 从 themes.css 现场解析）
-  mcpArgExportTheme: "Clé de thème (facultative). Si fournie, l’application résolit tous les paramètres de style du thème depuis themes.css dans un theme.css autonome ; appelez d’abord get_theme_tokens avec mode=list. Sinon, themeTokens ou une palette neutre est utilisée.",
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.459 · export_site 的 opts.themeKeys 手动裁剪说明（usage 派生 / 数组 / all）
-  mcpArgExportThemeKeys: "opts.themeKeys : jetons conservés dans theme.css. Omis = ceux référencés par site.css seulement (le plus petit) ; tableau = liste explicite ; 'all' = tous les jetons.",
-  mcpArgClean: 'Supprime les anciennes pages d’un export précédent portant la marque de génération de cet outil. Par défaut true ; les fichiers de l’utilisateur ne sont jamais supprimés.',
-  mcpNeedOutDir: 'Paramètre outDir manquant (chemin absolu du dossier de sortie)',
-  mcpOutDirAbsolute: 'outDir doit être un chemin absolu ; un chemin relatif ne peut pas être résolu de façon fiable, la demande a donc été refusée',
-  mcpNoPostsToExport: 'Aucun document à exporter (vérifiez scope et ids)',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · MCP 全量工具文案（fr） */
-  mcpDescUpdatePost: 'Update an existing post (title, body, region/category, tags, custom fields, status). This overwrites the body; every update keeps a history version you can restore. Requires the code parameter (AI operation code). Fields you omit keep their current values.',
-  mcpDescDeletePost: 'Move a post to the recycle bin (recoverable, not permanent). Requires the code parameter. Destructive tools also require the code in full-debug mode.',
+  mcpDescUpdatePost: 'Modifier un document existant (titre, corps, région/catégorie, tags, champs, statut). Écrase le corps et crée une version automatiquement ; lire d’abord avec get_post et omettre les champs inchangés. Le paramètre code (code d’accès AI) est obligatoire.',
+  mcpDescDeletePost: 'Déplacer un document vers la corbeille (restaurable). Vérifier d’abord le bon document avec get_post ou search_posts ; une boîte de confirmation s’affiche dans l’application et l’action n’a lieu que si l’utilisateur clique « Autoriser ». Le paramètre code est obligatoire, aussi en mode débogage total.',
   mcpDescPurgePost: 'Permanently delete a post and purge its tags, fields and all history versions. **Irreversible.** Requires code, and confirm_title must exactly match the current title (call get_post first).',
   mcpDescRestorePost: 'Restore a post from the recycle bin. Requires the code parameter.',
   mcpDescRestoreVersion: 'Restore a post to a historical version (written back as a new version; the current content stays in history). Requires the code parameter.',
@@ -286,14 +269,63 @@ module.exports = {
   mcpUiStale: 'L’interface a changé, ce ref est périmé ; rappelez ui_controls.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 删除确认：AI 需人确认文案 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 文案对齐实际行为：常规路径是「调用即弹框等人」，不是「先失败再带票重试」 */
-  mcpConfirmSuffix: '. Les suppressions exigent une confirmation : un dialogue s’ouvre dans l’application et l’action ne s’exécute qu’après « Autoriser ». En cas de refus ou de 2 minutes sans réponse, rien n’est supprimé.',
+  mcpConfirmSuffix: '. Les suppressions requièrent la confirmation de l’utilisateur : un dialogue s’ouvre dans l’application et l’action ne s’exécute qu’après un clic sur « Autoriser ». En cas de refus ou de 2 minutes sans réponse, rien n’est supprimé. En cas de succès le résultat porte confirmed: { via: \'ask\' | \'token\', title } : signalez que l’utilisateur a confirmé avec le titre de l’objet ; en cas de refus ou de délai dépassé rien n’est exécuté, ne réessayez pas.',
   mcpArgConfirmToken: 'Jeton de confirmation à usage unique émis après confirmation dans l’application (lié à cet objet)',
   mcpNeedConfirm: 'Cette action nécessite une confirmation dans l’application : le dialogue est ouvert et attend « Autoriser ». En cas de refus ou de délai dépassé, rien n’est exécuté — ne réessayez PAS en boucle.',
-  mcpConfirmPending: 'En attente de l’utilisateur ; l’opération se termine après « Autoriser », et ne s’exécute pas en cas de refus ou de délai dépassé.',
   aiTestName: 'Test IA',
   idxNeedKey: '请先设置操作码',
   idxNotOpen: '数据库未打开',
   mcpSelfIntro: 'À la première connexion, présentez-vous : déclarez le nom du programme (x-mcp-client / clientInfo.name) et du modèle (x-mcp-model / _meta.model) dans les en-têtes ou _meta, afin que l’application identifie correctement l’outil et le modèle.',
   mcpArgAiCode: 'Code d’accès IA (à transmettre séparément du paramètre métier code ; sert à l’authentification)',
   mcpUnknownFieldCodes: 'Codes de champ non définis : {codes} (créez-les d’abord avec save_field)',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · MCP Resources + Prompts 新键 */
+  mcpResSiteInfo: 'Vue d’ensemble du site et de la bibliothèque (version de l’app, utilisateur actuel, compteurs de documents/régions/catégories/tags/champs/notes/brouillons/corbeille)',
+  mcpResTaxonomy: 'Instantané de la taxonomie (régions avec catégories, tags, définitions de champs personnalisés)',
+  mcpResRecent: 'Résumés des 10 documents mis à jour le plus récemment',
+  mcpResourceMissing: 'URI de ressource inconnue : {uri}',
+  mcpPromptMissing: 'Modèle de prompt inconnu : {name}',
+  mcpPromptWrite: 'Assistant de rédaction : vérifier les doublons, les régions/tags/champs, puis rédiger et enregistrer avec le code d’accès AI',
+  mcpPromptNotes: 'Notes vers document : lire les notes, les fusionner en un plan rédigé, enregistrer après validation',
+  mcpPromptReview: 'Relecture de contenu : lire le document, vérifier titre, structure, tags et champs, proposer des corrections',
+  mcpPromptHealth: 'Contrôle de santé : régions/catégories vides, tags inutilisés, brouillons en attente et doublons',
+  mcpPromptTranslate: 'Traduire un document vers une langue cible en conservant la structure Markdown',
+  mcpPromptArgTopic: 'Sujet ou titre à rédiger (facultatif)',
+  mcpPromptArgNoteIds: 'ID des notes à organiser, séparés par des virgules (facultatif)',
+  mcpPromptArgPostId: 'ID du document (facultatif ; sinon demander)',
+  mcpPromptArgLang: 'Langue cible (facultatif)',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器阅读页文案（浏览器端 JS/HTML 经 sys 域取词） */
+  lanWebTitle: 'ChillDoc · Lecture partagée en réseau local',
+  lanWebSearchPh: 'Rechercher dans les documents partagés…',
+  lanWebSearch: 'Rechercher',
+  lanWebRegions: 'Régions partagées',
+  lanWebLoading: 'Chargement…',
+  lanWebBack: 'Retour à la liste',
+  lanWebEmpty: 'Aucun document partagé',
+  lanWebNeedToken: 'Jeton d\'accès requis : ouvrez cette page avec le lien de partage complet fourni par la personne qui partage.',
+  lanWebErr: 'Échec du chargement : {msg}',
+  lanWebRetry: 'Réessayer',
+  lanWebAuthor: 'Auteur',
+  lanWebUpdated: 'Mis à jour',
+  lanWebCount: '{n} documents',
+  lanWebPage: 'Page {page} / {pages}',
+  lanWebPrev: 'Précédent',
+  lanWebNext: 'Suivant',
+  lanPageBrowserHint: 'Si la personne qui partage a activé « Autoriser la lecture par d\'autres dans un navigateur », ouvrez directement le lien de partage qu\'elle vous a envoyé (de la forme http://…/?token=…) : c\'est la page de lecture des documents.',
+  mcpDescCheckArchive: "Vérification complète de l’archive (longue, lecture seule) : parcourt les documents par lots et signale titres/champs vides et problèmes de chaîne d’audit ; émet notifications/progress via SSE pendant l’exécution.",
+  mcpArgBatch: "Documents par lot (par défaut 25, max 50)",
+  mcpArgDelayMs: "Délai entre lots en ms (par défaut 10, max 200)",
+  aiReportTitle: "Rapport d’activité IA",
+  aiReportGeneratedAt: "Généré le",
+  aiReportSummary: "Résumé",
+  aiReportChain: "État de la chaîne d’audit",
+  aiReportColAction: "Action IA",
+  aiReportColTool: "Outil",
+  aiReportColEntity: "Objet",
+  aiReportColReceipt: "Justificatif de confirmation",
+  aiReportTimeCol: "Heure",
+  chainOkSys: "Chaîne d’audit intacte",
+  chainBadSys: "Anomalie de la chaîne d’audit",
+  mcpDescExportLibrary: 'Exporte toute la bibliothèque en Markdown standard (tâche longue, lecture seule) : construit la liste MD standard par lots et renvoie le nom et la taille de chaque fichier (au plus 500 entrées, indicateur truncated au-delà), sans écrire sur le disque ni inclure le corps du texte — les fichiers sont produits par la fonction d’export de l’application ; envoie des notifications/progress en SSE pendant l’exécution.'
 };

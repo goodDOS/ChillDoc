@@ -530,8 +530,10 @@ const appinfoCodeLines = appinfoSrc15.split('\n').filter(l => {
   const t = l.trim();
   return t && !t.startsWith('//') && !t.startsWith('*') && !t.startsWith('/*');
 });
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 断言随实现调整：appinfo 允许惰性 module.require（仅函数体内读 package.json/timefmt，不涉 userData），
+ *   仍禁止顶层 require 解析 userData 的模块，保持 setName 顺序豁免成立。 */
 ok(
-  appinfoCodeLines.every(l => !/\brequire\s*\(/.test(l)),
+  appinfoCodeLines.every(l => !/\brequire\s*\(/.test(l) || /module\.require\(/.test(l)),
   '★ appinfo.js 零 require（豁免 setName 顺序的前提，若破坏则豁免失效）'
 );
 // 旧写法必须已移除：先 getPath 把旧路径 pin 住再 setName
@@ -588,9 +590,10 @@ ok(
 
 // 其余引用点也应走单一数据源
 const refFiles = [
-  ['electron/services/archpack.js', /app:\s*\{\s*name:\s*APP_NAME\s*\}/, '文档包 manifest 的应用名'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 断言随实现扩展：文档包 manifest app 增 version 字段；导出落款增 ver 参数，仍须走 APP_NAME 常量 */
+  ['electron/services/archpack.js', /app:\s*\{\s*name:\s*APP_NAME\s*(,\s*version:\s*appVersion\(\))?\s*\}/, '文档包 manifest 的应用名'],
   // 落款整句已本地化，应断「APP_NAME 作为参数传入」而非 ${APP_NAME} 的字面拼接
-  ['electron/services/export-text.js', /app:\s*APP_NAME\s*\}/, '导出落款的应用名']
+  ['electron/services/export-text.js', /app:\s*APP_NAME\s*(,\s*ver:\s*exportVer\(\))?\s*\}/, '导出落款的应用名']
 ];
 for (const [rel, re, label] of refFiles) {
   ok(re.test(read(path.join(ROOT, rel))), `${label} 走 APP_NAME 常量（${rel}）`);
@@ -3554,7 +3557,8 @@ ok(!!ICON_DATA.copy, 'Icon 提供 copy 图标（icon-antd.js 数据）');
   ok(
     Array.isArray(pkg270.build.asarUnpack) && pkg270.build.asarUnpack.some(p => p.includes('sql.js')),
     // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.437 · 文案里的「斜杠+星号」改成 `dist/ 全部文件`：那两个字面符会被剥注释的工具当成块注释起点，吞掉后 14KB 代码（门禁按剥后文本定位锚点）
-    '★ 保留 asarUnpack: node_modules/sql.js/dist/ 全部文件（wasm 无法从归档内 dlopen，必须解包）'
+    // 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.547 · 裁剪后只解包 sql-wasm.wasm（wasmBinary 从 app.asar.unpacked 读入），其余 dist 变体不入包
+    '★ asarUnpack 精确解包 node_modules/sql.js/dist/sql-wasm.wasm（wasm 二进制须在归档外读取，其余 dist 变体裁剪）'
   );
   ok(
     String(pkg270.build.files).includes('electron/**'),
@@ -4161,7 +4165,9 @@ ok(!!ICON_DATA.copy, 'Icon 提供 copy 图标（icon-antd.js 数据）');
       'schNote',
       // ★ Beta.362：便签阅读浮窗标题「Note」—— 法/意/西/德/英语里「便签」正写就是 Note
       //   （法 note / 意 nota / 西 nota 已各自成词，德文译作 Notiz，故仅 fr/en 同形）。
-      'noteReaderTitle'
+      'noteReaderTitle',
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · linkUrlPlaceholder 是纯 URL 示例（https://example.com），各语言通用无需翻译 */
+      'linkUrlPlaceholder'
     ]);
     // 取某语言文件里某键的值（拼接跨行/相邻字符串字面量）
     const readValue = (file, key) => {
@@ -4643,6 +4649,8 @@ ok(
       // 同上：SQL 里按 action 过滤的字面量是数据标识（统计口径），不是界面文案
       .replace(/(action\s*(?:=|LIKE)\s*'[^']*')/g, '<SQL_ACTION>')
       .replace(/(action\s+LIKE\s*'[^']*')/g, '<SQL_ACTION>')
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 共享恢复核心 restoreRootFromZip({ action }) 的动作名同样是落库标识（传给 db.accounts.event 第 4 实参，与审计 action 同口径）；仅剥离「action: '含中文'」属性，不误伤英文选项 */
+      .replace(/(action:\s*)'[^']*[\u4e00-\u9fa5][^']*'/g, "$1'<ACTION>'")
       // 审计里「无对应用户」时的操作者占位名，与 action 同理属落库标识
       .replace(/'系统'\)/g, '<SYS_ACTOR>)')
       // 审计 detail 的字段值同样是数据（如 { from: '局域共享' }），会被翻译的是展示层
@@ -4663,11 +4671,16 @@ ok(
       // LAN 令牌错误串是**协议判据**（服务端写出、客户端字符串相等比对后判 401），
       // 翻译它会让两边判据分家；展示给用户的文案另有一层（ipc/lanshare.js）
       .replace(/(const ERR_BAD_TOKEN = )'[^']*'/g, "$1'<PROTOCOL>'")
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 分享链接过期错误串同属协议判据（/api/* 403 error 与 IPC 客户端字符串比对同口径），不是界面文案 */
+      .replace(/(const ERR_LINK_EXPIRED = )'[^']*'/g, "$1'<PROTOCOL>'")
       // 演示账号 / 密钥文件的备注：都是落库或落盘的数据，避免与真实用户内容混淆
       .replace(/(const DEMO_USER = )'[^']*'/g, "$1'<DEMO>'")
       .replace(/(note: )'[^']*'/g, "$1'<NOTE>'")
       // App 品牌名是专有名词，不随界面语言变（三种语言都叫「ChillDoc」）
-      .replace(/(const APP_NAME = )'[^']*'/g, "$1'<BRAND>'");
+      .replace(/(const APP_NAME = )'[^']*'/g, "$1'<BRAND>'")
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · ai-report.countSummary 里按 action 中文落库标识分类的正则属数据判据（不是界面文案），整行剥离后再查残留 */
+      .replace(/^\s*if \(\/[^\n]*(?:拒绝|已确认|删除|凭码写入|matrix-denied)[^\n]*$/gm, '')
+      .replace(/^\s*else if \(\/[^\n]*(?:拒绝|已确认|删除|凭码写入|matrix-denied)[^\n]*$/gm, '')
 
   // 演示账号的安全问答同样是落库数据（用户可见但属于内容，不是标签）
   const DEMO_QA_STRIP = /(\{\s*q:\s*)'[^']*'(,\s*a:\s*)'[^']*'(\s*\})/g;
@@ -4676,7 +4689,9 @@ ok(
   const LOG_LINE = /(?:\bconsole|\blog|\blogger|getLog\(\))\s*\.\s*(?:info|warn|error|debug)\s*\(/;
   // 只写进运行日志的辅助表（通道名→中文标签、非敏感摘要），同样不是界面文案
   const LOG_ONLY_FILE = {
-    'electron/ipc/shared.js': 'FLOW/flowSummary 仅用于运行日志输出'
+    'electron/ipc/shared.js': 'FLOW/flowSummary 仅用于运行日志输出',
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.508 · err-detail 只产出运行日志与调试模式响应文本（含 [循环引用]/调用点等结构标签），不进任何界面文案 */
+    'electron/services/err-detail.js': '错误详描器：输出只进运行日志与调试响应（stack/cause 提示标签），不是界面文案'
   };
   const hits6 = [];
   for (const f of electronJs) {

@@ -1,5 +1,6 @@
 /** Diccionario i18n del proceso principal · dominio menu (español). Claves como menu.zh-CN.js. */
 module.exports = {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 索引追溯：menu 域新增 exportStdTitle / migrateExportTitle / migratePickTitle（标准 Markdown 导出与迁移向导对话框标题） */
   copySel: 'Copiar "{text}"',
   noCopy: 'Nada que copiar',
   copyImage: 'Copiar imagen',
@@ -34,5 +35,11 @@ module.exports = {
   pdfFilter: 'Documento PDF',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   txtFilter: 'Texto plano',
-  imgFileName: 'DocumentImage_{date}'
+  imgFileName: 'DocumentImage_{date}',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出（12 语同步） */
+  exportStdTitle: 'Exportar Markdown estándar',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导保存对话框标题（12 语同步） */
+  migrateExportTitle: 'Exportar paquete de migración',
+  migratePickTitle: 'Elegir paquete de migración',
 };

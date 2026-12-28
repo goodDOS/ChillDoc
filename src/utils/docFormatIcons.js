@@ -13,8 +13,10 @@
  */
 // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.441 · 格式→图形单一来源：两处调用点原先各写一枚白纸，此处一次定义、双方 import
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · txt 纯文本格式加入图标单一来源（file-text = 无标记纯文本） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · stdmd（标准 Markdown）加入单一来源：同为 Markdown 文档格式，沿用 file-markdown */
 export const DOC_FORMAT_ICON = {
   md: 'file-markdown',
   txt: 'file-text',
-  pdf: 'file-pdf'
+  pdf: 'file-pdf',
+  stdmd: 'file-markdown'
 };

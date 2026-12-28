@@ -1,5 +1,6 @@
 /** Software Guide page (formal documentation style) */
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：局域共享说明补「浏览器读取」口径（默认说明页，可开启分享链接在浏览器查看） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.426 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4std）· Beta.498 · 索引追溯：改名 Software Guide → Help + 修正 pwAiCodeBody 功能错误等文案纰漏，键密集由本行索引承载。 */
   title: 'Help',
@@ -55,7 +56,7 @@ export default {
   f8Body:
     'Devices on the same network segment that install this software and open LAN Sharing will discover the sharing source automatically (a beacon is broadcast every 5 seconds; no address needs to be shared manually; if the peer does not appear in the list, click "Rediscover" to refresh manually). Shared content is read-only and supports search and in-page find. Drafts, templates and the recycle bin are never shared.',
   f8Limit:
-    'Limitation: sharing is read-only and peers cannot modify your data. Peers are not allowed to copy documents by default; enable "Allow copy to this device" under My Sharing to permit it. The sharing service has no web interface — opening the address in a browser only shows an information page.',
+    'Limitation: sharing is read-only and peers cannot modify your data. Peers are not allowed to copy documents by default; enable "Allow copy to this device" under My Sharing to permit it. By default the sharing service has no web interface — opening the address in a browser only shows an information page; after enabling "Allow browser reading by others" under My Sharing, the generated share link lets others read shared documents in a browser.',
   f9Title: 'Single-file migration',
   f9Body:
     'Export documents as a .chilldocpack file (ZIP with manifest, checksums and signature) containing body, images, fields, tags, regions and categories. Import matches duplicates by title, region and category, with skip, merge, create-new and no-dedup strategies.',

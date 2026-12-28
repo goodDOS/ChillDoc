@@ -1,25 +1,29 @@
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 索引追溯：MCP 浮窗长任务进度 7 键（mcpTaskProgress 系列）；繁体由同步脚本重算 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：删除死键 mcpConfirmDenied（全仓零引用） */
 /** 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.448 · 工具域（tools）12 语，新建 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 索引追溯：静态站源改版（删旧网站导出/皮肤/预览窗/目录编辑器死键，更名 siteSourceTitle/siteSourceDesc，新增预览与弹窗键；值由脚本写入，不逐条标注） */
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：新增静态站源差异摘要 + Gridea 附加菜单文案 3 键；值逐语写入，繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.539 · 索引追溯：新增目标编辑器声明 4 键（targetEditor/targetSveltia/targetGridea/targetHint）；值由脚本写入，不逐条标注 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 索引追溯：静态站源改版（删旧网站导出/皮肤/预览窗/目录编辑器死键，更名 siteSourceTitle/siteSourceDesc，新增预览与弹窗键；值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.534 · 索引追溯：删除 applySkin（套用程序皮肤开关取消，重复项：主题下拉已表意） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.529 · 索引追溯：文档选择浮层与树搜索新增 3 键 exportScopeAll/docSearchPlaceholder/docSearchEmpty（值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 索引追溯：网站导出编辑器（方案门/返回方案列表/实时预览提示）新增 6 键 seGateDesc/planOpen/newPlan/newPlanDesc/backToPlans/previewHint（值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 索引追溯：导出形态（对接外部静态网站编辑器）新增 6 键（值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.518 · 索引追溯：站点预览独立窗口 + 工具卡片「未保存/已保存」标识新增 11 键（值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 索引追溯：工具浮层/工具补完/网站导出新增键（值由脚本写入，不逐条标注） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.515 · 索引追溯：工具浮窗化新增 floatOpen/floatOpened/floatHint/siteConfigTitle 四键（值由脚本写入，不逐条标注） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.483 · 索引追溯：浮窗标题 mcpFloatTitle 改「MCP连接器」，由本行索引承载。 */
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.480 · 批量补 12 语「MCP 浮窗刷新/跟随」五条文案（mcpLoading/mcpReloadedLog/mcpFollowOn/mcpFollowOff/mcpFloatFoot）；值由脚本按语言逐条写入，追溯由本索引承载，不逐条标注。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.480 · 批量补「MCP 浮窗刷新/跟随」五条文案（mcpLoading/mcpReloadedLog/mcpFollowOn/mcpFollowOff/mcpFloatFoot）：值由脚本按语言逐条写入，追溯由本索引行承载，不逐条标注。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.454 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.456 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
-  pageDesc: 'Централизованное управление расширениями: интерфейс доступа ИИ и экспорт документов.',
+  pageDesc: 'Централизованное управление расширениями: локальный интерфейс MCP и источник статического сайта; нажмите на карточку, чтобы открыть его в диалоге.',
   mcpTitle: 'Локальный интерфейс (MCP)',
-  siteExportTitle: 'Экспорт сайта',
-  siteExportDesc: 'Экспортируйте структуру документов в полноценный статический сайт по лучшим веб-стандартам с опциональной темой.',
   scopeLabel: 'Область экспорта',
-  scopeAll: 'Вся библиотека',
-  scopeIds: 'Выбранные документы',
-  scopeOne: 'Один документ',
   pickDocs: 'Выберите документы для экспорта',
   noDocs: 'Нет документов для экспорта',
-  skinLabel: 'Оформление и цвета',
-  applySkin: 'Применить тему приложения',
-  themeLabel: 'Тема сайта',
-  themeCurrent: 'Следовать текущему приложению',
   siteSettings: 'Информация о сайте',
   siteTitle: 'Заголовок сайта',
   siteDesc: 'Описание сайта',
@@ -28,15 +32,6 @@ export default {
   withCats: 'Группировать навигацию по категориям',
   showMeta: 'Показывать метаданные',
   perPage: 'Записей на страницу',
-  seoStats: 'SEO и статистика',
-  favicon: 'Иконка сайта (URL)',
-  domain: 'Домен сайта (canonical)',
-  analytics: 'Скрипт аналитики (необязательно)',
-  customHead: 'Свой код head',
-  typography: 'Акцент и шрифты',
-  accent: 'Акцентный цвет',
-  fontBody: 'Шрифт текста',
-  fontHeading: 'Шрифт заголовков',
   plans: 'Планы экспорта',
   savePlan: 'Сохранить план',
   loadPlan: 'Загрузить план',
@@ -45,20 +40,19 @@ export default {
   planSaved: 'План сохранён',
   planLoaded: 'План загружен — можно продолжать редактировать',
   noPlans: 'Сохранённых планов пока нет',
-  exportBtn: 'Экспортировать сайт',
+  exportBtn: 'Экспортировать источник',
   exporting: 'Экспорт…',
-  exportDone: 'Сайт экспортирован в: {dir}',
+  exportDone: 'Источник экспортирован в: {dir}',
   chooseDir: 'Выбрать место сохранения',
   exportFail: 'Ошибка экспорта',
   siteSkip: 'Перейти к содержимому',
   siteUncategorized: 'Без категории',
   siteFooter: 'Создано ChillDoc',
-  standardNote: 'По лучшим веб-стандартам: семантический HTML, SEO-мета, отложенная загрузка изображений с размерами, встроенный критический CSS, адаптивная вёрстка.',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 网站导出交接提示词文案
-  promptTitle: 'Промпт главных настроек',
-  promptDesc: 'Сформировать промпт передачи из всех текущих настроек, чтобы MCP/AI экспортировал сайт по тому же стандарту, сохраняя согласованность человека и машины для последующих правок.',
+  promptTitle: 'Промпт передачи источника статического сайта',
+  promptDesc: 'Формирует промпт передачи из текущих настроек и списка документов, чтобы ИИ или генератор статических сайтов собрал сайт из источника; ChillDoc не рендерит страницы.',
   promptGen: 'Создать промпт',
-  promptGenDone: 'Промпт создан; скопируйте для MCP',
+  promptGenDone: 'Промпт создан; скопируйте для ИИ',
   promptCopy: 'Копировать',
   promptSave: 'Сохранить как .md',
   promptCopied: 'Промпт скопирован',
@@ -89,7 +83,6 @@ export default {
   mcpConfirmNeed: 'Без подтверждения ничего не будет удалено.',
   mcpConfirmOk: 'Разрешить удаление',
   mcpConfirmDeny: 'Отклонить',
-  mcpConfirmDenied: 'Отклонено; ничего не удалено',
   mcpConfirmLog: 'Подтверждено: запрос MCP {tool} разрешён',
   mcpConfirmDenyLog: 'Отклонено: запрос MCP {tool} заблокирован',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 确认框：对象已消失 + 七类实体名 */
@@ -118,14 +111,11 @@ export default {
   selectedCount: 'Выбрано: {n}',
   docTreeTitle: 'Дерево документов',
   untitled: 'Без названия',
-  backToTools: '返回工具页',
-  cardConfigure: '配置',
   cardMcpDesc: 'MCP 接口，供 AI 客户端接入调用软件能力。',
   cardMcpTitle: 'MCP 本地接口',
   cardPlansNone: '暂无方案',
   cardPlansReady: '方案就绪',
   cardStatusLoading: '加载中…',
-  detailTitle: '详情',
   navCategory: '按分类',
   navFlat: '平铺',
   navMode: '导航模式',
@@ -135,4 +125,57 @@ export default {
   tagArchive: '标签归档',
   treeCollapse: '折叠',
   treeExpand: '展开',
+  siteConfigTitle: 'Настройки экспорта',
+  confirmDiscard: 'Есть несохранённые изменения. Отменить их и закрыть?',
+  cardUnsaved: 'Не сохранено',
+  cardSaved: 'Сохранено',
+  exportingProgress: 'Экспорт {done}/{total} файлов',
+  exportCancelling: 'Отмена…',
+  exportCancelled: 'Экспорт отменён',
+  exportResultTitle: 'Результат экспорта',
+  exportResultSummary: 'Экспортировано документов: {count}, файлов: {files}',
+  exportResultStamp: 'Отметка: ChillDoc v{ver} · {date}',
+
+  exportResultRemoved: 'Удалено старых файлов: {removed}',
+  openDir: 'Открыть папку экспорта',
+  openDirFailed: 'Не удалось открыть папку экспорта',
+  previewFailed: 'Не удалось создать предпросмотр источника',
+  previewGenerating: 'Создание предпросмотра…',
+  includeDrafts: 'Включить черновики и шаблоны',
+  includeDraftsHint: 'По умолчанию экспортируются только опубликованные документы; отметьте, чтобы включить черновики и шаблоны.',
+  deletePlanConfirm: 'Удалить план экспорта «{name}»?',
+  previewHint: 'Живой предпросмотр (обновляется при редактировании, на диск ничего не пишется)',
+  exportScopeAll: 'Все документы',
+  docSearchPlaceholder: 'Поиск по названию, разделу или категории',
+  docSearchEmpty: 'Нет подходящих документов',
+  siteSourceTitle: 'Источник статического сайта',
+  siteSourceDesc: 'Преобразует документы в источник контента, который статические редакторы сайтов могут править напрямую (Markdown + frontmatter); рендеринг страниц — задача профессиональных инструментов.',
+  openTool: 'Открыть инструмент',
+  cancelExport: 'Отменить экспорт',
+  noOutDir: 'Папка вывода не выбрана',
+  planLoadFail: 'Не удалось загрузить план',
+  planDeleted: 'План удалён',
+  previewSourceTitle: 'Предпросмотр источника',
+  previewSourceMeta: 'Документов: {count} · файлов: {files}',
+  previewEmpty: 'Пока нечего предпросматривать',
+  previewBinary: 'Двоичный файл (изображение), текст не отображается',
+  previewTruncated: 'Содержимое слишком длинное; показано только начало',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.539 · 索引追溯：新增目标编辑器声明 4 键（targetEditor/targetSveltia/targetGridea/targetHint）；值由脚本写入，不逐条标注 */
+  targetEditor: "Целевой редактор",
+  targetSveltia: "Sveltia / Decap CMS (универсальный источник контента)",
+  targetGridea: "Gridea Pro (клиент статического блога)",
+  targetHint: "Поддерживаются: Sveltia CMS, Decap CMS, Gridea Pro и генераторы Hugo/Astro/VitePress/Eleventy. Переключение меняет структуру экспорта и промпт передачи.",
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 静态站源差异摘要 + Gridea 附加菜单 */
+  diffSummary: 'Предпросмотр: +{added} новых · ~{changed} изменено · ={same} без изменений · -{removed} удалено',
+  grideaMenus: 'Дополнительные меню (по строке: Имя|/ссылка)',
+  grideaMenusHint: 'Только для цели Gridea Pro: доп. пункты пишутся в config/menus.json; базовая навигация (Home / Archives / Tags) сохраняется всегда.',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 索引追溯：MCP 浮窗长任务进度（进度条/完成/失败/日志）7 键；值逐语写入，繁体由同步脚本重算 */
+  mcpTaskProgress: 'Ход выполнения задачи',
+  mcpTaskChecking: 'Проверка архива: {done}/{total}',
+  mcpTaskDone: 'Готово: {tool}',
+  mcpTaskFailed: 'Ошибка: {tool}',
+  mcpTaskDoneToast: 'Длительная задача завершена: {tool}',
+  mcpTaskDoneLog: 'Длительная задача {tool} завершена',
+  mcpTaskFailedLog: 'Длительная задача {tool} завершилась с ошибкой',
 };

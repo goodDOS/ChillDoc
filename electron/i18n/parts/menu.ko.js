@@ -1,5 +1,6 @@
 /** 主进程 i18n 字典 · menu 域（한국어）。키 집합은 menu.zh-CN.js와 동일합니다. */
 module.exports = {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 索引追溯：menu 域新增 exportStdTitle / migrateExportTitle / migratePickTitle（标准 Markdown 导出与迁移向导对话框标题） */
   copySel: '「{text}」 복사',
   noCopy: '복사할 내용이 없습니다',
   copyImage: '이미지 복사',
@@ -35,5 +36,11 @@ module.exports = {
   pdfFilter: 'PDF 문서',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   txtFilter: '일반 텍스트',
-  imgFileName: '문서이미지_{date}'
+  imgFileName: '문서이미지_{date}',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出（12 语同步） */
+  exportStdTitle: '표준 Markdown 내보내기',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导保存对话框标题（12 语同步） */
+  migrateExportTitle: '이전 패키지 내보내기',
+  migratePickTitle: '이전 패키지 선택',
 };

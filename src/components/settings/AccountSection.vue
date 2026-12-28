@@ -30,6 +30,21 @@
         <span>{{ t('settings.acctMacLocal') }}</span
         ><code class="mono">{{ store.mac }}</code>
       </div>
+      <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 账户级可选「登录绑定本机」开关：开=换机登录被 MAC 校验拦住；关=换机只凭密码可登录。切换前验当前密码 -->
+      <div class="kv-row mac-bind-row">
+        <span>
+          {{ t('settings.macBindTitle') }}
+          <em class="badge" :class="store.user && store.user.macBound === false ? 'warn' : 'ok'">
+            {{ store.user && store.user.macBound === false ? t('settings.macBindOff') : t('settings.macBindOn') }}
+          </em>
+        </span>
+        <span class="mac-bind-ctl">
+          <button class="btn btn-sm" :disabled="macBindBusy || !store.user" @click="askToggleMacBind">
+            {{ store.user && store.user.macBound === false ? t('settings.macBindEnable') : t('settings.macBindDisable') }}
+          </button>
+        </span>
+      </div>
+      <p class="dim" style="margin-top: 4px">{{ t('settings.macBindDesc') }}</p>
       <div class="kv-row" v-if="macHistory && macHistory.history.length">
         <span>{{ t('settings.macHistoryTitle') }}</span>
         <code class="dim">{{ macHistory.history.map(x => x.mac).join('、') }}</code>
@@ -72,6 +87,16 @@
     <p class="dim" style="margin-top: 6px">{{ t('settings.acctSwitchTip') }}</p>
     <!-- ★ 修改密码 / 安全问答已拆到 AccountSecuritySection.vue（账户页板块③）。
          本卡只留「账户与设备绑定」信息 —— 一张卡一个 h3，不再叠三段标题。 -->
+
+    <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 切换绑定开关前弹「验证当前密码」；通过后调 users:setMacBound -->
+    <VerifyPassModal
+      v-if="macBindConfirm"
+      :title="t('settings.macBindVerifyTitle')"
+      :desc="t('settings.macBindVerifyDesc')"
+      ref="verifyRef"
+      @confirmed="submitMacBind"
+      @close="closeMacBindConfirm"
+    />
   </div>
 </template>
 
@@ -81,6 +106,9 @@ import { store } from '../../store';
 import { A } from '../../api';
 import { withTz } from '../../utils/timefmt';
 import { t } from '../../i18n';
+import { toastOk, errText } from '../../feedback';
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 引入密码验证弹窗（切换「登录绑定本机」前验当前密码） */
+import VerifyPassModal from './VerifyPassModal.vue';
 
 /* 本机账户列表（来自索引库 accounts:list）。
  * ★ 一账户一库后，业务库里没有「用户表」 ★
@@ -107,6 +135,54 @@ async function loadMacHistory() {
   }
 }
 
+/* ---------- 账户级「登录绑定本机」开关（Beta.543） ----------
+ * 状态来自 store.user.macBound（boot 载荷 / 登录载荷带入，与主进程 accounts.mac_bound 单一来源）。
+ * 切换必须验当前密码（验不过不翻开关），成功后就地更新 store.user.macBound 与 toast。 */
+const macBindBusy = ref(false);
+const macBindConfirm = ref(false);
+const verifyRef = ref(null);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 复审修正：点击时即锁定本次意图（开启/关闭），提交时不再据当前状态反推，避免弹窗期间状态变化把开关翻反 */
+const pendingMacBind = ref(null);
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 点开关先弹验证密码框 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 复审修正：点开关时记录目标状态（当前关→true 开；当前开→false 关） */
+function askToggleMacBind() {
+  if (macBindBusy.value || !store.user) return;
+  pendingMacBind.value = store.user.macBound === false;
+  macBindConfirm.value = true;
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 关闭/取消验密弹窗时清空待定意图 */
+function closeMacBindConfirm() {
+  macBindConfirm.value = false;
+  macBindBusy.value = false;
+  pendingMacBind.value = null;
+  verifyRef.value && verifyRef.value.reset && verifyRef.value.reset();
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 验密后调 users:setMacBound 并刷新 store.user.macBound */
+async function submitMacBind(password) {
+  if (macBindBusy.value) return;
+  macBindBusy.value = true;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 复审修正：用点击时锁定的意图，不再按当前状态反推 */
+  const want = pendingMacBind.value !== null ? pendingMacBind.value : !!(store.user && store.user.macBound === false);
+  try {
+    const r = await A.setMacBound({ macBound: want, password });
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 复审修正：开启绑定已把 MAC 改绑到当前设备，就地刷新 store.user.mac 让页面显示的绑定地址同步 */
+    if (store.user) {
+      store.user.macBound = !!(r && r.macBound);
+      if (r && r.mac) store.user.mac = r.mac;
+    }
+    macBindConfirm.value = false;
+    pendingMacBind.value = null;
+    toastOk(want ? t('settings.macBindEnabledToast') : t('settings.macBindDisabledToast'));
+  } catch (e) {
+    if (verifyRef.value) verifyRef.value.setError(errText(e));
+  } finally {
+    macBindBusy.value = false;
+  }
+}
+
 onMounted(loadMacHistory);
 </script>
 
@@ -119,5 +195,20 @@ tr.cur td {
    这里只补表格单元格里的间距 —— 表格不是 .uinfo 容器，需要各自的 margin。 */
 .tbl .seq-no {
   margin-left: 4px;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 绑定开关行：首列标签栏去掉定宽（共用 .kv-row 会限宽），按钮推到行尾 */
+.mac-bind-row {
+  align-items: center;
+  justify-content: space-between;
+}
+.mac-bind-row > span:first-child {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mac-bind-ctl {
+  margin-left: auto;
 }
 </style>

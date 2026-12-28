@@ -51,6 +51,9 @@ section('1. 工具面补全：删改前能看见 ID，点击前能枚举按钮')
   const expected = ['list_trash', 'list_versions', 'list_notes', 'list_reminders', 'ui_controls'];
   for (const n of expected) ok(TOOL_MAP.has(n), `${n} 已登记`);
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 新增 get_theme_tokens（只读），工具 35 → 36。 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 删除 export_site 与 get_theme_tokens，工具 36 → 34 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 新增只读长任务 check_archive，工具总数 34 → 35（13 读 + 22 写） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 新增只读长任务 export_library，工具总数 35 → 36（14 读 + 22 写） */
   ok(TOOLS.length === 36, `工具总数 36（实得 ${TOOLS.length}）`);
 
   /* 只读工具不得进 ALLOWED（否则会被要求凭码，且语义上变成「写」） */
@@ -187,6 +190,11 @@ section('3. runUiAct：普通模式只认 data-mcp-id，ref 仅全权');
 /* ================= 4. 主进程：全权开关决定 any；错误映射可读 ================= */
 section('4. 主进程：AI 全权身份 → any=true；ref 在普通模式被挡');
 {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 权限矩阵默认最严（写关）：
+   *   本段验的是全权身份下的 any=true / ref 点击，临时放开矩阵写（矩阵默认最严由 beta548 契约单独验） */
+  const ap453 = require(path.join(ROOT, 'electron/services/ai-permission.js'));
+  const origDecide453 = ap453.decide;
+  ap453.decide = () => ({ allow: true, confirm: false, reason: 'ok', kind: 'write' });
   const realSend = uiBridge.send;
   const realAudit = db.safeAudit;
   const seen = [];
@@ -222,6 +230,7 @@ section('4. 主进程：AI 全权身份 → any=true；ref 在普通模式被挡
     ok(/全权/.test(msg), '★ 普通模式 ref 点击给出可读拒绝（含「全权」）');
     ok(seen.length === sentBefore, '★ 被挡在发往渲染层之前（渲染层根本没收到这条）');
   } finally {
+    ap453.decide = origDecide453;
     uiBridge.send = realSend;
     db.safeAudit = realAudit;
     setFullIdentity(false);

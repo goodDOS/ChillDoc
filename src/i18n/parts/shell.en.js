@@ -1,5 +1,6 @@
 /** App shell: boot screen / sidebar / title bar / global banners */
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 索引追溯：标签栏「已保存」标识新增 tabSaved 一键（值由脚本写入，不逐条标注） */
   bootLoading: 'Loading database…',
   bootUnlocking: 'Database is encrypted. Preparing to unlock…',
   dbUnavailable: 'Database unavailable',
@@ -106,6 +107,7 @@ export default {
   tabCloseRight: 'Close tabs to the right',
   tabCloseManyConfirm: '{n} tab(s) have unsaved changes. Close them all?',
   tabDirty: 'Unsaved',
+  tabSaved: 'Saved',
   navHistory: 'History',
   historyTitle: 'History',
   historyEmpty: 'No history yet',

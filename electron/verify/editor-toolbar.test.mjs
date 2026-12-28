@@ -9,7 +9,7 @@
  * 覆盖：
  *   [1] 页内查找按钮已从工具栏移除（查看态页头入口仍在）
  *   [2] 行内代码按钮已移除（Code 标记保留在 schema，存量内容照常渲染）
- *   [3] 禁止插入链接：StarterKit link:false，且无任何链接命令/浮层/图标残留
+ *   [3] 链接：Beta.545 恢复（link 配置对象 + http/https/mailto 白名单 + 编辑态不跳转）
  *   [4] emoji 位于插入图片之前
  *   [5] 分组顺序符合主流文字工具（撤销 → 字号/行内 → 字色高亮 → 段落 → 插入 → 清除）
  *   [6] 颜色/高亮图标为 WPS/Office 样式（FontColorsOutlined + 荧光笔）
@@ -52,7 +52,13 @@ const icons = read('scripts/gen-icons.mjs');
    顺序断言只在这段里比，避免与查看态页头（也有查找/保存等按钮）串味。
    不能按 </div> 配对截取：下拉的 #extra 插槽里也有 div，第一个 </div>
    会把工具栏拦腰截断（Beta.325 实测踩过）。 */
-const tbStart = tpl.indexOf('<div class="editor-toolbar">');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏改数据驱动：顺序/图标/文案 key/命令在 script 的 tbItems（单一来源），下面顺序断言改对 tbItems，模板断言只查结构 */
+const tbBlock = (() => {
+  const a = postView.indexOf('const tbItems = [');
+  const b = postView.indexOf('function tbItemDisabled', a);
+  return a > 0 && b > a ? postView.slice(a, b) : '';
+})();
+const tbStart = tpl.indexOf('<div class="editor-toolbar"');
 const toolbar = tpl.slice(tbStart, tpl.indexOf('<EditorContent'));
 
 console.log('[1] 页内查找按钮：工具栏已移除，查看态入口保留');
@@ -69,49 +75,56 @@ console.log('[2] 行内代码按钮：已移除，Code 标记保留在 schema');
   ok(!/isOn\('code'\)/.test(toolbar), '工具栏无行内代码按下态');
   ok(!/TB\.code\b/.test(toolbar), '工具栏无行内代码命令');
   ok(!/^\s*code:/.test(codeOnly), 'TB 对象无 code 命令');
-  ok(!/name="code"/.test(tpl), '模板无 code 图标引用');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · code 图标改表「源码视图」模式切换按钮（一形一义：行内代码按钮仍不存在）；改断言不再用 name="code" 泛匹配 */
+  ok(!/isOn\('code'\)/.test(toolbar) && !/tbCode\b/.test(tpl), '模板/工具栏无行内代码按钮（code 图标仅用于源码视图切换）');
   // StarterKit 的 Code 标记不摘：存量正文的行内代码要照常渲染（清除格式可去标记）
   ok(!/code:\s*false/.test(codeOnly), 'StarterKit 未摘 Code 标记（存量内容兼容）');
   ok(/toggleCodeBlock\(/.test(codeOnly), '代码块按钮保留（块级代码不受影响）');
 }
 
-console.log('[3] 禁止插入链接：schema 层根除 + 零残留');
+console.log('[3] 链接：Beta.545 恢复（白名单 http/https/mailto，编辑态不点击跳转）');
 {
-  ok(/StarterKit\.configure\(\{\s*link:\s*false/.test(codeOnly), 'StarterKit 显式 link:false（扩展不注册）');
-  ok(!/setLink\(/.test(codeOnly), '无 setLink 调用');
-  ok(!/unsetLink\(/.test(codeOnly), '无 unsetLink 调用');
-  ok(!/isOn\('link'\)/.test(tpl), '模板无 link 按下态');
-  ok(!/onLinkBtn|applyLink|linkPop|linkUrl/.test(codeOnly), '链接按钮/浮层状态与函数整段移除');
-  ok(!/tb-link-pop|tb-link-input/.test(postView), '链接浮层样式已删');
-  ok(!/computeFixedPosition/.test(codeOnly), '随浮层移除的定位 import 已清（本文件不再自算弹层坐标）');
-  // 图标也不留死数据
-  ok(!/^\s*link:/m.test(icons) && !/^\s*unlink:/m.test(icons), 'link/unlink 图标已从生成清单下架');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 发展方案第 1 阶段任务 1.1 恢复外链：本段契约随需求翻转 —— 不再断言 link:false，改锁「白名单 + 入口 + 图标回补」，并保留原有的定位 import 清理断言 */
+  ok(!/link:\s*false/.test(codeOnly), 'StarterKit 不再 link:false（Beta.325 的禁链接已按第 1 阶段方案撤销）');
+  ok(/StarterKit\.configure\(\{\s*link:\s*\{/.test(codeOnly), 'link 以配置对象启用（不是删配置）');
+  ok(/openOnClick:\s*false/.test(codeOnly), '编辑态点击链接不跳转（openOnClick:false）');
+  ok(/protocols:\s*\[[^\]]*'http'[^\]]*'https'[^\]]*'mailto'[^\]]*\]/.test(codeOnly), 'protocols 白名单含 http/https/mailto');
+  ok(/isAllowedUri/.test(codeOnly), 'isAllowedUri 只放行 http/https/mailto（逐次校验）');
+  ok(/setLink\(/.test(codeOnly) && /unsetLink\(/.test(codeOnly), '链接弹窗有 setLink / unsetLink 入口');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 链接项改由 tbItems 描述（图标 link + 命令 openLinkDlg），按钮由统一 v-for 模板渲染 */
+  ok(/id: 'link'/.test(tbBlock) && /icon: 'link'/.test(tbBlock) && /openLinkDlg\(\)/.test(tbBlock), '工具栏有链接按钮（tbItems link 项 + openLinkDlg 命令）');
+  ok(!/computeFixedPosition/.test(codeOnly), '本文件不再自算弹层坐标（链接弹窗走共享 Modal）');
+  // 图标回补：一形一义
+  ok(/^\s*link:\s*\['lucide',\s*'link'\],?/m.test(icons), '图标库登记 link（lucide link 链环本义）');
   const iconData = (await import(path.join(ROOT, 'src/components/icon-antd.js'))).ICONS;
-  ok(!iconData.link && !iconData.unlink, '产物 icon-antd.js 无 link/unlink');
+  ok(!!iconData.link, '产物 icon-antd.js 含 link 图标');
 }
 
 console.log('[4] emoji 在插入图片之前');
 {
-  const emojiPos = toolbar.indexOf('<EmojiPicker');
-  const imgPos = toolbar.indexOf('name="image"');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 顺序改查 tbItems（emoji/id 与 image/id 的声明次序），模板只查 EmojiPicker 仍在统一循环里 */
+  const emojiPos = tbBlock.indexOf("id: 'emoji'");
+  const imgPos = tbBlock.indexOf("id: 'image'");
   ok(emojiPos > 0 && imgPos > 0, '工具栏同时含 emoji 与图片按钮');
   ok(emojiPos < imgPos, `emoji 位于图片之前（emoji@${emojiPos} < image@${imgPos}）`);
+  ok(/<EmojiPicker/.test(toolbar), '模板渲染 EmojiPicker（v-for 的 emoji 分支）');
 }
 
 console.log('[5] 分组顺序符合主流文字工具（Beta.404：样式收敛后的精简工具栏）');
 {
   /* ★ Beta.404：字号/字色高亮/对齐三组随样式收敛移除，工具栏只剩
    *   撤销/重做 → 行内格式 → 段落块级 → 插入 → 清除格式。锚点与竖线同步改写。 */
-  const at = s => toolbar.indexOf(s);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 顺序锚点改对 tbItems（数据驱动后的唯一来源），八项语义与 Beta.404 口径一致 */
+  const at = s => tbBlock.indexOf(s);
   const order = [
-    ['撤销', at('TB.undo')],
-    ['行内-粗', at('TB.bold')],
-    ['行内-删除线', at('TB.strike')],
-    ['段落-H1', at('TB.h1')],
-    ['段落-列表', at('TB.ul')],
-    ['插入-emoji', at('<EmojiPicker')],
-    ['插入-图片', at('name="image"')],
-    ['清除格式', at('TB.clearFormat')]
+    ['撤销', at('run: () => TB.undo()')],
+    ['行内-粗', at('run: () => TB.bold()')],
+    ['行内-删除线', at('run: () => TB.strike()')],
+    ['段落-H1', at('run: () => TB.h1()')],
+    ['段落-列表', at('run: () => TB.ul()')],
+    ['插入-emoji', at("id: 'emoji'")],
+    ['插入-图片', at('run: () => insertImage()')],
+    ['清除格式', at('run: () => TB.clearFormat()')]
   ];
   const allFound = order.every(([, pos]) => pos > 0);
   ok(allFound, `八个锚点全部找到（${order.map(([n, p]) => `${n}:${p}`).join(' ')}）`);
@@ -123,8 +136,10 @@ console.log('[5] 分组顺序符合主流文字工具（Beta.404：样式收敛�
     ok(!toolbar.includes(needle), `★ 工具栏已无「${name}」入口`);
   }
   // 分组竖线数量 = 组数 - 1（撤销 │ 行内 │ 段落 │ 插入 │ 清除 = 4 条）
-  const seps = (toolbar.match(/class="tb-sep"/g) || []).length;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 分隔线改由 tbItems 的 sep 项声明（模板统一渲染 .tb-sep），数量仍为 4 */
+  const seps = (tbBlock.match(/sep: true/g) || []).length;
   ok(seps === 4, `分组竖线 4 条（实际 ${seps}）`);
+  ok(/class="tb-sep"/.test(toolbar), '模板渲染 .tb-sep（v-for 的 sep 分支）');
 }
 
 console.log('[6] 颜色/高亮图标：A+色块 / A 嵌色块（用户指定口径）');
@@ -191,10 +206,11 @@ console.log('[6b] 取色器必须阻止 mousedown 默认行为（否则改颜色
     !/class="cp-popup"[^>]*@mousedown\.prevent/.test(colorPicker),
     '★ 弹层容器不得整体 prevent（HEX 输入框需要能聚焦）'
   );
-  /* 与工具栏其余按钮口径一致：凡是改选区的命令按钮，都必须 prevent */
-  const tbBtns = (postView.match(/class="tb-btn"/g) || []).length;
-  const tbPrevent = (postView.match(/@mousedown\.prevent/g) || []).length;
-  ok(tbPrevent >= tbBtns, `★ 每个工具栏按钮都有 @mousedown.prevent（按钮 ${tbBtns} / prevent ${tbPrevent}）`);
+  /* 与工具栏其余按钮口径一致：凡是改选区的命令按钮，都必须 prevent
+   * 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 数据驱动后全站只有一个格式按钮模板与一个浮层菜单项模板：
+   *   改为断言「模板按钮与浮层项都带 @mousedown.prevent」（计数比较对多实例模板节点无意义） */
+  ok(/class="tb-btn"[\s\S]{0,900}@mousedown\.prevent/.test(toolbar), '★ 数据驱动格式按钮带 @mousedown.prevent（点击不丢选区）');
+  ok(/class="tb-more-item"[\s\S]{0,500}@mousedown\.prevent/.test(toolbar), '★ 折叠浮层菜单项也带 @mousedown.prevent（执行命令前不丢选区）');
 }
 
 console.log('[7] 字号框已移除（Beta.404：字号无 Markdown 对应）；Dropdown 通用能力保留');
@@ -217,9 +233,9 @@ console.log('[8] i18n：失效 key 全清（Beta.404：15 个样式 key 12 语�
 {
   /* Beta.404：样式收敛移除 15 个 key，加入 dead 清单逐语核对其已消失。
    * 保留 tbStrike / tbClearFormat（删除线与清除格式仍可用）。 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复：tbLink 从失效清单移出（重新启用），本轮新 key 列表改为链接 8 键，12 语逐语核对仍然生效 */
   const dead = [
     'tbCode',
-    'tbLink',
     'tbUnlink',
     'linkPlaceholder',
     'linkEmpty',
@@ -244,7 +260,20 @@ console.log('[8] i18n：失效 key 全清（Beta.404：15 个样式 key 12 语�
     'fontSizeCustom',
     'fontSizeRange'
   ];
-  const fresh = []; // 本轮无新增 key
+  const fresh = [
+    'tbLink',
+    'linkDialogTitle',
+    'linkUrlLabel',
+    'linkUrlPlaceholder',
+    'linkHint',
+    'linkInvalid',
+    'linkApply',
+    'linkRemove',
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏溢出折叠与双视图：3 键 12 语同步 */
+    'tbMore',
+    'tbRichMode',
+    'tbSourceMode'
+  ]; // Beta.545：链接 8 键 + Beta.546：折叠/双视图 3 键（12 语同步）
   /* 语言清单从 src/i18n/index.js 的 LANGS 派生（单一来源）：
    * 原先这里写死数量，每加/删一门语言就得回来改一次，且改漏了报错信息还会误导。
    * 实际存在的文件仍单独核对 —— 派生清单与磁盘文件必须对得上。 */

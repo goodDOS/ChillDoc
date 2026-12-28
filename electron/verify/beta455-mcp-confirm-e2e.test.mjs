@@ -66,6 +66,16 @@ db.saveRegion({ name: '华东', code: 'HD', color: '#3b6df0' }, uid);
 const R = db.listRegions().find(r => r.name === '华东').id;
 const code = db.resetAiCode(uid, '');
 db.setSettingSafe('api.allowAiCode', true, uid);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 本场验删除确认流程，需矩阵放行删（默认最严关；默认拒绝语义由 beta548 契约守） */
+try {
+  const ap455 = require(path.join(root, 'electron/services/ai-permission.js'));
+  db.setSettingSafe(ap455.KEY, ap455.normalize({
+    defaults: { read: true, write: true, delete: true, confirmWrite: true, confirmDelete: true },
+    regions: {}, fields: {}
+  }), uid);
+} catch (e) {
+  /* 矩阵模块缺失时由 beta548 契约报红 */
+}
 /* 编辑通道交给 MCP：工具里 writer() 走 mcp 令牌时 db 层才认可（与真实运行态一致） */
 writeChannel.handoff('mcp', 'test-455');
 

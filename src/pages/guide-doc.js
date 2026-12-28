@@ -2,7 +2,7 @@
  * 软件说明文档树（Beta.465）。
  *
  * 【全局思维：文案只有一个权威源】
- *   正文一律从既有 i18n 域派生 —— guide.*（原始说明）/ tools.*（MCP、网站导出）/
+ *   正文一律从既有 i18n 域派生 —— guide.*（原始说明）/ tools.*（MCP、静态站源）/
  *   search.*（全局搜索）。这里不写任何第二份中文，避免与字典漂移；新增/改文案
  *   只改字典，本文档自动跟着变。这一条由 Beta.465 契约静态锁定。
  *
@@ -62,7 +62,8 @@ export function buildGuideDoc(logDir) {
       rows: [
         { k: t('guide.startTitle'), v: t('guide.s1') },
         { k: t('tools.mcpTitle'), v: t('tools.cardMcpDesc') },
-        { k: t('tools.siteExportTitle'), v: t('tools.siteExportDesc') },
+        /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 入口速览：网站导出 → 静态站源（键随更名） */
+        { k: t('tools.siteSourceTitle'), v: t('tools.siteSourceDesc') },
         { k: t('search.title'), v: t('search.desc') }
       ]
     },
@@ -110,18 +111,21 @@ export function buildGuideDoc(logDir) {
     { t: 'p', text: t('guide.f8Body') },
     { t: 'callout', level: 'warn', title: 'WARN', text: t('guide.f8Limit') },
 
-    /* ---------- 网站导出 ---------- */
-    { t: 'h2', id: 'site', text: t('tools.siteExportTitle') },
-    { t: 'p', text: t('tools.siteExportDesc') },
+    /* ---------- 静态站源 ---------- */
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 「网站导出」节改为「静态站源」：输出布局改为内容源文件清单，删旧 HTML 站点产物说明 */
+    { t: 'h2', id: 'site', text: t('tools.siteSourceTitle') },
+    { t: 'p', text: t('tools.siteSourceDesc') },
     {
       t: 'code',
       lang: 'text',
       text: [
-        '# Export output (zero inline)',
-        'assets/theme.css   # theme tokens (prunable via themeKeys)',
-        'assets/site.css    # site layout',
-        'assets/site.js     # interaction script',
-        'index.html         # document content'
+        '# Static site source layout',
+        'content/posts/<slug>.md  # frontmatter + body HTML (one per doc)',
+        'content/site.json        # site settings snapshot',
+        'admin/config.yml         # Sveltia / Decap CMS config',
+        'admin/index.html         # static editor page (Sveltia CMS)',
+        'assets/media/<hash>.*    # body images extracted from data URIs',
+        'site-manifest.json       # machine-readable manifest'
       ].join('\n')
     },
     { t: 'p', text: t('tools.promptDesc') },
@@ -135,12 +139,12 @@ export function buildGuideDoc(logDir) {
     {
       t: 'code',
       lang: 'text',
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · MCP 通道示例删 get_theme_tokens / export_site（旧网站导出工具已删），只留真实支持的方法 */
       text: [
-        '# MCP local API channels',
+        '# MCP local API',
+        'initialize            # handshake',
         'tools/list            # list available tools',
-        'tools/call            # call a tool (writes need HITL confirm)',
-        'get_theme_tokens      # read theme tokens (for site export)',
-        'export_site           # export a static site'
+        'tools/call            # call a tool (writes need HITL confirm)'
       ].join('\n')
     },
     { t: 'callout', level: 'warn', title: 'WARN', text: t('guide.pwAiCodeBody') },

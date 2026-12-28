@@ -1,5 +1,7 @@
 /**
  * 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.477 · 写作工具栏改换行、取消横滚
+ * 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 口径更新：用户要求「工具溢出一行后多出的工具改为折叠小浮层菜单」，
+ *   基础工具栏由 wrap 换行改为 nowrap + overflow:hidden + 溢出折叠（immersive 胶囊内仍 wrap 兜底，见第 3 节）；横滚仍禁止。
  *
  * 【用户要求】「写作工具栏改为换行，取消横滚」。
  *
@@ -35,17 +37,18 @@ const rule = (sel) => {
   return m ? m[1] : '';
 };
 
-/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.477 · 第 1 节：基础工具栏换行断言（本轮核心，两态共用） */
-section('1. 基础工具栏：换行，不再横滚');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 第 1 节改口径：基础工具栏 = 单行 + 溢出折叠（替代 Beta.477 换行），横滚仍禁止 */
+section('1. 基础工具栏：单行 + 溢出折叠（Beta.546 取代换行），仍不横滚');
 {
   const tb = rule('.editor-toolbar');
   ok(!!tb, '★ .editor-toolbar 基础规则存在');
-  ok(/flex-wrap:\s*wrap/.test(tb), '★★ flex-wrap:wrap —— 按钮按可用宽换行（MultiRow）');
-  ok(!/flex-wrap:\s*nowrap/.test(tb), '★★ 不再 nowrap（Beta.405 单行方案已被用户撤销）');
-  ok(!/overflow-x:\s*auto/.test(tb), '★★ 不再 overflow-x:auto —— 取消横滚');
-  ok(!/scrollbar-width/.test(tb), '★ 不再声明 scrollbar-width（无横滚条可调）');
-  ok(/flex:\s*1/.test(tb) && /min-width:\s*0/.test(tb), '★ 仍可收缩（flex:1 + min-width:0），窄屏才能触发换行');
-  ok(/row-gap:\s*6px/.test(tb), '★ 换行行距 6px（4px 时两行 28px 按钮贴得过紧；列间距仍走 --tb-gap）');
+  ok(/flex-wrap:\s*nowrap/.test(tb), '★★ flex-wrap:nowrap —— 单行（溢出项收进浮层，不换行不撑高）');
+  ok(!/flex-wrap:\s*wrap/.test(tb), '★★ 基础规则不再 wrap（Beta.477 换行已被 Beta.546 折叠取代）');
+  ok(/overflow:\s*hidden/.test(tb), '★★ overflow:hidden 兜底裁剪（真正的隐藏由 PostView measureToolbar 决定）');
+  ok(!/overflow-x:\s*auto/.test(tb), '★★ 仍无 overflow-x:auto —— 不回归横滚');
+  ok(!/scrollbar-width/.test(tb), '★ 不声明 scrollbar-width（无横滚条可调）');
+  ok(/flex:\s*1/.test(tb) && /min-width:\s*0/.test(tb), '★ 仍可收缩（flex:1 + min-width:0），窄屏宽度变化触发重算折叠');
+  ok(!/row-gap/.test(tb), '★ 单行无需换行行距（row-gap 已随换行一并移除）');
 }
 
 section('2. 沉浸胶囊：回到文档流，宽度随内容、超宽换行');
@@ -101,9 +104,9 @@ section('5. 写作区：不再用固定 72px 给悬浮条让位');
 
 section('6. 被本轮撤销/改写的契约已同步');
 {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · beta405 第 2 节口径已同步为 nowrap + 溢出折叠 */
   const b405 = strip(read('electron/verify/beta405-editor-toolbar-layout.test.mjs'));
-  ok(!/窄屏横向滚动/.test(b405) || /换行/.test(b405), '★ beta405 第 2 节口径已改为换行');
-  ok(!/ok\(\/flex-wrap:\\s\*nowrap\/\.test\(toolbarRule\)/.test(b405), '★★ beta405 不再断言 nowrap');
+  ok(/溢出折叠/.test(b405) && /flex-wrap:\\s\*nowrap/.test(b405), '★ beta405 第 2 节口径已改为单行 + 溢出折叠（Beta.546）');
 
   const b432 = strip(read('electron/verify/beta432-immersive-fullscreen-writing.test.mjs'));
   ok(!/ok\(\/position:\\s\*absolute\/\.test\(bar\)/.test(b432), '★★ beta432 不再断言胶囊 absolute');

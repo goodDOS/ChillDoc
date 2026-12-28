@@ -1,5 +1,6 @@
 /** 主进程 i18n 字典 · menu 域（繁體中文）。键集合与 menu.zh-CN.js 一致。 */
 module.exports = {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 索引追溯：menu 域新增 exportStdTitle / migrateExportTitle / migratePickTitle（标准 Markdown 导出与迁移向导对话框标题） */
   copySel: '複製「{text}」',
   noCopy: '沒有可複製的內容',
   copyImage: '複製圖片',
@@ -34,5 +35,11 @@ module.exports = {
   pdfFilter: 'PDF 文檔',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   txtFilter: '純文本文檔',
-  imgFileName: '文檔圖片_{date}'
+  imgFileName: '文檔圖片_{date}',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出（12 语同步） */
+  exportStdTitle: '導出標準 Markdown',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 换机迁移向导保存对话框标题（12 语同步） */
+  migrateExportTitle: '導出遷移包',
+  migratePickTitle: '選擇遷移包',
 };

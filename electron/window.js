@@ -8,7 +8,8 @@
  * （最近浏览列表），原生 template 每次重建也会闪烁。自绘弹窗复用主界面的
  * dist/index.html 与 data-theme，皮肤/语言/列表全部天然一致。
  */
-const { BrowserWindow, nativeImage, Tray, ipcMain, app, screen } = require('electron');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 引入 shell：查看态外链（<a target=_blank>）改由系统浏览器打开 */
+const { BrowserWindow, nativeImage, Tray, ipcMain, app, screen, shell } = require('electron');
 const path = require('path');
 const { APP_NAME } = require('./services/appinfo');
 const { pathToFileURL } = require('url');
@@ -460,7 +461,16 @@ function createWindow({ isDev, isShot }) {
      与 main.js 三条 app.commandLine 开关配套，让 renderer 在后台也持续提交帧。
      ★ 举一反三 ★ 搜索窗是同类独立窗口，showSearchWindow 里同样补一处。 */
   wc.setBackgroundThrottling(false);
-  wc.setWindowOpenHandler(() => ({ action: 'deny' }));
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复：仍拒绝新开 Electron 窗口（action:'deny' 不变），只把 http/https/mailto 交给系统浏览器；其它协议仍只拒绝不打开 */
+  wc.setWindowOpenHandler(({ url }) => {
+    const target = String(url || '').trim();
+    if (/^(https?:|mailto:)/i.test(target)) {
+      shell.openExternal(target).catch(e => getLog().warn(`打开外链失败：${e && e.message}`));
+    } else if (target) {
+      getLog().warn(`已拦截非白名单外链：${target}`);
+    }
+    return { action: 'deny' };
+  });
   // 转发渲染进程 console 到主进程日志（便于诊断版本号等问题）；按真实级别写入，ERROR/WARN 才标红/标黄
   wc.on('console-message', (e, level, msg, _line, _src) => {
     const lv = ['DEBUG', 'INFO', 'WARN', 'ERROR'][level] || 'INFO';
@@ -820,6 +830,7 @@ function toggleGuideWindowMaximize() {
   return w.isMaximized();
 }
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 删除站点预览独立窗口与工具独立窗口控制器（旧「网站导出」与工具独立窗随新形态移除，工具改主窗内弹窗） */
 /* ---------- 外观广播：换肤实时同步所有窗口（Beta.348 第十六节） ----------
  * 一个进程里可能有主窗口 / 搜索窗口 / 托盘弹窗 / 说明窗四个渲染进程，各自 store 独立。
  * 用户在设置页换肤时，只有那一个窗口会走 setTheme()，其余若不同步，

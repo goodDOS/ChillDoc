@@ -8,7 +8,7 @@ const { chromium } = require('/tmp/node_modules/playwright-core');
 const path = require('path');
 
 const CHROME = '/root/.cache/ms-playwright/chromium-1208/chrome-linux64/chrome';
-const ROOT = process.argv[2] || '/workspace/ArchiveStudio';
+const ROOT = process.argv[2] || process.cwd();
 const ENTRY = path.join(ROOT, 'dist/index.html');
 
 let pass = 0,

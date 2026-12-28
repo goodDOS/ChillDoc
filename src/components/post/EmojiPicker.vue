@@ -10,7 +10,7 @@
       :aria-label="t('post.tbEmoji')"
       :disabled="disabled"
       @mousedown.prevent
-      @click="toggle"
+      @click="toggle()"
       @keydown="onTriggerKey"
     >
       <Icon name="face-smile" :size="15" />
@@ -127,11 +127,14 @@ const activeItems = computed(() => (EMOJI_GROUPS.find(g => g.key === activeKey.v
 /** 分类 key 首字母大写 → 拼 i18n key（post.emojiCatFaces 等） */
 const cap = k => k.charAt(0).toUpperCase() + k.slice(1);
 
-function toggle() {
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 支持从工具栏「更多」浮层打开：触发器被折叠隐藏时用传入的锚点元素定位（默认仍用自身触发器） */
+let fallbackAnchor = null;
+function toggle(anchor) {
   if (open.value) {
     close();
     return;
   }
+  fallbackAnchor = anchor || null;
   open.value = true;
   nextTick(positionPopup);
 }
@@ -147,8 +150,11 @@ function close() {
 }
 
 function positionPopup() {
-  if (!triggerRef.value) return;
-  const r = triggerRef.value.getBoundingClientRect();
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 触发器在折叠态不可见（rect 全 0）→ 退回浮层传入的可见锚点（更多按钮） */
+  const own = triggerRef.value && triggerRef.value.getBoundingClientRect();
+  const el = own && own.width > 0 ? triggerRef.value : fallbackAnchor || triggerRef.value;
+  if (!el) return;
+  const r = el.getBoundingClientRect();
   const h = (popupRef.value && popupRef.value.offsetHeight) || POPUP_H;
   const pos = computeFixedPosition(r, { width: POPUP_W, height: h, margin: 6 });
   posStyle.value = { top: pos.top + 'px', left: pos.left + 'px' };
@@ -193,9 +199,11 @@ onBeforeUnmount(() => {
 });
 
 /** 宿主可在插入前登记「焦点回哪里」（例如 editor.view.focus） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 暴露 toggle（更多浮层里的「表情」项经锚点打开本面板） */
 defineExpose({
   setRestoreFocus: fn => (restoreFocus = fn),
-  close
+  close,
+  toggle
 });
 </script>
 

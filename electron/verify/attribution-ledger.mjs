@@ -151,7 +151,102 @@ export const ROUND_MODEL = Object.freeze({
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.499 · 登记 499 轮写下时的型号（沉浸模式正文居中、工具栏遮挡、沉浸按钮对齐） */
   499: 'deepseek-v4.1-flash',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 登记 500 轮写下时的型号（问答缺问题归一化 + 浮窗位置记忆） */
-  500: 'hy4flash-free'
+  500: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 kimi-k3.1-pro）· Beta.501 · 登记 501 轮写下时的型号（沉浸写作区顶部滚动渐隐） */
+  501: 'kimi-k3.1-pro',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 登记 502 轮写下时的型号（自动保存/书写设置/编辑页版本选择/图标居中） */
+  502: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · 登记 503 轮写下时的型号（写作增强六项：打字机/字数/大纲/任务列表/表格/Markdown 快捷输入） */
+  503: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.504 · 登记 504 轮写下时的型号（状态栏四段常驻提示 + 自动保存后等待刷新版本） */
+  504: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.505 · 登记 505 轮写下时的型号（书写图标/设置分组/大纲悬浮卡/浮窗重置位置） */
+  505: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.506 · 登记 506 轮写下时的型号（编辑态大纲与查看态对齐：统一 OutlineMenu 悬浮卡） */
+  506: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.507 · 登记 507 轮写下时的型号（书写设置三键入白名单 + list_* 三工具返回对象形态） */
+  507: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.508 · 登记 508 轮写下时的型号（调试模式报错详尽化） */
+  508: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.509 · 登记 509 轮写下时的型号（接入身份现场日志：调试模式抓 AI 工具与模型样本） */
+  509: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.511 · 登记 511 轮写下时的型号（MCP 出参现场日志：抓 content/structuredContent 形态定位 list_fields 空返回） */
+  511: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.512 · 登记 512 轮写下时的型号（浮窗默认停靠视口钳制：修复跑出画面外） */
+  512: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.513 · 登记 513 轮写下时的型号（接入工具显示 WorkBuddy：UA 自报工具与桥接层 clientInfo 分栏） */
+  513: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.514 · 登记 514 轮写下时的型号（修复「模型工具声明又变回去」：tool 记录不再依赖桥接层 + declared 自报确认） */
+  514: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.515 · 登记 515 轮写下时的型号（工具打开页改浮窗 + 全部工具面板 UI/排版/内容重构） */
+  515: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 登记 516 轮写下时的型号（工具浮窗改浮层 + MCP/网站导出功能补完） */
+  516: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 登记 517 轮写下时的型号（网站编辑与导出物加版本号/日期识别） */
+  517: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.518 · 登记 518 轮写下时的型号（站点预览独立窗口 + 工具卡片未保存/已保存标识） */
+  518: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 登记 520 轮写下时的型号（标签栏保存标识 + 网站导出形态） */
+  520: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.521 · 登记 521 轮写下时的型号（预览窗编辑态实时更新） */
+  521: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.522 · 登记 522 轮写下时的型号（浮窗拖拽被标题栏 drag 区吞，.no-drag 全局化） */
+  522: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 登记 523 轮写下时的型号（AI 码/MCP 开关落盘 + 模型识别 + 作者名 + 标签保存态图标化） */
+  523: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.524 · 登记 524 轮写下时的型号（MCP 开关改会话级，退出即关闭不存盘） */
+  524: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.525 · 登记 525 轮写下时的型号（工具内容页重做：去冗余底栏/卡片提示 + 四段式步骤流） */
+  525: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.526 · 登记 526 轮写下时的型号（标签栏关闭按钮显式列定位） */
+  526: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.527 · 登记 527 轮写下时的型号（访问令牌整合进目标客户端） */
+  527: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 登记 528 轮写下时的型号（工具独立窗口 + MCP 重排 + 网站导出编辑器） */
+  528: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.529 · 登记 529 轮写下时的型号（文章选择改弹层浮窗 + 树内搜索 + 导出编辑器样式复用程序结构） */
+  529: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.531 · 登记 531 轮写下时的型号（MCP 当前接入数据修正 + 连接概况版面重做 + 删步骤字标） */
+  531: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.532 · 登记 532 轮写下时的型号（配置折叠去掉配置文件位置 + AI 说明复制按钮移入方框） */
+  532: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.533 · 登记 533 轮写下时的型号（工具卡片状态获取修复 + 状态派生单一来源） */
+  533: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.534 · 登记 534 轮写下时的型号（编辑器去框化对齐主界面 + 工具窗尺寸对齐主程序 + 删重复 useSkin 开关） */
+  534: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.535 · 登记 535 轮写下时的型号（工具窗关闭按钮失效修复：补挂 ConfirmDialog + 守卫单点收敛到 popup close） */
+  535: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 登记 536 轮写下时的型号（统一所有阴影向浅阴影对齐：8 套彩色主题 token 统一 + 硬编码投影收敛） */
+  536: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.537 · 登记 537 轮写下时的型号（标签未保存状态点放大到业界 8px 标准，CSS 实心圆替代过小 dot 图标） */
+  537: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 登记 538 轮写下时的型号（删除旧网站导出工具与死代码，改为静态站源内容源 + 静态站源提示词 + 现代 UI；所有工具改主窗内弹窗） */
+  538: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.539 · 登记 539 轮写下时的型号（声明支持的静态博客编辑器 + 适配 Gridea Pro 内容源） */
+  539: 'hy4flash-free',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.540 · 登记 540 轮写下时的型号（MCP 面板向静态站源看齐：细线分区无框 + 除工具目录外折叠全取消） */
+  540: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 登记 541 轮写下时的型号（MCP Resources/Prompts + 工具可见性过滤 + 静态站源校验和/差异预览/动态字段/Gridea 映射 + 删除确认回执） */
+  541: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.542 · 登记 542 轮写下时的型号（MCP 附加式适配 server/discover + ttlMs/cacheScope；SSE 通知通道 mcp-stream） */
+  542: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 登记 543 轮写下时的型号（账户级可选「登录绑定本机」mac_bound + 开关 UI/弹窗 + 12 语文案） */
+  543: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 登记 544 轮写下时的型号（MAC 绑定复审修正 + 局域共享浏览器读取/分享链接） */
+  544: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 登记 545 轮写下时的型号（发展方案第 1 阶段：外链恢复 + 换机迁移向导 + 标准 Markdown 导出） */
+  545: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 登记 546 轮写下时的型号（迁移包/全量备份整包加密 + 工具栏溢出折叠与富文本/源码视图） */
+  546: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.547 · 登记 547 轮写下时的型号（打包产物裁剪无必要文件 + 繁体转义根因修复） */
+  547: 'hy4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 登记 548 轮写下时的型号（发展方案第 2 阶段：AI 权限矩阵 + 可验报告 + 长任务进度通知） */
+  548: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · 登记 549 轮写下时的型号（桌面浮窗消费长任务进度 mcp:progress） */
+  549: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 登记 550 轮写下时的型号（第 3 阶段：双链反链 + 共享安全小修） */
+  550: 'deepseek-v4.1-flash',
+  551: 'deepseek-v4.1-flash'
 });
 /* 一条改动段 = { 文件, 锚点, 轮次, 写下时的型号 }；轮次没登记型号 → modelId 为 undefined，由门禁报红 */
 const seg = (file, anchor, round) => ({ file, anchor, round, modelId: ROUND_MODEL[round] });
@@ -1129,12 +1224,10 @@ const R448 = [
   ['src/App.vue', '<ToolsPage v-else-if="store.page === \'tools\'" />'],
   ['src/App.vue', "import ToolsPage from './pages/ToolsPage.vue';"],
   ['electron/ipc/api.js', 'const uid = currentUser();'],
-  ['electron/services/site-export.js', 'function buildSite(posts, opts, themeTokens)'],
   ['electron/ipc/site-export.js', "handle('siteExport:run'"],
   ['electron/preload.js', 'siteExportRun: p => call'],
   ['electron/verify/standardize.test.mjs', 'const diskDomains = new Set('],
   ['electron/verify/beta384-tabs.test.mjs', 'const elseIfCount = (appSrc.match'],
-  ['scripts/run-tests.mjs', "'electron/verify/beta448-tools-site-export.test.mjs',"]
 ].map(([file, anchor]) => seg(file, anchor, 448));
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 登记 450 轮写下时的型号 */
@@ -1142,10 +1235,6 @@ const R448 = [
 const R449 = [
   ['scripts/gen-icons.mjs', "wrench: ['lucide', 'wrench']"],
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · navMeta 与 beta448 两处 wrench 锚点随「工具图标改为锤子」迁入 R451，此处只留仍可定位的锚点 */
-  ['electron/services/site-export.js', 'function postHref(post, prefix)'],
-  ['electron/services/site-export.js', 'const DEFAULT_LABELS = {'],
-  ['src/components/tools/SiteExportPanel.vue', 'const labels = {'],
-  ['electron/verify/beta448-tools-site-export.test.mjs', '3b. Beta.449 路径模型与站点文案']
 ].map(([file, anchor]) => seg(file, anchor, 449));
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · txt 导出 + 交接提示词 + 唯一编辑通道 + MCP 全权调试。
@@ -1165,20 +1254,15 @@ const R450 = [
 const R451 = [
   ['scripts/gen-icons.mjs', "hammer: ['lucide', 'hammer']"],
   ['src/store/modules/navMeta.js', "tools: { icon: 'hammer'"],
-  ['electron/verify/beta448-tools-site-export.test.mjs', '工具页图标为 hammer 锤子'],
   /* 网站导出功能/缺陷复查：取数/落盘分层、canonical、sitemap、旧文件清理、MCP export_site */
-  ['electron/services/site-export-data.js', 'function loadPosts(scope, ids)'],
+  ['electron/services/site-export-data.js', 'function loadPosts(scope, ids, opts = {}) {'],
   ['electron/services/site-export-fs.js', 'async function writeSite(outDir, files, opts'],
-  ['electron/services/site-export.js', 'function absUrl(domain, relPath)'],
-  ['electron/services/site-export.js', 'function buildSitemap(posts, opts, pages)'],
-  ['electron/api/tools.js', 'async function exportSite(args, uid)'],
-  ['electron/api/mcp.js', 'async function dispatch(msg)'],
   ['electron/services/ai-write.js', 'const ALLOWED = Object.freeze'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · R451 锚点顺延：dispatch 签名补 era 参数（async function dispatch(msg, era = 'legacy')），原锚点改指保留该函数历史的 dispatcher 入口行 */
+  ["electron/api/mcp.js", "async function dispatch(msg, era = 'legacy') {"],
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.458 · 原 R451 登记的 collectTokens(key) 函数已删除；
    * 该删除动作改由 R458 段就近登记（锚点 = 删除处的 Beta.458 注释），历史轮次标签不篡改。 */
-  ['electron/verify/beta451-site-export-hardening.test.mjs', 'const ROOT = path.resolve('],
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · 5d 路径越界运行态断言（活性变异曾证明原契约对 inside() 边界校验零覆盖） */
-  ['electron/verify/beta451-site-export-hardening.test.mjs', 'const dirD = mk();']
 ].map(([file, anchor]) => seg(file, anchor, 451));
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · MCP 工作浮窗 + 全量权力 */
@@ -1187,7 +1271,7 @@ const R452 = [
   ['electron/api/server.js', 'const wc = require'],
   [
     'electron/api/server.js',
-    'module.exports = { start, stop, status, setEnabled, getConfig, DEFAULT_PORT, onRequest }'
+    'module.exports = { start, stop, status, setEnabled, setPort, getConfig, DEFAULT_PORT, onRequest };'
   ],
   ['electron/services/write-channel.js', 'function pause()'],
   ['electron/ipc/api.js', "handle('api:writeChannelStatus'"],
@@ -1240,7 +1324,6 @@ const R453 = [
   ['electron/api/tools.js', "name: 'ui_click'"],
   /* 契约 */
   ['electron/verify/beta452-mcp-fullpower.test.mjs', 'if (READ_ONLY.has(t.name))'],
-  ['electron/verify/mcp-api.test.mjs', 'ok(names.length === 36'],
   ['electron/verify/beta453-mcp-full-coverage.test.mjs', 'const ROOT = path.resolve('],
   ['scripts/run-tests.mjs', "'electron/verify/beta453-mcp-full-coverage.test.mjs',"],
   ['electron/verify/attribution-ledger.mjs', 'const R453 ='],
@@ -1280,7 +1363,6 @@ const R454 = [
   ['src/components/settings/ApiSection.vue', 'apiPeer'],
   ['src/components/settings/ApiSection.vue', 'peer: null'],
   /* 契约与注册 */
-  ['electron/verify/beta451-site-export-hardening.test.mjs', String.raw`ok(/=\s*await dispatch`],
   ['electron/verify/beta454-mcp-peer.test.mjs', 'const ROOT = path.resolve('],
   ['scripts/run-tests.mjs', "'electron/verify/beta454-mcp-peer.test.mjs',"],
   ['electron/verify/attribution-ledger.mjs', 'const R454 ='],
@@ -1361,7 +1443,7 @@ const R456 = [
   ['src/components/Modal.vue', '<div class="modal" :class'],
   ['docs/design-system/local-first/MASTER.md', '# ChillDoc'],
   ['docs/design-system/local-first/pages/mcp.md', '# 页面覆盖'],
-  ['.codebuddy/rules/agent-a11y/RULE.mdc', '# AI 结构化无障碍规矩'],
+  ['docs/rules/agent-a11y.md', '# AI 结构化无障碍规矩'],
   ['scripts/run-tests.mjs', "'electron/verify/agent-a11y.test.mjs',"],
   ['electron/verify/attribution-ledger.mjs', 'const R456 ='],
   /* 12 语文案：从磁盘派生（不手抄） */
@@ -1372,82 +1454,19 @@ const R456 = [
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题库样式参数：AI 可主动只读（CSS 权威源 + DTCG 交换形状 + 提示词打通） */
 const R457 = [
-  ['electron/services/theme-tokens.js', 'const CSS_PATH ='],
-  ['electron/services/theme-tokens.js', 'function parseDecls(body)'],
-  ['electron/services/theme-tokens.js', 'function allThemes()'],
-  ['electron/services/theme-tokens.js', 'const TYPE_RULES ='],
-  ['electron/services/theme-tokens.js', 'function dtcgOf(name, value)'],
-  ['electron/services/theme-tokens.js', 'function list()'],
-  ['electron/services/theme-tokens.js', 'function get(theme, keys)'],
-  ['electron/api/tools.js', "const themeTokens = require('../services/theme-tokens');"],
-  ['electron/api/tools.js', 'function getThemeTokens(args)'],
-  ['electron/api/tools.js', "name: 'get_theme_tokens',"],
-  ['electron/api/tools.js', 'const READ_ONLY = Object.freeze('],
-  ['electron/services/site-export-prompt.js', "const { THEME_TOKEN_KEYS } = require('./site-export');"],
-  ['electron/verify/mcp-api.test.mjs', 'ok(names.length === 36'],
-  ['electron/verify/beta453-mcp-full-coverage.test.mjs', 'ok(TOOLS.length === 36'],
-  ['electron/verify/beta457-theme-tokens.test.mjs', 'const ROOT = path.resolve('],
-  ['scripts/run-tests.mjs', "'electron/verify/beta457-theme-tokens.test.mjs',"],
-  ['electron/verify/attribution-ledger.mjs', 'const R457 ='],
-  /* 12 语文案：从磁盘派生（不手抄语言清单） */
-  ...readdirSync(path.join(ROOT, 'electron/i18n/parts'))
-    .filter(f => /^sys\.[^.]+\.js$/.test(f))
-    .map(f => [`electron/i18n/parts/${f}`, 'mcpDescThemeTokens:'])
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 旧主题 token 只读工具（get_theme_tokens / theme-tokens.js）及 sys 主题提示词键已随旧网站导出删除，本段失效登记清空 */
 ].map(([file, anchor]) => seg(file, anchor, 457));
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.458 · 网站导出突破 8 项白名单：CSS/JS 拆独立资源、token 全量现场解析、零内联 */
 const R458 = [
-  ['electron/services/site-export.js', 'const THEME_TOKEN_KEYS ='],
-  ['electron/services/site-export.js', 'function cleanCssValue(v)'],
-  ['electron/services/site-export.js', 'function cleanTokenKey(k)'],
-  ['electron/services/site-export.js', 'function buildThemeCss(tokens, opts)'],
-  ['electron/services/site-export.js', 'function buildSiteCss(opts)'],
-  ['electron/services/site-export.js', 'function buildSiteJs()'],
-  ['electron/services/site-export.js', 'function buildSite(posts, opts, themeTokens)'],
-  ['electron/services/site-export.js', 'const files = [];'],
-  ['electron/services/site-export-prompt.js', "const { THEME_TOKEN_KEYS } = require('./site-export');"],
   ['electron/services/site-export-fs.js', 'const CLEAN_EXT = new Set('],
   ['electron/services/site-export-fs.js', "ent.name === 'posts' || ent.name === 'assets'"],
-  ['electron/services/theme-tokens.js', 'function forExport(theme)'],
-  ['electron/ipc/site-export.js', "const themeTokens = require('../services/theme-tokens');"],
-  ['electron/ipc/site-export.js', 'function resolveThemeTokens(themeKey, useSkin)'],
-  ['electron/ipc/site-export.js', 'const themeTokens = resolveThemeTokens(cfg.themeKey, cfg.useSkin);'],
-  ['electron/ipc/site-export.js', 'const themeTokens = resolveThemeTokens(p.themeKey'],
-  ['electron/api/tools.js', 'let exportTokens = args.themeTokens'],
-  ['src/components/tools/SiteExportPanel.vue', 'function currentConfig()'],
-  ['src/components/tools/SiteExportPanel.vue', 'const r = await A.siteExportRun({'],
-  ['src/components/tools/SiteExportPanel.vue', 'A.siteExportBuildPrompt({ config: currentConfig(), labels })'],
-  ['electron/verify/beta451-site-export-hardening.test.mjs', '皮肤 token 写入独立 theme.css'],
-  ['electron/verify/beta451-site-export-hardening.test.mjs', 'const panel = read('],
-  ['electron/verify/beta458-export-split-assets.test.mjs', 'const ROOT = path.resolve('],
-  ['scripts/run-tests.mjs', "'electron/verify/beta458-export-split-assets.test.mjs',"],
-  /* 12 语文案：从磁盘派生（不手抄语言清单） */
-  ...readdirSync(path.join(ROOT, 'electron/i18n/parts'))
-    .filter(f => /^sys\.[^.]+\.js$/.test(f))
-    .map(f => [`electron/i18n/parts/${f}`, 'mcpArgExportTheme:'])
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 旧网站导出样式拆分/主题 token 全量解析已删除，本段失效登记清空 */
 ].map(([file, anchor]) => seg(file, anchor, 458));
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.459 · export_site 默认 usage 裁剪：theme.css 只写 site.css 引用的 token，opts.themeKeys 可手动覆盖 */
 const R459 = [
-  ['electron/services/site-export.js', 'const all = !!('],
-  ['electron/services/site-export.js', 'function siteTokenKeys()'],
-  ['electron/services/site-export.js', 'const files = [];'],
-  /* Beta.471：module.exports 追加了 extractMedia，锚点改取稳定前缀（原完整行字符串已失效） */
-  ['electron/services/site-export.js', 'module.exports = { buildSite, postSlug, optimizeBodyHtml,'],
-  ['electron/services/site-export-prompt.js', "const { THEME_TOKEN_KEYS } = require('./site-export');"],
-  ['electron/services/site-export-prompt.js', "'assets/theme.css           Theme tokens referenced by site.css"],
-  [
-    'electron/api/tools.js',
-    "opts: { type: 'object', description: `${tt('sys.mcpArgSiteOpts')} ${tt('sys.mcpArgExportThemeKeys')}` },"
-  ],
-  ['electron/verify/beta458-export-split-assets.test.mjs', "section('1. 能力不设上限"],
-  ['electron/verify/beta458-export-split-assets.test.mjs', "themeKeys: ['--ok']"],
-  ['electron/verify/beta459-theme-token-pruning.test.mjs', 'const ROOT = path.resolve('],
-  ['scripts/run-tests.mjs', "'electron/verify/beta459-theme-token-pruning.test.mjs',"],
-  /* 12 语文案：从磁盘派生（不手抄语言清单） */
-  ...readdirSync(path.join(ROOT, 'electron/i18n/parts'))
-    .filter(f => /^sys\.[^.]+\.js$/.test(f))
-    .map(f => [`electron/i18n/parts/${f}`, 'mcpArgExportThemeKeys:'])
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 旧 export_site 主题 token 裁剪（themeKeys/theme.css）已随旧网站导出删除，本段失效登记清空 */
 ].map(([file, anchor]) => seg(file, anchor, 459));
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.460 · CI 修复：format:check 非阻断 + 两个契约夹具去本机私有路径依赖（beta363 预览页存在才校验、beta447 只读项目级规矩） */
@@ -1455,7 +1474,7 @@ const R460 = [
   /* ci.yml 的改动用顶部 # 注释留痕（已写明 Beta.460 追溯），不登记进代码追溯门禁——门禁的 isComment 不识别 YAML 注释前缀，且 YAML 配置非代码段。 */
   ['electron/verify/beta363-ui-four-fixes.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"],
   ['electron/verify/beta363-ui-four-fixes.test.mjs', 'const previewPath = path.join(root,'],
-  ['electron/verify/beta447-immersive-icon-align.test.mjs', "const r1p = '.codebuddy/rules/ui-theme-rules/RULE.mdc';"],
+  ['electron/verify/beta447-immersive-icon-align.test.mjs', "const r1p = 'docs/rules/ui-theme-rules.md';"],
   /* Beta.460 打包实测：卡片「本次更新」退化成「无功能变更」——457~460 清单改动点用有序列表，旧解析器只认标题/表格/字母分组 */
   ['scripts/gen-download-card.mjs', 'const CHANGE_SECTION_RE = /^(?:[一二三四五六七八九十]'],
   ['scripts/gen-download-card.mjs', 'if (out.length === 0) out.push(...extractOrderedListFallback(md));']
@@ -1476,14 +1495,11 @@ const R462 = [['src/App.vue', '<McpConfirmDialog />']].map(([file, anchor]) => s
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.463 · 工具页卡片化 + 全局刷新联动 + 图标语义重构的台账登记 */
 const R463 = [
-  ['src/pages/ToolsPage.vue', 'const panels = shallowReactive({});'],
-  ['src/pages/ToolsPage.vue', 'async function onGlobalRefresh() {'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 浮层改独立窗口：主窗面板常驻 const panels 已删除，本锚点移除（原 Beta.463 登记保留其余锚点） */
   ['src/components/settings/ApiSection.vue', 'defineExpose({'],
   ['src/components/settings/AiCodeSection.vue', 'defineExpose({'],
-  ['src/components/tools/SiteExportPanel.vue', 'async function load() {'],
-  ['src/components/tools/SiteExportPanel.vue', '<Icon name="code-block" :size="16" />'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.529 · 方案门标题改 page-head 结构后去掉重复的 .tool-head 类，锚点随之改为 <h3 class="se-gate-title">（图标 code-block 语义未变） */
   ['src/components/McpWorkFloat.vue', "<Icon :name=\"status.paused ? 'rotate-cw' : 'pause'"],
-  ['electron/verify/beta448-tools-site-export.test.mjs', 'ok(/import ApiSection\\b/.test(tools)'],
   ['electron/verify/beta463-tools-card-refresh.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"]
 ].map(([file, anchor]) => seg(file, anchor, 463));
 
@@ -1493,7 +1509,6 @@ const R464 = [
   ['src/styles/base.css', '.editor-toolbar {'],
   ['src/styles/base.css', '.app-shell.immersive .editor-bar .editor-toolbar {'],
   /* Beta.475：MCP 滤镜撤销，原 .app-shell.mcp-active .main 锚点已删，本条移除（不留失效锚点） */
-  ['src/components/tools/SiteExportPanel.vue', 'const cfg = reactive({'],
   ['src/components/McpWorkFloat.vue', 'const shell = ref(null);'],
   ['src/components/FloatShell.vue', '<button v-if="closable" class="fl-btn close"'],
   ['src/store/modules/bus.js', "export const MCP_STATUS = 'mcp-status';"],
@@ -1531,7 +1546,7 @@ const R465 = [
 const R466 = [
   ['electron/db/accounts.js', "add('kind', \"TEXT DEFAULT 'human'\");"],
   ['electron/db/accounts.js', 'function listAccounts() {'],
-  ['electron/db/accounts.js', 'register_seq,register_ip,kind,created_at)'],
+  ['electron/db/accounts.js', 'register_seq,register_ip,kind,mac_bound,created_at)'],
   ['electron/db/accounts.js', 'function getAiTest() {'],
   ['electron/db/accounts.js', 'getAiTest,'],
   ['electron/ipc/auth.js', "kind: acc.kind === 'ai-test' ? 'ai-test' : 'human'"],
@@ -1574,15 +1589,10 @@ const R469 = [
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.470 · R470 台账：工具卡换页 + AI码并入MCP详情 + 文章多选结构树 + 导航三模式（含标签云）。
  *   锚点均取「追溯注释紧邻的下一行代码」，保证 traceAbove 扫到 Beta.470 + hy4flash-free 标注。 */
 const R470 = [
-  ['src/pages/ToolsPage.vue', '<template v-if="!detailId">'],
-  ['src/pages/ToolsPage.vue', "{ id: 'mcp', icon: 'terminal', tone: 'mcp', panels:"],
+  ['src/pages/ToolsPage.vue', '<div class="tool-grid">'],
   ['src/components/tools/DocTree.vue', 'let registry = {};'],
   ['src/components/tools/DocTreeNode.vue', '<template>'],
-  ['src/components/tools/SiteExportPanel.vue', '<DocTree :posts="posts" v-model="pickedIds" />'],
-  ['src/components/tools/SiteExportPanel.vue', 'const pickedIds = ref([]);'],
-  ['electron/services/site-export.js', "tagArchive: 'Tag: {tag}'"],
-  ['electron/services/site-export.js', 'nav.site-nav .tag-cloud{'],
-  ['electron/services/site-export.js', 'function buildTagPages('],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.529 · 文章选择改为 DocPicker 浮层（内含可搜索 DocTree），原 <DocTree :posts v-model> 行已删除，本段改取 DocPicker 接入行 */
   ['electron/ipc/site-export.js', "handle('siteExport:listPosts'"],
   ['electron/verify/beta470-tool-detail-export-tree.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"]
 ].map(([file, anchor]) => seg(file, anchor, 470));
@@ -1686,8 +1696,8 @@ const R477 = [
   ['src/styles/base.css', '.app-shell.immersive .editor-bar .editor-immersive-bar {'],
   ['src/styles/base.css', '.editor-toolbar {'],
   ['src/styles/base.css', '.app-shell.immersive .editor-area {'],
-  ['electron/verify/beta477-editor-toolbar-wrap.test.mjs', "section('1. 基础工具栏：换行，不再横滚');"],
-  ['electron/verify/beta405-editor-toolbar-layout.test.mjs', 'ok(!/overflow-x:\\s*auto/.test(toolbarRule)'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 锚点随口径更新：基础工具栏由 Beta.477 换行改为 Beta.546 单行+溢出折叠，锚点与追溯迁入 R546 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 锚点随口径更新：beta405 横滚断言上方追溯改为 Beta.546（单行+溢出折叠），登记迁入 R546 */
   [
     'electron/verify/beta432-immersive-fullscreen-writing.test.mjs',
     "section('3. 工具栏：居中胶囊条（Beta.477 改流内，支持换行）');"
@@ -1809,9 +1819,7 @@ const R487 = [
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.488 · R488 台账：themes.css 纳入打包 + 读取失败降级。
  * package.json 是 JSON 无注释语法，其 build.files 改动由 Beta.488 契约断言覆盖；组件锚点取注释紧邻下一行。 */
 const R488 = [
-  ['electron/services/theme-tokens.js', 'const FALLBACK_TOKENS = Object.freeze({'],
   ['scripts/run-tests.mjs', "'electron/verify/beta488-theme-css-packed.test.mjs',"],
-  ['electron/verify/beta488-theme-css-packed.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"]
 ].map(([file, anchor]) => seg(file, anchor, 488));
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.489 · R489 台账：MCP 写工具独立 aiCode 入参（code 撞名修复）。
@@ -1836,8 +1844,8 @@ const R490 = [
  * 写入口（tools-write）与读出口（export-text）成对修复，锚点各取注释紧邻下一行。 */
 const R491 = [
   ['electron/api/tools-write.js', 'function markdownToHtmlLite(md) {'],
-  ['electron/services/export-text.js', 'function inlineToMd(html, decode = true) {'],
-  ['electron/services/export-text.js', 'function listToMd(listHtml) {'],
+  ['electron/services/export-text.js', 'function inlineToMd(html, decode = true, opts) {'],
+  ['electron/services/export-text.js', 'function listToMd(listHtml, opts) {'],
   ['scripts/run-tests.mjs', "'electron/verify/beta491-markdown-structure.test.mjs',"],
   ['electron/verify/beta491-markdown-structure.test.mjs', "import { createRequire } from 'node:module';"]
 ].map(([file, anchor]) => seg(file, anchor, 491));
@@ -1881,7 +1889,7 @@ const R495 = [
   ['electron/ipc/api.js', 'return accountScope.stopMcpServer();'],
   ['electron/services/api-token.js', 'function tokenFile()'],
   ['electron/api/server.js', 'function configFile()'],
-  ['electron/keystore.js', 'setImmediate(() => {'],
+  /* Beta.524 删除登录后按账户自启 MCP 的 setImmediate 块，对应 R495 旧锚点一并移除；新语义锚点登记在 R524 */
   ['src/components/McpWorkFloat.vue', '<button class="btn btn-sm btn-danger mcp-btn" type="button"'],
   ['scripts/run-tests.mjs', "'electron/verify/beta495-mcp-state-account.test.mjs',"],
   ['electron/verify/beta495-mcp-state-account.test.mjs', "import { readFileSync } from 'node:fs';"],
@@ -1899,7 +1907,8 @@ const R496 = [
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.497 · R497 台账：切换数据库/从备份恢复审计漏记修复。
  * 两处审计从 reloadDataDir 之后的失效 safeAudit 改为之前的 accounts.event（写旧索引库），就近注释紧贴 event 行。 */
 const R497 = [
-  ['electron/ipc/storage.js', "db.accounts.event(acc.id, acc.name, acc.mac, '从备份恢复', { file:"],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 锚点随代码更新：storage:restore 的「从备份恢复」事件迁入共享恢复核心 restore-root.js（单一来源，migrate:import 同用），事件行锚点随迁（轮次仍 497） */
+  ['electron/services/restore-root.js', "db.accounts.event(acc.id, acc.name, acc.mac, action, { file: fileName, source });"],
   ['electron/ipc/storage.js', "db.accounts.event(acc.id, acc.name, acc.mac, '切换数据库', { to:"],
   ['scripts/run-tests.mjs', "'electron/verify/beta497-switch-audit-fix.test.mjs',"],
   ['electron/verify/beta497-switch-audit-fix.test.mjs', "import fs from 'node:fs';"]
@@ -1951,22 +1960,727 @@ const R499 = [
 ].map(([file, anchor]) => seg(file, anchor, 499));
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.500 · 问答「缺少问题」归一化（单一入口）+ 浮窗位置记忆
- * 锚点取 Beta.500 追溯注释紧邻的下一行声明，保证 traceAbove 就近判据能定位。 */
+ * 锚点取 Beta.500 追溯注释紧邻的下一行声明，保证 traceAbove 就近判据能定位。
+ * Beta.505 · 用户要求运行浮窗每次开启重置位置（撤销 float-pos 持久化），posStorageKey/loadPos/savePos
+ * 及其两处调用已删除；依先例移除这 5 条旧锚点（能力由 Beta.505 的「重置为默认停靠」承接），不静默删条目。 */
 const R500 = [
   // 项1 问答归一化：字符串数组 → [{q}]
   ['src/composables/useSecurityQuestions.js', 'function normalizeQuestions(qs) {'],
   ['src/composables/useSecurityQuestions.js', '      questions.value = normalizeQuestions(qs);'],
-  // 项2 浮窗位置持久化
-  ['src/components/FloatShell.vue', 'function posStorageKey() {'],
+  // 项2 浮窗位置：clampPos 保留（拖拽/视口变化仍把位置钳在视口内），持久化已由 Beta.505 撤销
   ['src/components/FloatShell.vue', 'function clampPos(x, y) {'],
-  ['src/components/FloatShell.vue', 'function loadPos() {'],
-  ['src/components/FloatShell.vue', 'function savePos() {'],
-  ['src/components/FloatShell.vue', '  savePos();'],
-  ['src/components/FloatShell.vue', '  loadPos();'],
   // 契约 + 注册
   ['electron/verify/beta500-qa-question-and-float-pos.test.mjs', "import { readFileSync } from 'node:fs';"],
   ['scripts/run-tests.mjs', "'electron/verify/beta500-qa-question-and-float-pos.test.mjs',"]
 ].map(([file, anchor]) => seg(file, anchor, 500));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 kimi-k3.1-pro）· Beta.501 · 沉浸写作区顶部滚动渐隐（mask-image）
+ * 锚点取 Beta.501 追溯注释紧邻的下一行声明，保证 traceAbove 就近判据能定位。 */
+const R501 = [
+  ['src/styles/base.css', '  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 32px);'],
+  ['src/styles/base.css', '  mask-image: linear-gradient(to bottom, transparent 0, black 32px);'],
+  // 契约 + 注册
+  ['electron/verify/beta501-immersive-scroll-fade.test.mjs', "import { readFileSync } from 'node:fs';"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta501-immersive-scroll-fade.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 501));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.502 · 自动保存/书写设置/编辑页版本选择/图标居中
+ * 锚点取各改动段 Beta.502 追溯注释紧邻的下一行，保证 traceAbove 就近判据能定位。 */
+const R502 = [
+  ['src/styles/base.css', '.tb-btn {'],
+  ['src/pages/PostView.vue', 'async function autoSave() {'],
+  ['src/pages/PostView.vue', 'function autoSaveIntervalMs() {'],
+  ['src/pages/PostView.vue', 'let autoSaveTimer = null;'],
+  ['src/pages/PostView.vue', '  if (snapshot.value === editSnapshot.value) return;'],
+  ['src/pages/PostView.vue', '        if (editing.value) {'],
+  ['src/components/settings/WritingSection.vue', "const KEY_ON = 'writing.autoSave';"],
+  ['src/pages/SettingsPage.vue', "  { key: 'writing', label: t('settings.navWriting'), icon: 'edit' },"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta502-autosave-writing-version.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 502));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · 写作增强六项：全链路联动段（编辑器→白名单→导出→渲染）+ 三个只读视图 composable */
+const R503 = [
+  ['src/composables/useTypewriter.js', 'export function useTypewriter(editorRef, isEnabled, getScroller) {'],
+  ['src/composables/useWritingStats.js', 'export function countWriting(doc, plainText) {'],
+  ['src/composables/useOutline.js', 'export function buildOutline(doc) {'],
+  ['src/components/settings/WritingSection.vue', "const KEY_TYPEWRITER = 'writing.typewriter';"],
+  ['src/pages/PostView.vue', 'const TaskListShortcut = Extension.create({'],
+  ['electron/db/core.js', "    'input',"],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 锚点随代码更新：listToMd 新增 opts 透传（标准 Markdown 图片资产回调），锚点随之取新签名（轮次仍 503） */
+  ['electron/services/export-text.js', 'function listToMd(listHtml, opts) {'],
+  ['src/utils/sanitize.js', "      ADD_TAGS: ['input'],"],
+  ['scripts/gen-icons.mjs', "  table: ['antd', 'TableOutlined'],"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta503-writing-enhance.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 503));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.504 · 状态栏四段常驻提示 + 自动保存后 await 刷新版本的改动段 */
+const R504 = [
+  ['src/pages/PostView.vue', 'class="editor-status" v-if="editing"'],
+  ['src/pages/PostView.vue', "await Promise.allSettled(bus.emit('refresh'))"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta504-status-refresh.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 504));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.505 · 书写 UI 五项修复的改动段（图标补全/设置分组/大纲悬浮卡/HTML 派生/浮窗重置位置） */
+const R505 = [
+  ['src/components/settings/WritingSection.vue', 'data-group="autosave"'],
+  ['src/components/post/OutlineMenu.vue', 'class="outline-menu" ref="rootRef"'],
+  ['src/composables/useOutline.js', 'export function buildOutlineFromHtml(html) {'],
+  ['src/pages/PostView.vue', 'const viewOutline = computed(() => buildOutlineFromHtml(renderedHtml.value));'],
+  ['src/pages/PostView.vue', '<OutlineMenu :items="viewOutline" @pick="jumpToViewHeading" />'],
+  ['src/components/FloatShell.vue', "window.addEventListener('resize', onViewportResize);"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta505-writing-ui-fix.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 505));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.506 · 编辑态大纲与查看态对齐：编辑页头换 OutlineMenu、删侧栏与 showOutline，OutlineMenu 补 aria-controls/role=none/key 兼容，清 base.css 侧栏样式 */
+const R506 = [
+  ['src/pages/PostView.vue', '<OutlineMenu :items="outline" @pick="item => jumpToHeading(item.pos)" />'],
+  ['src/components/post/OutlineMenu.vue', 'const popupId = `outline-popup-${uid}`;'],
+  /* base.css 的 Beta.506 追溯是单行块注释，锚点取其下第一条真实代码行：
+     中间隔着 Beta.503 GFM 那条块注释，traceAbove 向上收集注释时会一并扫到 Beta.506 注释，some() 命中。 */
+  ['src/styles/base.css', '.editor-area ul[data-type=\'taskList\'],'],
+  ['scripts/run-tests.mjs', "'electron/verify/beta506-outline-align.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 506));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.507 · 书写设置白名单三键 + list_regions/list_tags/list_fields 返回 { count, rows } 对象（MCP 实测报告） */
+const R507 = [
+  ['electron/db/settings.js', "'writing.autoSave',"],
+  ['electron/api/tools.js', 'function listRegions() {'],
+  ['electron/api/tools.js', 'function listTags() {'],
+  ['electron/api/tools.js', 'function listFields() {'],
+  ['scripts/run-tests.mjs', "'electron/verify/beta507-setting-whitelist-and-list-shape.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 507));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.508 · 调试模式报错详尽化：新增 err-detail 单一详描器，
+ *   logger（调用点栈+cause/code/属性）/ ipc/shared（脱敏入参摘要）/ api/mcp（text 内 [debug] 块 + _meta tool/detail）/
+ *   api/server（error.data 详情 + 失败详情日志）四端接入，逐段锚定 */
+const R508 = [
+  ['electron/services/err-detail.js', "const CALL_SITE_NOTE = '（调用方未传错误对象，以下为调用点堆栈）';"],
+  ['electron/services/logger.js', "const errDetail = require('./err-detail');"],
+  ['electron/services/logger.js', 'error(m, err) {'],
+  ['electron/services/logger.js', 'warn(m, err) {'],
+  ['electron/services/logger.js', 'warn(msg, err) {'],
+  ['electron/services/logger.js', 'error(msg, err) {'],
+  ['electron/ipc/shared.js', "const { getLog, isDebug } = require('../services/logger');"],
+  ['electron/ipc/shared.js', 'const dbg = isDebug();'],
+  ['electron/api/mcp.js', "const errDetail = require('../services/err-detail');"],
+  ['electron/api/mcp.js', 'const args = (msg.params && msg.params.arguments) || {};'],
+  ['electron/api/mcp.js', 'if (logger.isDebug()) {'],
+  ['electron/api/server.js', "const { getLog, isDebug } = require('../services/logger');"],
+  ['electron/api/server.js', 'return sendJson(res, 400, {'],
+  ['electron/api/server.js', 'if (isErr && isDebug()) {'],
+  ['electron/api/server.js', 'const dbg = isDebug();'],
+  ['electron/api/server.js', 'if (!res.headersSent) {'],
+  ['electron/api/server.js', '[MCP] 启动失败：'],
+  ['scripts/run-tests.mjs', "'electron/verify/beta508-debug-verbose-errors.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 508));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.509 · 接入身份现场日志：mcp-peer.describeIdentity 单一来源，
+ *   err-detail 敏感键扩展（authorization/cookie/api-key），server.js 调试模式写 [MCP] 身份现场日志（抓样本不猜不改显示） */
+const R509 = [
+  ['electron/services/mcp-peer.js', "const errDetail = require('./err-detail');"],
+  ['electron/services/mcp-peer.js', 'function describeIdentity(req, msg) {'],
+  ['electron/services/err-detail.js', 'const SENSITIVE_KEY = /pass(word|wd)?|pwd|token|secret|ticket|answer|sec_?qa|op_?code|ai_?code|authorization|cookie|api[-_]?key/i;'],
+  ['electron/api/server.js', 'if (isDebug()) getLog().info(`[MCP] 身份现场 ${mcpPeer.describeIdentity(req, msg)}`);'],
+  ['scripts/run-tests.mjs', "'electron/verify/beta509-mcp-identity-trace.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 509));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.511 · MCP 出参现场日志：
+ *   describeResult 单一来源（只记形态不记正文），mcp.js 成功分支调试模式写 [MCP] 出参现场，
+ *   不改任何工具返回形态（Beta.507 改形态真机依旧已证伪）。 */
+const R511 = [
+  ['electron/services/mcp-peer.js', 'function describeResult(result) {'],
+  ['electron/api/mcp.js', "const mcpPeer = require('../services/mcp-peer');"],
+  ['electron/api/mcp.js', "const result = { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta511-mcp-result-shape-trace.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 511));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.512 · 浮窗默认停靠视口钳制（修复跑出画面外）：
+ *   floatPos.resolveDockPos 单一来源解析默认停靠为视口内坐标，FloatShell 挂载/视口变化都 dockToViewport。 */
+const R512 = [
+  ['src/utils/floatPos.js', 'export function resolveDockPos(o) {'],
+  ['src/components/FloatShell.vue', "import { resolveDockPos } from '../utils/floatPos';"],
+  ['src/components/FloatShell.vue', 'function dockToViewport() {'],
+  ['scripts/run-tests.mjs', "'electron/verify/beta512-float-dock-clamp.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 512));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.513 · 接入工具显示 WorkBuddy：
+ *   mcp-peer 新增 uaTool / snapshot.tool / snapshot.bridge，观察时 tool 与 name 分栏；浮窗 peerText 优先 tool。 */
+const R513 = [
+  ['electron/services/mcp-peer.js', 'function uaTool(ua) {'],
+  ['electron/services/mcp-peer.js', 'program: p,'],
+  ['electron/services/mcp-peer.js', 'bridge: state.tool && state.name ?'],
+  ['src/components/McpWorkFloat.vue', 'const peerText = computed(() => {'],
+  ['scripts/run-tests.mjs', "'electron/verify/beta513-mcp-tool-from-ua.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 513));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.514 · 修复「模型工具声明又变回去」：
+ *   UA_NOISE + declared 自报确认 + tool 记录不再依赖桥接层；浮窗 modelDeclared 判据；Beta.386 打包产物缺 513 代码（时序）。 */
+const R514 = [
+  ['electron/services/mcp-peer.js', 'const UA_NOISE ='],
+  ['electron/services/mcp-peer.js', "if (info.via !== 'ua' && (info.name || info.model)) state.declared = true;"],
+  ['electron/services/mcp-peer.js', 'function toolLabel(ua, name) {'],
+  ['electron/services/mcp-peer.js', "const tool = info.via === 'ua' ? toolLabel(info.ua, state.name) : '';"],
+  ['electron/services/mcp-peer.js', 'tool: str(j.tool, 200) ||'],
+  ['electron/services/mcp-peer.js', "declared: state.declared === true,"],
+  ['src/components/McpWorkFloat.vue', 'const modelDeclared = computed('],
+  ['src/components/McpWorkFloat.vue', 'class="mcp-peer-model"'],
+  ['scripts/run-tests.mjs', "'electron/verify/beta514-mcp-tool-regression.test.mjs',"]
+].map(([file, anchor]) => seg(file, anchor, 514));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.515 · 工具浮窗化 + 工具面板 UI/排版/内容重构：
+ *   ToolFloat/useToolFloats 浮窗承载、FloatShell 内容常驻+打开复位+Esc、ToolsPage 卡片开关浮窗、三面板共享 .tool-* 样式与文案修正。 */
+const R515 = [
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 浮层改独立窗口：toggleTool 上方追溯已改到 Beta.528（卡片点击走 toolWindowOpen），本锚点不再登记 */
+  ['src/components/FloatShell.vue', '<transition name="float-fade">'],
+  ['src/components/FloatShell.vue', 'watch('],
+  ['src/components/FloatShell.vue', 'function onFloatKeydown(e) {'],
+  ['src/components/settings/ApiSection.vue', 'class="tool-sec api-sec"'],
+  ['src/components/settings/AiCodeSection.vue', 'class="tool-sec ai-code"'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.535 · 移除 R515 的 SiteExportPanel 根 class 锚点：
+   *   Beta.534 加 se-root 后该行变为 `class="tool-sec site-export se-root"`，上方注释块已被 528/534 覆盖，不再含 515；
+   *   「网站导出面板根容器」语义由 R528 的 `<div v-if="!editing" class="se-gate">` 与 R534 的 se-root 锚点共同承接，不静默删。 */
+  ['src/styles/components.css', '.tool-panel {'],
+  ['src/components/tools/DocTree.vue', '.doc-tree-wrap {'],
+].map(([file, anchor]) => seg(file, anchor, 515));
+
+/* 改动追踪：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.516 · 工具浮层化 + MCP/网站导出功能补完：
+ *   Mask 常驻/守卫、ToolOverlay、ToolsPage 守卫、三面板补完、site-export 毛玻璃/清单/巡检/草稿口径/进度取消、MCP 端口/自检/目录/最近调用。 */
+const R516 = [
+  ['src/components/Mask.vue', 'async function requestClose() {'],
+  ['src/components/Mask.vue', 'visible: { type: Boolean, default: true },'],
+  ['src/components/Mask.vue', 'beforeClose: { type: Function, default: null }'],
+  ['src/components/Mask.vue', '<Teleport to="body">'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 浮层（ToolOverlay）及其守卫（guardClose/handleToggle 旧实现）已随独立窗口搬迁：
+   *   主窗不再挂载 ToolOverlay；dirty/saved 改读工具窗推送（上方追溯已到 Beta.528）。本段对应锚点移除，浮层守卫迁入 ToolWindow.guardClose（R528）。 */
+  ['src/components/settings/ApiSection.vue', 'const portInput = ref(0);'],
+  ['src/components/settings/ApiSection.vue', 'const checkLabels = {'],
+  ['src/components/settings/ApiSection.vue', 'const catalogGroups = computed(() => {'],
+  ['src/components/settings/ApiSection.vue', 'async function applyPort() {'],
+  ['src/components/settings/ApiSection.vue', 'async function togglePause() {'],
+  ['src/components/settings/ApiSection.vue', 'async function runCheck() {'],
+  ['src/components/settings/ApiSection.vue', 'function openAudit() {'],
+  ['src/components/settings/ApiSection.vue', 'dirty: computed(() => Number(portInput.value)'],
+  ['electron/services/site-export-data.js', 'const includeDrafts = opts && opts.includeDrafts === true;'],
+  ['electron/services/site-export-data.js', 'return rows'],
+  ['electron/services/site-export-fs.js', 'const CLEAN_EXT = new Set(['],
+  ['electron/services/site-export-fs.js', 'let done = 0;'],
+  ['electron/services/mcp-recent.js', 'function record(e) {'],
+  ['electron/services/mcp-recent.js', 'function recent() {'],
+  ['electron/services/mcp-recent.js', 'function clear() {'],
+  ['electron/services/mcp-selfcheck.js', 'function summarize(ctx) {'],
+  ['electron/services/mcp-selfcheck.js', 'function httpProbe(port, token, timeoutMs = 1500) {'],
+  ['electron/services/mcp-selfcheck.js', 'async function runSelfCheck() {'],
+  ['electron/api/tools.js', 'function groupOf(name) {'],
+  ['electron/api/tools.js', 'function catalog() {'],
+  ['electron/api/server.js', 'const mcpRecent = require(\'../services/mcp-recent\');'],
+  ['electron/api/server.js', 'mcpRecent.record({ method, tool: toolName ? String(toolName) : \'\', ok: !isErr, ms, peer: who || peer.program || \'\' });'],
+  ['electron/api/server.js', 'function start(startOpts = {}) {'],
+  ['electron/api/server.js', 'async function setPort(port) {'],
+  ['electron/ipc/api.js', 'handle(\'api:setPort\''],
+  ['electron/ipc/site-export.js', 'const cancelTasks = new Set();'],
+  ['electron/ipc/site-export.js', 'handle(\'siteExport:run\', async (p, e) => {'],
+  ['electron/ipc/site-export.js', 'ipcMain.on(\'siteExport:cancel\''],
+  ['electron/ipc/site-export.js', 'handle(\'siteExport:openDir\''],
+  ['electron/preload.js', 'apiSetPort:'],
+  ['electron/preload.js', 'onSiteExportProgress:']
+].map(([file, anchor]) => seg(file, anchor, 516));
+
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 导出物版本号/日期识别：
+ *   appinfo.appVersion/exportStamp 单一来源；md/txt/pdf 落款带 {ver}、批量导出文件名到秒、文档包 manifest.app.version、
+ *   全量备份带版本+导出时间、站点页脚/清单/结果区识别戳、目录编辑器日期徽标、提示词同口径。 */
+const R517 = [
+  ['electron/services/appinfo.js', 'function appVersion() {'],
+  ['electron/services/appinfo.js', 'function exportStamp(at) {'],
+  ['electron/services/export-text.js', 'const exportVer = () => appVersion();'],
+  ['electron/ipc/exports.js', "defaultPath: i18n.t('menu.exportFileName', { date: compactStamp() }) + '.md',"],
+  ['electron/services/archpack.js', 'app: { name: APP_NAME, version: appVersion() },'],
+  ['electron/services/zip-backup.js', 'exportedAt: exportStamp(),'],
+  ['electron/services/auto-backup.js', 'archive-auto-backup_v${appVersion()}'],
+  ['electron/ipc/storage.js', 'archive-full-backup_v${require'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 网站导出编辑器重构：方案列表旧的 se-plan-stamp 徽标已改为一组 badge（更新时间/导出形态），锚点移除 */
+  ['electron/verify/model-attribution-gate.test.mjs', 'traceAbove(']
+].map(([file, anchor]) => seg(file, anchor, 517));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.518 · 网站编辑器独立窗口预览（#site-preview 第五种窗口 + 主进程内存草稿预览 + iframe sandbox srcdoc + 重新生成闭环）
+ *   + 工具卡片「未保存/已保存」标识（ApiSection/SiteExportPanel expose saved，ToolsPage 互斥徽标）。
+ *   tools 域 12 语新键的追溯走文件头索引（isIndexedFile 已覆盖 src/i18n/parts/tools.*，由 i18nSegments 读取）。 */
+const R518 = [
+  ['src/components/settings/ApiSection.vue', 'const savedOnce = ref(false);'],
+  ['src/components/settings/ApiSection.vue', 'saved: computed(() => Number(portInput.value) === Number(st.port) && savedOnce.value)'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · savedFor 判据改读工具窗推送（上方追溯已到 Beta.528），本锚点不再登记 */
+].map(([file, anchor]) => seg(file, anchor, 518));
+
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 标签栏卡片「未保存/已保存」标识（dirty.js tabSaveState 单一判据 + TabBar 徽标）
+ *   + 网站导出「导出形态」选项（site / site-source / source，含内容源 site-export-source.js 对接 Sveltia/Decap 本地编辑）：清单 form/巡检/清理/UI/IPC/MCP/提示词全链路。 */
+const R520 = [
+  ['src/store/modules/dirty.js', 'export function markTabSaved(tabId) {'],
+  ['src/store/modules/dirty.js', 'export function tabSaveState(tab) {'],
+  ['src/store/modules/tabs.js', 'saved: false,'],
+  ['src/store/modules/tabs.js', 'tab.saved = false;'],
+  ['src/store.js', "export { markDirty, clearDirty, isTabDirty, syncActiveDirty, markTabSaved, tabSaveState } from './store/modules/dirty';"],
+  ['src/pages/PostView.vue', 'markTabSaved(props.tabId);'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · R520 原锚点 class="tab-state badge" 被 Beta.523 纯图标改造替换 → 改取现存容器 class="tab-state"（同段语义） */
+  ['src/components/TabBar.vue', 'class="tab-state"'],
+  ['src/components/TabBar.vue', 'function stateOf(tab) {'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · R520 原锚点（auto 首列）被 Beta.523 列序改为 标题/图标/关闭 → 改取现存列定义 */
+  ['src/styles/tabs.css', 'grid-template-columns: minmax(0, 1fr) auto 20px;'],
+  ['src/styles/tabs.css', '.tab-state {'],
+  ['electron/services/site-export-source.js', 'function frontmatterOf(p, ctx) {'],
+  ['electron/services/site-export-source.js', 'function buildPostMarkdown(p, ctx) {'],
+  ['electron/services/site-export-source.js', 'function buildSiteJson(ctx) {'],
+  ['electron/services/site-export-source.js', 'function buildAdminConfig(ctx) {'],
+  ['electron/services/site-export-source.js', 'function buildAdminHtml(ctx) {'],
+  ['electron/services/site-export-source.js', 'function buildContentSource(posts, ctx) {'],
+  ['electron/services/site-export-fs.js', 'const CLEAN_EXT = new Set(['],
+  ['electron/services/site-export-fs.js', 'const CLEAN_RECURSE_DIRS = new Set('],
+  ['electron/services/site-export-fs.js', 'const relDir = path.relative(root, full).replace'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 导出形态控件的 Dropdown 已并入「导出网站」按钮弹出卡片（选项仍为 exportFormOptions 单一来源），原 ≤Dropdown v-model="cfg.exportForm"…> 锚点移除 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 导出按钮的 :disabled 条件已改（导出形态由弹出卡片选，仍保留 source 形态禁用提示）；两处旧锚点改取现存行 */
+].map(([file, anchor]) => seg(file, anchor, 520));
+
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.521 · 预览窗编辑态实时更新（Live preview）：
+ *   面板 previewKey 响应式派生 + watch + 300ms 防抖（previewOpen 且非 source 才重建）→ siteExportPreviewGenerate →
+ *   主进程 push sitePreview:data；previewGenerate 回执 open；窗口 closed → sitePreview:closed 通知主窗停表。 */
+const R521 = [
+].map(([file, anchor]) => seg(file, anchor, 521));
+
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.522 · 浮窗与主窗标题栏（44px drag 区）重叠时拖拽被主窗吞：
+ *   根因 base.css 的豁免写成 .titlebar-skin .no-drag（只对标题栏后代生效），而 FloatShell 根 .float-log.no-drag 是
+ *   fixed 挂 App 根，类名挂空；Electron 文档：draggable areas ignore all pointer events，no-drag 把矩形从 drag 区排除。
+ *   修法：.no-drag 全局基类生效（合并选择器），FloatShell / FindBar 挂类即恢复指针事件；两浮窗共用外壳一处修复。 */
+const R522 = [
+  ['src/styles/base.css', '.no-drag,']
+].map(([file, anchor]) => seg(file, anchor, 522));
+
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 六项修正：
+ *   ① AiCodeSection 去风险确认勾选（acked/ai-ack 删）+ 去撤销 AI 码按钮（保留后端通道）；
+ *   ② 重装 AI 码丢失/开关反态同源根因：writeCode/clearCode 补 persistIdx、main before-quit 补 persistIndex、ai-write.setAllowed 补 persistNow；
+ *   ③ 模型识别：mcp-peer 新增 modelFromBaggage（W3C Baggage modelId）第 4 顺位；
+ *   ④ 作者名：displayName 优先 state.tool（真实接入工具 WorkBuddy）；
+ *   ⑤ 标签保存态：dirty.js tabSaveState 加编辑态门、tabs.js editing 字段 + setTabEditing、PostView 5 处同步、
+ *      TabBar 纯图标（dot/check）排在标题右边、tabs.css 栅格 标题/图标/关闭、gen-icons 新增 dot。 */
+const R523 = [
+  ['src/components/settings/AiCodeSection.vue', '<div class="warn-box ai-warn" role="note">'],
+  ['src/components/settings/AiCodeSection.vue', '<div class="ai-actions tool-actions">'],
+  ['src/components/settings/AiCodeSection.vue', 'const switchDisabled = computed(() => busy.value || (!st.allowed && !st.has));'],
+  ['src/components/settings/AiCodeSection.vue', "import { toastOk, toastErr } from '../../feedback';"],
+  ['electron/db/accounts.js', 'function writeCode(id, col, hintCol, raw) {'],
+  ['electron/db/accounts.js', 'function clearCode(id, col, hintCol) {'],
+  ['electron/main.js', "require('./keystore').persistIndex();"],
+  ['electron/services/ai-write.js', 'function setAllowed(uid, on) {'],
+  ['electron/services/mcp-peer.js', 'function modelFromBaggage(bag) {'],
+  ['electron/services/mcp-peer.js', 'function parse(req, msg) {'],
+  ['electron/services/mcp-peer.js', 'function displayName() {'],
+  ['electron/services/mcp-peer.js', 'model: headerModel || metaModel || bagModel,'],
+  ['src/store/modules/dirty.js', 'export function tabSaveState(tab) {'],
+  ['src/store/modules/tabs.js', 'editing: false,'],
+  ['src/store/modules/tabs.js', 'export function setTabEditing(tabId, on) {'],
+  ['src/store/modules/tabs.js', 'tab.editing = false;'],
+  ['src/store.js', 'setTabEditing,'],
+  ['src/pages/PostView.vue', '  setTabEditing,'],
+  ['src/pages/PostView.vue', 'async function enterEdit() {'],
+  ['src/pages/PostView.vue', 'async function newPostMode() {'],
+  ['src/components/TabBar.vue', '<span v-if="stateOf(tab)" class="tab-state"'],
+  ['src/styles/tabs.css', 'grid-template-columns: minmax(0, 1fr) auto 20px;'],
+  ['src/styles/tabs.css', '.tab-state {'],
+  ['scripts/gen-icons.mjs', "dot: ['lucide', 'dot']"]
+].map(([file, anchor]) => seg(file, anchor, 523));
+
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.524 · MCP 开关改会话级内存态（退出程序即关闭，不存开关）：
+ *   server.js 新增 sessionEnabled（默认 false、不读不写盘 enabled，仅端口/令牌按账户持久化）；
+ *   删除 keystore 登录后自启与 ipc/api 启动 handoff；main before-quit 改 setEnabled(false) 清内存态并停服。 */
+const R524 = [
+  ['electron/api/server.js', 'let sessionEnabled = false;'],
+  ['electron/api/server.js', 'function getConfig() {'],
+  ['electron/api/server.js', 'function setConfig(patch) {'],
+  ['electron/keystore.js', 'state.writable = db.checkWritable() && !db.isIntegrityCompromised();'],
+  ['electron/main.js', 'apiServer.setEnabled(false);'],
+  ['electron/ipc/api.js', "handle('api:status', async () => server.status());"]
+].map(([file, anchor]) => seg(file, anchor, 524));
+
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.525 · 工具浮层内容页重做（product / Devtool·AI workspace）：
+ *   删 ToolOverlay 底栏关闭按钮与 hint 文案（dirty 徽标移到头部）、删 ToolsPage 卡片「打开工具 >」；
+ *   ApiSection 改四段式任务流（状态 → 连接概况 → 1 复制配置 → 2 访问令牌 → 折叠诊断）；
+ *   SiteExportPanel 方案与提示词归入折叠次级区。 */
+const R525 = [
+  ['src/components/settings/ApiSection.vue', 'class="tool-sec api-sec"'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · site-export 编辑器重构：原折叠块锚点在模板替换后上方不再紧贴，改取现存 <details class="se-adv se-secondary"> 行（上方已补 Beta.528 追溯） */
+].map(([file, anchor]) => seg(file, anchor, 525));
+
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.526 · 标签栏关闭按钮坍塌修复（显式 grid-column 定位）：
+ *   MDN Auto-placement：v-if 可选保存态图标缺席时，自动放置把 .tab-close 补进第 2 列、第 3 列空置；
+ *   给 .tab-title/.tab-state/.tab-close 显式绑定 1/2/3 列，位置与可选图标解耦，三列关闭塌缩动画不变。 */
+const R526 = [
+  ['src/styles/tabs.css', '.tab-title {'],
+  ['src/styles/tabs.css', '.tab-state {'],
+  ['src/styles/tabs.css', '.tab-close {']
+].map(([file, anchor]) => seg(file, anchor, 526));
+
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.527 · MCP 访问令牌整合进目标客户端（NN/g Progressive Disclosure）：
+ *   客户端配置本身已含 Authorization: Bearer <token>，删独立步骤 2 的 TokenField 明文块与导入；
+ *   令牌字段与「重置令牌」归入步骤 1 折叠详情（api-token-inline），resetToken 后同步 genConfig 刷新 Bearer。 */
+const R527 = [
+  ['src/components/settings/ApiSection.vue', '<div class="api-token-inline">'],
+  ['src/components/settings/ApiSection.vue', '.api-token-inline {']
+].map(([file, anchor]) => seg(file, anchor, 527));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · 工具独立窗口（替代浮层）+ MCP 重排 + 网站导出编辑器（方案门 / 左设置栏 / 右实时预览 / 导出形态卡片）：
+ *   只登记「独占锚点」（同一文件同轮只取一条首锚 + 少量关键锚，避免同文件多锚挤占）；i18n 文案走文件头索引行。 */
+const R528 = [
+  ['src/components/WindowControls.vue', 'closeFn: { type: Function'],
+  ['src/components/settings/ApiSection.vue', '<div class="kv api-overview api-stats"'],
+  ['src/components/settings/ApiSection.vue', '.api-stats {'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.535 · 移除 R528 的样式锚点 `.se-gate {`：
+   *   Beta.534 编辑器去框化重写样式区，该规则上方注释已换成 534，不再含 528；
+   *   「方案门/编辑器两态」语义由上面两条模板锚点承接，不静默删。 */
+].map(([file, anchor]) => seg(file, anchor, 528));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.528 · i18n 索引段：tools 域 12 语新增编辑器 6 键（由文件头索引行承载，语言集合从磁盘派生） */
+const R528I18n = homeI18nFiles(ROOT)
+  .filter(f => f.includes('/i18n/parts/tools.'))
+  .map(f => seg(f, 'deletePlanConfirm:', 528));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.529 · R529 台账：文章选择改弹层（DocPicker）+ 结构树搜索过滤与高亮 + 导出编辑器样式复用（card sec / kv / tool-row / switch） */
+const R529 = [
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.535 · R529 三个样式/DOM 锚点随 Beta.534 去框化改写：
+   *   `<div class="card se-topbar">` → `<div class="se-topbar">`（去掉 card 框，上方仍保留 529 顶栏皮肤注释，语义 529+534 叠加）；
+   *   `<div class="se-side card-stack">` 已删（左栏改 grid 细线分区），语义由 R534 的 `.se-root {` / `.tw-panel {` 承接；
+   *   `.ctrl {` 与 `.se-gate {` 样式区上方注释已换成 534，不再含 529，移除；「方案门共享皮肤」语义由上面 se-gate-title 模板锚点承接。均不静默删。 */
+  ['src/components/tools/DocPicker.vue', '<Teleport to="body">'],
+  ['src/components/tools/DocPicker.vue', 'function openPop() {'],
+  ['src/components/tools/DocPicker.vue', '.doc-picker-pop {'],
+  ['src/components/tools/DocTreeNode.vue', '<mark v-if="p.hit" class="dt-hl">{{ p.text }}</mark>'],
+  ['src/components/tools/DocTreeNode.vue', '.dt-hl {'],
+  ['src/components/tools/DocTree.vue', '<template>'],
+  ['src/components/tools/DocTree.vue', '<div v-if="searchable" class="field-inline doc-tree-search">'],
+  ['src/components/tools/DocTree.vue', 'function matchParts(label, needle) {'],
+  ['src/components/tools/DocTree.vue', '<div v-else-if="query && posts.length" class="dim doc-tree-empty">'],
+  ['src/components/tools/DocTree.vue', '.doc-tree-wrap.is-embedded {'],
+  ['electron/verify/beta529-doc-picker-and-site-style.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"]
+].map(([file, anchor]) => seg(file, anchor, 529));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.529 · i18n 索引段：tools 域 12 语新增 3 键 exportScopeAll/docSearchPlaceholder/docSearchEmpty（由文件头索引行承载，语言集合从磁盘派生） */
+const R529I18n = homeI18nFiles(ROOT)
+  .filter(f => f.includes('/i18n/parts/tools.'))
+  .map(f => seg(f, 'docSearchPlaceholder:', 529));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.531 · R531 台账：自检探针不记入接入身份（mcp-peer.isSelfCheck）+ 旧数据净化 + 换程序清旧模型 + ApiSection 当前接入 1.5s 同步 + 连接概况单列 kv 版面 + 删步骤编号字标 */
+const R531 = [
+  ['electron/services/mcp-peer.js', 'function isSelfCheck(req, msg) {'],
+  ['electron/services/mcp-peer.js', 'function observe(req, msg) {'],
+  ['electron/services/mcp-peer.js', 'if (str(j.name) === SELFCHECK_CLIENT) {'],
+  ['electron/services/mcp-peer.js', 'if (state.name && state.name !== info.name) {'],
+  ['electron/services/mcp-peer.js', 'isSelfCheck, SELFCHECK_HEADER, SELFCHECK_CLIENT'],
+  ['electron/services/mcp-selfcheck.js', "const { SELFCHECK_HEADER, SELFCHECK_CLIENT } = require('./mcp-peer');"],
+  ['electron/services/mcp-selfcheck.js', "[SELFCHECK_HEADER]: '1'"],
+  ['src/components/settings/ApiSection.vue', 'class="api-step-head"'],
+  ['src/components/settings/ApiSection.vue', 'const PEER_POLL_MS = 1500;'],
+  ['src/components/settings/ApiSection.vue', 'function samePeer(a, b) {'],
+  ['src/components/settings/ApiSection.vue', '.api-stats {'],
+  ['src/components/settings/ApiSection.vue', '.api-val {'],
+  ['electron/verify/beta531-mcp-identity-and-overview-layout.test.mjs', "import { readFileSync, existsSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';"]
+].map(([file, anchor]) => seg(file, anchor, 531));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.532 · R532 台账：MCP 配置折叠标题换 apiConfigDetail（配置内容与令牌）并删重复「配置文件位置」行 + AI 说明复制按钮移入方框 */
+const R532 = [
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.540 · 移除 R532 的旧锚点 `<summary>{{ t('settings.apiConfigDetail') }}</summary>`：
+   *   用户「除目录工具外，其它折叠取消」——「配置内容与令牌」折叠整体取消改作直出小标题 `.api-subtitle`，
+   *   锚点随新结构改写为下方 `<span class="api-subtitle">` 模板锚点（其上方紧贴 540 追溯注释并同写 532 沿用）；语义（配置标题用 apiConfigDetail）承接不丢。 */
+  ['src/components/settings/ApiSection.vue', '<span class="api-subtitle">'],
+  ['src/components/settings/AiCodeSection.vue', '<div class="ai-prompt" v-if="st.has">'],
+  ['src/components/settings/AiCodeSection.vue', '.ai-prompt-title {'],
+  ['electron/verify/beta532-config-disclosure-and-ai-prompt.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"]
+].map(([file, anchor]) => seg(file, anchor, 532));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.532 · i18n 索引段：settings 域 12 语折叠标题键 apiConfigPath → apiConfigDetail（文件头索引行承载，语言集合磁盘派生） */
+const R532I18n = homeI18nFiles(ROOT)
+  .filter(f => f.includes('/i18n/parts/settings.'))
+  .map(f => seg(f, 'apiConfigDetail:', 532));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.533 · R533 台账：工具卡片状态自取/转发修复（toolStatus 共享派生 + ToolsPage 挂载取数 + 主进程转发 on/label + 关窗保留状态） */
+const R533 = [
+  ['src/utils/toolStatus.js', 'export function mcpStatusDef(running) {'],
+  ['src/components/settings/ApiSection.vue', 'status: computed(() => mcpCardStatus(st.running, t)),'],
+  ['electron/verify/beta533-tool-card-status.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"]
+].map(([file, anchor]) => seg(file, anchor, 533));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.534 · R534 台账（额度中断后补齐）：编辑器去框化对齐主界面 + 工具窗尺寸对齐主程序 + 删重复 useSkin 开关 */
+const R534 = [
+  ['electron/verify/beta534-site-editor-mainstyle.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"]
+].map(([file, anchor]) => seg(file, anchor, 534));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.534 · i18n 索引段：tools 域 12 语删除 applySkin（文件头索引行承载，语言集合从磁盘派生） */
+const R534I18n = homeI18nFiles(ROOT)
+  .filter(f => f.includes('/i18n/parts/tools.'))
+  .map(f => seg(f, 'docSearchPlaceholder:', 534));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.535 · R535 台账：工具窗关闭按钮失效修复（补挂 ConfirmDialog + 关闭链路收敛到 popup close 单点守卫 + requestClose/IPC 简化） */
+const R535 = [
+  /* 功能联动点：Beta.534 删 useSkin 开关 → previewKey 恒 true，beta521 断言如实改写 */
+].map(([file, anchor]) => seg(file, anchor, 535));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · R536 台账：统一所有阴影向浅阴影对齐（8 套彩色主题 token 统一 + 6 处硬编码投影收敛到共享 token） */
+const R536 = [
+  ['src/styles/themes.css', '--shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);'],
+  ['src/components/BackToTop.vue', 'box-shadow: var(--shadow);'],
+  ['src/components/FloatShell.vue', 'box-shadow: var(--shadow-lg);'],
+  ['src/styles/components.css', 'box-shadow: var(--shadow);'],
+  ['src/components/SharePanel.vue', 'box-shadow: var(--shadow-lg);'],
+  ['src/components/SharePanel.vue', 'box-shadow: var(--shadow);'],
+  ['src/App.vue', 'box-shadow: var(--shadow);'],
+  ['electron/verify/beta536-shadow-unification.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"]
+].map(([file, anchor]) => seg(file, anchor, 536));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.537 · R537 台账：标签未保存状态点放大到业界 8px（CSS 实心圆替代过小 dot 图标，溢出列表共用容器一并放大） */
+const R537 = [
+  ['src/styles/tabs.css', '.tab-state.warn > svg {'],
+  ['src/styles/tabs.css', '.tab-state.warn::after {'],
+  ['electron/verify/beta537-unsaved-dot-size.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"]
+].map(([file, anchor]) => seg(file, anchor, 537));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · R538 台账：删除旧「网站导出」工具及死代码，改为「静态站源」内容源导出 + 静态站源交接提示词 + 现代双栏 UI；所有工具改为主窗内弹窗（Mask + .modal） */
+const R538 = [
+  ['electron/services/site-export.js', "const { buildContentSource } = require('./site-export-source');"],
+  ['electron/services/site-export.js', 'function optimizeBodyHtml(html, ctx) {'],
+  ['electron/services/site-export.js', 'function navModeOf(opts) {'],
+  ['electron/services/site-export.js', 'function buildSourceExport(posts, opts) {'],
+  ['electron/services/site-export.js', 'const manifest = {'],
+  ['electron/services/site-export-source.js', 'function buildSiteJson(ctx) {'],
+  ['electron/services/site-export-prompt.js', 'const LAYOUT = ['],
+  ['electron/services/site-export-prompt.js', 'function buildHandoffPrompt(config, ctx) {'],
+  ['electron/ipc/site-export.js', 'function buildFromPayload(p, exportedAt) {'],
+  ['electron/ipc/site-export.js', "handle('siteExport:previewSource'"],
+  ['electron/ipc/site-export.js', "handle('siteExport:run'"],
+  ['electron/ipc.js', "const { registerSiteExport } = require('./ipc/site-export');"],
+  ['electron/preload.js', "siteExportPreviewSource: p => call('siteExport:previewSource', p),"],
+  ['electron/api/tools.js', 'const READ_ONLY = Object.freeze('],
+  ['electron/services/ai-write.js', "'ui_navigate',"],
+  ['electron/window.js', 'function broadcastAppearance(patch) {'],
+  ['src/main.js', "import { WINDOW_MODE } from './utils/windowMode';"],
+  ['src/main.js', 'isTray ? TrayMenu : isGuide ? GuideWindow : isSearch ? SearchWindow : App'],
+  ['src/utils/windowMode.js', 'export const WINDOW_MODE ='],
+  ['src/composables/useWindowControls.js', 'const api = isGuide ? guide : isSearch ? search : main;'],
+  ['src/pages/guide-doc.js', "{ k: t('tools.siteSourceTitle'), v: t('tools.siteSourceDesc') },"],
+  ['src/pages/ToolsPage.vue', '<Mask v-if="activeId" ref="maskRef"'],
+  ['src/pages/ToolsPage.vue', '<span v-if="activeDirty"'],
+  ['src/pages/ToolsPage.vue', '<template v-if="activeTool.id === \'mcp\'">'],
+  ['src/pages/ToolsPage.vue', 'const toolDefs = ['],
+  ['src/pages/ToolsPage.vue', 'const tools = computed(() =>'],
+  ['src/pages/ToolsPage.vue', 'async function guardClose() {'],
+  ['src/pages/ToolsPage.vue', 'async function onGlobalRefresh() {'],
+  ['src/utils/toolStatus.js', 'export function siteSourceStatusDef(plans) {'],
+  ['src/utils/toolStatus.js', 'export function siteSourceCardStatus(plans, translate) {'],
+  ['src/components/tools/SiteSourcePanel.vue', '<section class="ss-pane ss-form"'],
+  ['src/components/tools/SiteSourcePanel.vue', '<section class="ss-pane ss-preview"'],
+  ['src/components/tools/SiteSourcePanel.vue', '<footer class="ss-foot">'],
+  ['src/components/tools/SiteSourcePanel.vue', 'defineExpose({'],
+  ['src/components/tools/SiteSourcePanel.vue', '.ss {'],
+  ['electron/verify/beta488-theme-css-packed.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"],
+  ['electron/verify/beta517-export-stamp.test.mjs', "section('4. 静态站源：清单 / 结果区 版本·日期识别戳');"],
+  ['electron/verify/beta463-tools-card-refresh.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"],
+  ['electron/verify/beta470-tool-detail-export-tree.test.mjs', '点击卡片打开工具弹窗（openTool）'],
+  ['electron/verify/beta529-doc-picker-and-site-style.test.mjs', `ok(/<section class="ss-pane ss-form"/.test(siteTpl) && /<section class="ss-pane ss-preview"/.test(siteTpl), '★ 主体双栏：左设置 .ss-form + 右导出源预览 .ss-preview');`],
+  ['electron/verify/beta533-tool-card-status.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"],
+  ['electron/verify/beta534-site-editor-mainstyle.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"],
+  ['electron/verify/beta450-txt-prompt-writechannel-debug.test.mjs', "  for (const h of ['## 1. Goal', '## 2. Locked settings', '## 4. Output layout', '## 5. Authoritative sources', '## 8. Hard constraints', '## 9. Edge cases', '## 10. Delivery evidence', '## 11. Stop conditions', '## 12. Human-AI split']) {"],
+  ['electron/verify/beta452-mcp-fullpower.test.mjs', "    列表补全: ['list_trash', 'list_versions', 'list_notes', 'list_reminders']"],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · R452 锚点顺延：工具总数 35 → 36（export_library），锚点改为当前断言文本 */
+  ['electron/verify/beta453-mcp-full-coverage.test.mjs', 'ok(TOOLS.length === 36, `工具总数 36（实得 ${TOOLS.length}）`);'],
+  ['electron/verify/beta464-ui-seven-fixes.test.mjs', "const sitePanel = read('src/components/tools/SiteSourcePanel.vue');"],
+  ['electron/verify/beta475-ui-fixes.test.mjs', '★ 静态站源卡 folder（内容源目录，与面板语义一致）'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · R452 锚点顺延：工具总数 35 → 36（export_library），锚点改为当前断言文本 */
+  ['electron/verify/mcp-api.test.mjs', 'ok(names.length === 36, `tools/list 返回 36 个工具（14 读 + 22 写/操作，实得 ${names.length}）`);'],
+  ['electron/verify/beta538-static-site-source-tools-modal.test.mjs', "import { readFileSync, existsSync, readdirSync } from 'node:fs';"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta538-static-site-source-tools-modal.test.mjs',"],
+  ['electron/verify/attribution-ledger.mjs', 'const R538 = [']
+].map(([file, anchor]) => seg(file, anchor, 538));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · i18n 索引段：tools 域 12 语静态站源改版（新键/更名/删死键）与 sys 域 12 语删除旧网站导出专用 21 键 */
+const R538SysI18n = readdirSync(path.join(ROOT, 'electron/i18n/parts'))
+  .filter(f => /^sys\.[^.]+\.js$/.test(f))
+  .map(f => seg(`electron/i18n/parts/${f}`, 'mcpPaused:', 538));
+const R538ToolsI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^tools\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'siteSourceTitle:', 538));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.539 · R539 台账：声明支持的静态博客编辑器 + 适配 Gridea Pro（post/ + config/*.json + post-images/ + 双日期名称型 frontmatter），目标编辑器下拉与 12 语声明文案 */
+const R539 = [
+  ['electron/services/site-export.js', "const { buildGrideaContentSource } = require('./site-export-source');"],
+  ['electron/services/site-export.js', "const target = o.target === 'gridea' ? 'gridea' : 'sveltia';"],
+  ['electron/services/site-export.js', "const contentSource = target === 'gridea'"],
+  ['electron/services/site-export-source.js', 'function grideaSlug(name) {'],
+  ['electron/services/site-export-source.js', 'function grideaFrontmatterOf(p, ctx) {'],
+  ['electron/services/site-export-source.js', 'function buildGrideaConfigs(ctx, posts) {'],
+  ['electron/services/site-export-source.js', 'function buildGrideaContentSource(posts, ctx) {'],
+  ['electron/services/site-export-prompt.js', 'const SUPPORTED_EDITORS = ['],
+  ['electron/services/site-export-prompt.js', 'const GRIDEA_LAYOUT = ['],
+  ['electron/services/site-export-prompt.js', "const target = cfg.target === 'gridea' ? 'gridea' : 'sveltia';"],
+  ['src/components/tools/SiteSourcePanel.vue', '<div class="ss-field ss-target">'],
+  ['src/components/tools/SiteSourcePanel.vue', "target: 'sveltia',"],
+  ['src/components/tools/SiteSourcePanel.vue', 'const targetOptions = computed(() => ['],
+  ['src/components/tools/SiteSourcePanel.vue', '.ss-target {'],
+  ['electron/verify/beta539-gridea-pro-supported-editors.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"],
+  ['electron/verify/beta539-gridea-pro-supported-editors.test.mjs', "section('1. Gridea Pro 兼容内容源产物（post/ + config JSON + post-images/ + manifest）');"],
+  ['electron/verify/beta539-gridea-pro-supported-editors.test.mjs', "section('6. 台账 / 契约注册 / 规格与验收文档');"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta539-gridea-pro-supported-editors.test.mjs',"],
+  ['electron/verify/attribution-ledger.mjs', 'const R539 = [']
+].map(([file, anchor]) => seg(file, anchor, 539));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.539 · i18n 索引段：tools 域 12 语新增目标编辑器声明 4 键（targetEditor/targetSveltia/targetGridea/targetHint） */
+const R539ToolsI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^tools\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'siteSourceTitle:', 539));
+
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.540 · R540 台账：MCP 面板向静态站源看齐（细线分区/去卡片框）+ 除「工具目录」外两处折叠取消（配置内容与令牌、运行诊断直出）+ 共享 .tool-sec-title */
+const R540 = [
+  ['src/styles/components.css', '.tool-sec-title {'],
+  ['src/components/settings/ApiSection.vue', '<div class="api-group">'],
+  ['src/components/settings/ApiSection.vue', '<div class="tool-sec-title">{{ t(\'settings.apiOverview\') }}</div>'],
+  ['src/components/settings/ApiSection.vue', '<span class="api-subtitle">{{ t(\'settings.apiConfigDetail\') }}</span>'],
+  ['src/components/settings/ApiSection.vue', '<div class="api-token-inline">'],
+  ['src/components/settings/ApiSection.vue', '<div class="api-group api-diag">'],
+  ['src/components/settings/ApiSection.vue', '<details class="api-catalog" v-if="catalog.total">'],
+  ['src/components/settings/ApiSection.vue', '.api-group {'],
+  ['src/components/settings/ApiSection.vue', '.api-config {'],
+  ['src/components/settings/ApiSection.vue', '.api-subtitle {'],
+  ['src/components/settings/AiCodeSection.vue', '<h3 class="tool-sec-title ai-title">{{ t(\'settings.aiCodeTitle\') }}</h3>'],
+  ['src/components/settings/AiCodeSection.vue', '<div class="ai-switch-row">'],
+  ['src/components/settings/AiCodeSection.vue', '.ai-title {'],
+  ['electron/verify/beta540-mcp-panel-align-site-source.test.mjs', "import { readFileSync, existsSync } from 'node:fs';"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta540-mcp-panel-align-site-source.test.mjs',"],
+  ['electron/verify/attribution-ledger.mjs', 'const R540 = [']
+].map(([file, anchor]) => seg(file, anchor, 540));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · i18n 索引段：settings 域 12 语新增分区标题键 apiOverview / apiDiagTitle（文件头索引行承载，语言集合磁盘派生） */
+const R540SettingsI18n = homeI18nFiles(ROOT)
+  .filter(f => f.includes('/i18n/parts/settings.'))
+  .map(f => seg(f, 'apiOverview:', 540));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · R541 台账：MCP 对齐 Gridea Pro（Resources/Prompts、未开启写能力不上写工具、删除确认回执）+ 静态站源（校验和、差异预览、动态自定义字段、Gridea cover/top/附加菜单） */
+const R541 = [
+  ['electron/api/mcp.js', "const mcpContext = require('./mcp-context');"],
+  ['electron/api/mcp.js', 'RES_NOT_FOUND: -32002,'],
+  ['electron/api/mcp.js', 'capabilities: { tools: { listChanged: false }, resources: {}, prompts: {} },'],
+  ['electron/api/mcp.js', "case 'resources/list':"],
+  ['electron/api/mcp.js', 'tools: visibleTools().map(t => ({ name: t.name, description: t.description, inputSchema: t.inputSchema }))'],
+  ['electron/api/mcp-context.js', 'const RESOURCES = ['],
+  ['electron/api/mcp-context.js', 'function listResources() {'],
+  ['electron/api/mcp-context.js', 'function readResource(uri) {'],
+  ['electron/api/mcp-context.js', 'const PROMPTS = ['],
+  ['electron/api/mcp-context.js', 'function listPrompts() {'],
+  ['electron/api/mcp-context.js', 'function getPrompt(name, args) {'],
+  ['electron/api/tools.js', 'function visibleTools() {'],
+  ['electron/api/tools.js', 'module.exports = { TOOLS, TOOL_MAP, READ_ONLY, NEEDS_CONFIRM, catalog, visibleTools };'],
+  ['electron/services/site-export.js', 'fieldDefs: Array.isArray(o.fieldDefs) ? o.fieldDefs : [],'],
+  ['electron/services/site-export.js', 'checksums: checksumsOf(files)'],
+  ['electron/services/site-export.js', 'function checksumsOf(files) {'],
+  ['electron/services/site-export-source.js', 'function fieldsWidgetBlock(ctx) {'],
+  ['electron/services/site-export-source.js', 'function buildAdminConfig(ctx) {'],
+  ['electron/services/site-export-source.js', 'function grideaFrontmatterOf(p, ctx) {'],
+  ['electron/services/site-export-source.js', 'for (const raw of String((ctx && ctx.grideaMenus)'],
+  ['electron/services/site-export-fs.js', 'async function scanCandidates(root) {'],
+  ['electron/services/site-export-fs.js', 'async function staleGenerated(root, keep) {'],
+  ['electron/services/site-export-fs.js', 'async function diffExport(outDir, files) {'],
+  ['electron/ipc/site-export.js', 'function fieldDefsSafe() {'],
+  ['electron/ipc/site-export.js', 'function buildFromPayload(p, exportedAt) {'],
+  ['electron/ipc/site-export.js', "handle('siteExport:previewDiff', async p => {"],
+  ['electron/preload.js', "siteExportPreviewDiff: p => call('siteExport:previewDiff', p),"],
+  ['src/components/tools/SiteSourcePanel.vue', '<div class="ss-field ss-target">'],
+  ['src/components/tools/SiteSourcePanel.vue', '<span v-if="diff" class="ss-pv-meta ss-pv-diff">'],
+  ['src/components/tools/SiteSourcePanel.vue', "grideaMenus: '',"],
+  ['src/components/tools/SiteSourcePanel.vue', 'const diff = ref(null);'],
+  ['electron/api/tools-write.js', 'return { id, trashed: true, confirmed: { via: dpTicket.via, title: dpTicket.title } };'],
+  ['electron/api/tools-write.js', 'return { id, purged: true, confirmed: { via: pgTicket.via, title: pgTicket.title } };'],
+  ['electron/api/tools-write.js', 'return { postId, versionId, restored: true, confirmed: { via: rvTicket.via, title: rvTicket.title } };'],
+  ['electron/api/tools-write.js', 'return { id, deleted: true, confirmed: { via: drTicket.via, title: drTicket.title } };'],
+  ['electron/api/tools-write.js', 'return { id, deleted: true, confirmed: { via: dcTicket.via, title: dcTicket.title } };'],
+  ['electron/api/tools-write.js', 'return { id, deleted: true, confirmed: { via: dtTicket.via, title: dtTicket.title } };'],
+  ['electron/api/tools-write.js', 'return { id, deleted: true, confirmed: { via: dfTicket.via, title: dfTicket.title } };'],
+  ['electron/api/tools-write.js', 'return { id, deleted: true, confirmed: { via: dnTicket.via, title: dnTicket.title } };'],
+  ['electron/api/tools-write.js', 'return { id, deleted: true, confirmed: { via: dmTicket.via, title: dmTicket.title } };'],
+  ['electron/verify/mcp-api.test.mjs', "const toolCount = require(path.join(ROOT, 'electron/api/tools.js')).visibleTools().length;"],
+  ['electron/verify/beta541-mcp-extras-and-site-source.test.mjs', "const state = require(path.join(ROOT, 'electron/state.js'));"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta541-mcp-extras-and-site-source.test.mjs',"],
+  ['electron/verify/attribution-ledger.mjs', 'const R541 = [']
+].map(([file, anchor]) => seg(file, anchor, 541));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · i18n 索引段：sys 域 12 语新增 Resources/Prompts 文案与描述使用时机、tools 域 12 语新增差异摘要/Gridea 菜单 3 键（文件头索引行承载，语言集合磁盘派生） */
+const R541SysI18n = readdirSync(path.join(ROOT, 'electron/i18n/parts'))
+  .filter(f => /^sys\.[^.]+\.js$/.test(f))
+  .map(f => seg(`electron/i18n/parts/${f}`, 'mcpResSiteInfo:', 541));
+const R541ToolsI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^tools\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'diffSummary:', 541));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.542 · R542 台账：MCP 附加式适配（server/discover、ttlMs/cacheScope）+ SSE 通知通道（进度/取消）+ 516 决策留档 */
+const R542 = [
+  ['electron/api/mcp.js', 'const MODERN_PROTOCOL = \'2026-07-28\';'],
+  ['electron/api/mcp.js', 'const CAPABILITIES = { tools: { listChanged: false }, resources: {}, prompts: {} };'],
+  ['electron/api/mcp.js', "case 'server/discover':"],
+  ['electron/api/mcp.js', 'supportedVersions: [...SUPPORTED_VERSIONS],'],
+  ['electron/api/mcp.js', '...mcpContext.cacheHints()'],
+  ['electron/api/mcp-context.js', 'const CACHE_HINTS = Object.freeze({ ttlMs: 0, cacheScope: \'private\' });'],
+  ['electron/api/mcp-context.js', 'const cacheHints = () => ({ ...CACHE_HINTS });'],
+  ['electron/api/mcp-context.js', '...cacheHints()'],
+  ['electron/api/mcp-stream.js', 'function openStream(res, opts = {}) {'],
+  ['electron/api/mcp-stream.js', 'function broadcast(payload, opts = {}) {'],
+  ['electron/api/mcp-stream.js', 'function emitProgress(progressToken, progress, total, message) {'],
+  ['electron/api/mcp-stream.js', 'function emitCancelled(requestId, reason) {'],
+  ['electron/api/mcp-stream.js', 'function streamCount() {'],
+  ['electron/api/mcp-stream.js', 'function closeAll() {'],
+  ['electron/api/server.js', "const mcpStream = require('./mcp-stream');"],
+  ['electron/api/server.js', 'if (req.method === \'GET\') {'],
+  ['electron/api/server.js', 'mcpStream.openStream(res, { progressToken });'],
+  ['electron/api/server.js', 'mcpStream.closeAll();'],
+  ['electron/api/server.js', 'streams: mcpStream.streamCount(),'],
+  ['electron/verify/mcp-api.test.mjs', 'PUT → 405（只接受 GET 建通知流 / POST 调协议）'],
+  ['electron/verify/beta542-mcp-discover-cache-sse.test.mjs', "ok(ms.includes('MODERN_PROTOCOL'),"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta542-mcp-discover-cache-sse.test.mjs',"],
+  ['electron/verify/attribution-ledger.mjs', 'const R542 = [']
+].map(([file, anchor]) => seg(file, anchor, 542));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · R543 台账：账户级可选「登录绑定本机」—— accounts.mac_bound 列与判据、verifyLogin 跳过 MAC、IPC get/setMacBound（验密码）、AccountSection 开关行 + VerifyPassModal、UserGate 徽标 */
+const R543 = [
+  ['electron/db/accounts.js', "add('mac_bound', 'INTEGER DEFAULT 1');"],
+  ['electron/db/accounts.js', 'mac_bound INTEGER DEFAULT 1,'],
+  ['electron/db/accounts.js', "function isMacBound(a) {"],
+  ['electron/db/accounts.js', "function setMacBound(id, on) {"],
+  ['electron/db/accounts.js', 'if (isMacBound(a) && a.mac !== mac) {'],
+  ['electron/ipc/auth.js', "'users:getMacBound',"],
+  ['electron/ipc/auth.js', "'users:setMacBound'"],
+  ['electron/ipc/auth.js', 'macBound: ACC().isMacBound(a),'],
+  ['electron/ipc/auth.js', 'macBound: ACC().isMacBound(ACC().getAccount(acc.id) || acc),'],
+  ['electron/ipc/boot.js', 'macBound: db.accounts.isMacBound(a),'],
+  ['electron/keystore.js', 'macBound: db.accounts.isMacBound(account),'],
+  ['electron/preload.js', 'getMacBound: p => call(\'users:getMacBound\', p),'],
+  ['electron/preload.js', 'setMacBound: p => call(\'users:setMacBound\', p),'],
+  ['src/components/settings/AccountSection.vue', 'class="kv-row mac-bind-row"'],
+  ['src/components/settings/AccountSection.vue', 'function askToggleMacBind() {'],
+  ['src/components/settings/AccountSection.vue', 'async function submitMacBind(password) {'],
+  ['src/components/UserGate.vue', 'u.macBound === false'],
+  ['src/components/settings/VerifyPassModal.vue', 'defineProps({'],
+  ['src/components/settings/VerifyPassModal.vue', 'function submit() {'],
+  ['electron/verify/beta543-mac-bind-optional.test.mjs', 'accounts.isMacBound(accounts.getAccount(a.id)) === true'],
+  ['scripts/run-tests.mjs', "'electron/verify/beta543-mac-bind-optional.test.mjs',"],
+  ['electron/verify/attribution-ledger.mjs', 'const R543 = [']
+].map(([file, anchor]) => seg(file, anchor, 543));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · i18n 段：settings 域 12 语新增「登录绑定本机」10 键（文件头索引行承载，语言集合磁盘派生） */
+const R543SettingsI18n = homeI18nFiles(ROOT)
+  .filter(f => f.includes('/i18n/parts/settings.'))
+  .map(f => seg(f, 'macBindTitle:', 543));
+
+
 
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.480 · i18n 段与 LEDGER 同处：
  * 语言集合从磁盘派生（homeI18nFiles），每文件只登记一条 headerOnly 段——追溯由文件头索引行承载；
@@ -1983,6 +2697,425 @@ const i18nSegments = homeI18nFiles(ROOT).map(f => ({
  * 由 model-attribution-gate 的 ②b 节按索引行校验（结构上是「同一节点多段共用一行索引」，不是免检）。
  * 「await refresh();」这一 Beta.492 段也在其中：它上方是上一条语句，贴不住注释，追溯由 onMounted 上方的索引行承载。 */
 export const INDEXED_ANCHORS = ['await refresh();'];
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · R544 台账：543 MAC 绑定复审修正（换机开启绑定改绑当前设备 / 意图锁定 / 中性徽标）+ 局域共享「允许他人通过浏览器读取」开关、分享链接、浏览器阅读页（lan-web）与 12 语文案 */
+const R544 = [
+  ["electron/db/accounts.js", "  if (isMacBound(a) === !!on) return a;"],
+  ["electron/ipc/auth.js", "    let rebound = false;"],
+  ["electron/ipc/auth.js", "    return { id: row.id, macBound: ACC().isMacBound(row), mac: row.mac, rebound };"],
+  ["electron/ipc/lanshare.js", "function isBrowserRead() {"],
+  ["electron/ipc/lanshare.js", "function browserLinks() {"],
+  ["electron/ipc/lanshare.js", "    browserRead: isBrowserRead()"],
+  ["electron/ipc/lanshare.js", "          browserRead: false,"],
+  ["electron/ipc/lanshare.js", "      browserRead: isBrowserRead(),"],
+  ["electron/ipc/lanshare.js", "        browserRead: isBrowserRead(),"],
+  ["electron/ipc/lanshare.js", "        authEnabled: on,"],
+  ["electron/ipc/lanshare.js", "      return { token: tk, browserLinks: browserLinks() };"],
+  ["electron/ipc/lanshare.js", "    'lan:setBrowserRead',"],
+  ["electron/preload.js", "  lanSetBrowserRead: p => call('lan:setBrowserRead', p),"],
+  ["electron/services/lan-share.js", "const lanWeb = require('./lan-web');"],
+  ["electron/services/lan-share.js", "let browserReadRuntime = false;"],
+  ["electron/services/lan-share.js", "function sendHtml(res, html) {"],
+  ["electron/services/lan-share.js", "function sendRootPage(res) {"],
+  ["electron/services/lan-share.js", "  if (browserReadRuntime) return sendBrowserPage(res);"],
+  ["electron/services/lan-share.js", "  return sendHtml(res, html);"],
+  ["electron/services/lan-share.js", "function sendBrowserPage(res) {"],
+  ["electron/services/lan-share.js", "  return sendHtml(res, lanWeb.pageHtml());"],
+  ["electron/services/lan-share.js", "        browserRead: browserReadRuntime"],
+  ["electron/services/lan-share.js", "    if (p === '/') return sendRootPage(res);"],
+  ["electron/services/lan-share.js", "function startShare({ port, token: t, name, authEnabled = true, allowCopy = false, browserRead = false, expireAt = 0 }) {"],
+  ["electron/services/lan-share.js", "  browserReadRuntime = !!browserRead;"],
+  ["electron/services/lan-share.js", "function setBrowserRead(v) {"],
+  ["electron/services/lan-share.js", "function isBrowserRead() {"],
+  ["electron/services/lan-share.js", "  setBrowserRead,"],
+  ["electron/services/lan-web.js", "const i18n = require('../i18n');"],
+  ["electron/verify/beta544-lan-browser-read.test.mjs", "import fs from 'node:fs';"],
+  ["electron/verify/beta544-lan-browser-read.test.mjs", "const { ok, section, done } = createHarness();"],
+  ["electron/verify/beta544-mac-bind-review-fixes.test.mjs", "import fs from 'node:fs';"],
+  ["electron/verify/beta544-mac-bind-review-fixes.test.mjs", "const { ok, section, done } = createHarness();"],
+  ["scripts/run-tests.mjs", "  'electron/verify/beta544-mac-bind-review-fixes.test.mjs',"],
+  ["scripts/run-tests.mjs", "  'electron/verify/beta544-lan-browser-read.test.mjs',"],
+  ["src/components/SharePanel.vue", "              <div class=\"sp-row sp-switch sp-web\">"],
+  ["src/components/SharePanel.vue", "            <div v-if=\"status.browserRead\" class=\"sp-token-block sp-weblink\">"],
+  ["src/components/SharePanel.vue", "const webSwitchEl = ref(null);"],
+  ["src/components/SharePanel.vue", "  browserRead: false,"],
+  ["src/components/SharePanel.vue", "    status.browserRead = !!r.browserRead;"],
+  ["src/components/SharePanel.vue", "      status.browserLinks = (r && r.browserLinks) || status.browserLinks;"],
+  ["src/components/SharePanel.vue", "async function toggleBrowserRead(v) {"],
+  ["src/components/SharePanel.vue", "    status.browserRead = !!(r && r.browserRead);"],
+  ["src/components/SharePanel.vue", "    status.browserLinks = (r && r.browserLinks) ? r.browserLinks : [];"],
+  ["src/components/SharePanel.vue", ".sp-weblinks {"],
+  ["src/components/UserGate.vue", "                  <em v-if=\"u.kind === 'human' && u.macBound === false\" class=\"badge-off\">{{ t('settings.macBindOff') }}</em></b>"],
+  ["src/components/settings/AccountSection.vue", "const pendingMacBind = ref(null);"],
+  ["src/components/settings/AccountSection.vue", "function askToggleMacBind() {"],
+  ["src/components/settings/AccountSection.vue", "function closeMacBindConfirm() {"],
+  ["src/components/settings/AccountSection.vue", "  const want = pendingMacBind.value !== null ? pendingMacBind.value : !!(store.user && store.user.macBound === false);"],
+  ["src/components/settings/AccountSection.vue", "    if (store.user) {"],
+  ["src/styles/components.css", ".badge-off {"],
+  ['electron/verify/attribution-ledger.mjs', 'const R544 = [']
+].map(([file, anchor]) => seg(file, anchor, 544));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · i18n 索引段：lanshare 域 12 语「浏览器读取」10 键；sys 域 12 语阅读页 17 键 + 根页提示；guide 域 12 语共享限制补「可开启浏览器读取」口径 */
+const R544LanshareI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^lanshare\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'webReadSwitch:', 544));
+const R544SysI18n = readdirSync(path.join(ROOT, 'electron/i18n/parts'))
+  .filter(f => /^sys\.[^.]+\.js$/.test(f))
+  .map(f => seg(`electron/i18n/parts/${f}`, 'lanWebTitle:', 544));
+const R544GuideI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^guide\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'f8Limit:', 544));
+
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · R545 台账：发展方案 CloseBook.544 第 1 阶段三项（1.1 外链恢复 / 1.2 换机迁移向导 / 1.3 标准 Markdown 无损导出）
+ * 锚点各取 Beta.545 追溯注释紧邻下一行；i18n 域（post / settings / menu / common）走文件头索引行（indexed 段） */
+const R545 = [
+  ["electron/ipc.js", "const { registerMigrate } = require('./ipc/migrate');"],
+  ["electron/ipc.js", "registerMigrate();"],
+  ["electron/preload.js", "mdExportStandard: p => call('md:exportStandard', p),"],
+  ["electron/window.js", "const { BrowserWindow, nativeImage, Tray, ipcMain, app, screen, shell } = require('electron');"],
+  ["electron/window.js", "wc.setWindowOpenHandler(({ url }) => {"],
+  ["electron/services/zip-backup.js", "function backupAll(dataDir, pass, extraFiles) {"],
+  ["electron/services/zip-backup.js", "for (const x of Array.isArray(extraFiles) ? extraFiles : []) {"],
+  ["electron/services/export-text.js", "const crypto = require('crypto');"],
+  ["electron/services/export-text.js", "function inlineToMd(html, decode = true, opts) {"],
+  ["electron/services/export-text.js", "function listToMd(listHtml, opts) {"],
+  ["electron/services/export-text.js", "function tableToMd(tb, opts) {"],
+  ["electron/services/export-text.js", "function htmlToMarkdown(html, opts) {"],
+  ["electron/services/export-text.js", "function yamlScalar(v) {"],
+  ["electron/services/restore-root.js", "async function restoreRootFromZip(buf, opts = {}) {"],
+  ["electron/services/restore-root.js", "const acc = db.currentAccount();"],
+  ["electron/services/migrate-pack.js", "function readManifest(buf) {"],
+  ["electron/db/core.js", "allowedSchemes: ['http', 'https', 'mailto', 'data'],"],
+  ["electron/db/core.js", "transformTags: { a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer', target: '_blank' }) }"],
+  ["electron/ipc/exports.js", "const zipBackup = require('../services/zip-backup');"],
+  ["electron/ipc/exports.js", "function stdMdZip(posts, defs) {"],
+  ["electron/ipc/exports.js", "handle('md:exportStandard', async p => {"],
+  ["electron/ipc/exports.js", "handle('post:exportStandardMd', async p => {"],
+  ["electron/ipc/exports.js", "const kind = ['md', 'txt', 'pdf', 'stdmd'].includes(p.kind) ? p.kind : 'md';"],
+  ["electron/ipc/exports.js", "stdmd: () => stdMdZip([post], defs)"],
+  ["electron/ipc/exports.js", "const extOf = { md: 'md', txt: 'txt', pdf: 'pdf', stdmd: 'zip' };"],
+  ["electron/ipc/storage.js", "const { restoreRootFromZip } = require('../services/restore-root');"],
+  ["electron/verify/editor-toolbar.test.mjs", "ok(!/link:\\s*false/.test(codeOnly), 'StarterKit 不再 link:false（Beta.325 的禁链接已按第 1 阶段方案撤销）');"],
+  ["electron/verify/editor-toolbar.test.mjs", "const dead = ["],
+  ["electron/verify/standardize.test.mjs", "'linkUrlPlaceholder'"],
+  ["electron/verify/standardize.test.mjs", ".replace(/(action:\\s*)'[^']*[\\u4e00-\\u9fa5][^']*'/g, \"$1'<ACTION>'\")"],
+  ["electron/verify/beta359-share-to-export.test.mjs", "const ALLOWED = ['common.export', 'post.exportPack', 'post.exportMd', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];"],
+  ["electron/verify/beta370-export-menu-unified.test.mjs", "const ALLOWED = ['common.export', 'post.exportPack', 'post.exportMd', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];"],
+  ["electron/verify/attribution-ledger.mjs", "['electron/services/restore-root.js', \"db.accounts.event(acc.id, acc.name, acc.mac, action, { file: fileName, source });\"],"],
+  ["electron/verify/beta497-switch-audit-fix.test.mjs", "const restoreRootSrc = read('electron/services/restore-root.js');"],
+  ["electron/verify/beta497-switch-audit-fix.test.mjs", "section('2. 切库前 capture 身份并写 ACC().event');"],
+  ["electron/verify/beta545-link-restore.test.mjs", "import fs from 'node:fs';"],
+  ["electron/verify/beta545-migrate-wizard.test.mjs", "import fs from 'node:fs';"],
+  ["electron/verify/beta545-standard-md.test.mjs", "import fs from 'node:fs';"],
+  ["src/components/UserGate.vue", "<button class=\"btn\" style=\"width: 100%; margin-top: 8px\" @click=\"openMigrate\">"],
+  ["src/components/UserGate.vue", "<MigrateModal v-if=\"migrateOpen\" @close=\"migrateOpen = false\" @done=\"onMigrateDone\" />"],
+  ["src/components/UserGate.vue", "import MigrateModal from './settings/MigrateModal.vue';"],
+  ["src/components/UserGate.vue", "const migrateOpen = ref(false);"],
+  ["src/components/settings/DataSection.vue", "<button class=\"btn\" @click=\"$emit('migrate')\">"],
+  ["src/components/settings/DataSection.vue", "<button class=\"btn\" @click=\"$emit('export-stdmd')\">"],
+  ["src/components/settings/DataSection.vue", "'migrate',"],
+  ["src/components/settings/DataSection.vue", "'export-stdmd'"],
+  ["src/components/settings/MigrateModal.vue", "<Modal :title=\"t('settings.migrateTitle')\" icon=\"database\" max-width=\"600px\" @close=\"$emit('close')\">"],
+  ["src/components/post/ShareMenu.vue", "const emit = defineEmits(['export-pack', 'export-md', 'export-txt', 'export-pdf', 'export-stdmd']);"],
+  ["src/components/post/ShareMenu.vue", "{ key: 'stdmd', label: t('post.exportStdMd'), icon: DOC_FORMAT_ICON.stdmd },"],
+  ["src/pages/LanShare.vue", "<ShareMenu"],
+  ["src/pages/SearchPage.vue", "const { exportPack, exportTxt, exportMd, exportPdf, exportStdMd } = useExports(() => ({"],
+  ["src/pages/SettingsPage.vue", "<MigrateModal v-if=\"migrateOpen\" @close=\"migrateOpen = false\" @done=\"onMigrateDone\" />"],
+  ["src/pages/SettingsPage.vue", "import MigrateModal from '../components/settings/MigrateModal.vue';"],
+  ["src/pages/SettingsPage.vue", "const migrateOpen = ref(false);"],
+  ["src/pages/SettingsPage.vue", "const { exportPack, exportTxt, exportMd, exportPdf, exportStdMd } = useExports(() => ({}));"],
+  ["src/pages/PostView.vue", "<ShareMenu @export-pack=\"exportOnePack\" @export-md=\"exportOneMd\" @export-txt=\"exportOneTxt\" @export-pdf=\"exportOnePdf\" @export-stdmd=\"exportOneStdMd\" />"],
+  ["src/pages/PostView.vue", "<Modal v-if=\"linkDlg.open\" :title=\"t('post.linkDialogTitle')\" icon=\"link\" max-width=\"460px\" @close=\"closeLinkDlg\">"],
+  ["src/pages/PostView.vue", "const { exportOneMd, exportOneTxt, exportOnePdf, exportOneStdMd } = usePostExports(postIdForExport);"],
+  ["src/pages/PostView.vue", "StarterKit.configure({"],
+  ["src/pages/PostView.vue", "const linkDlg = ref({ open: false, url: '', hasLink: false });"],
+  ["src/pages/PostView.vue", ".link-dlg {"],
+  ["src/utils/sanitize.js", "const URI_RE = /^(?:(?:https?|mailto|data):|[^a-z]|[a-z+.-]+(?:[^a-z+.\\-:]|$))/i;"],
+  ["src/utils/sanitize.js", "const attrHook = (node, data) => {"],
+  ["src/utils/docFormatIcons.js", "export const DOC_FORMAT_ICON = {"],
+  ["src/composables/useExports.js", "async function exportStdMd() {"],
+  ["src/composables/useExports.js", "async function exportOneStdMd() {"],
+  ["scripts/gen-icons.mjs", "link: ['lucide', 'link'],"],
+  ["scripts/run-tests.mjs", "'electron/verify/beta545-link-restore.test.mjs',"],
+  ["electron/verify/attribution-ledger.mjs", "const R545 = ["]
+].map(([file, anchor]) => seg(file, anchor, 545));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · i18n 索引段：post/settings/common 域 12 语（外链 8 键 + 标准 Markdown 3 键 + 迁移 20 键 + 迁移错误 4 键），menu 域 12 语（exportStdTitle + 迁移 2 键） */
+const R545PostI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^post\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'tbLink:', 545));
+const R545SettingsI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^settings\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'migrateTitle:', 545));
+const R545MenuI18n = readdirSync(path.join(ROOT, 'electron/i18n/parts'))
+  .filter(f => /^menu\.[^.]+\.js$/.test(f))
+  .map(f => seg(`electron/i18n/parts/${f}`, 'migrateExportTitle:', 545));
+const R545CommonI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^common\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'errMigrateUnknownFormat:', 545));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · R546 台账：① 迁移包整包加密（必填口令）并同步到全量备份（pack-protect 整包容器 / zip-backup payload.enc / migrate-pack 信封 / 恢复传内层 zip / restore-root 拒未解锁包）
+ *   ② 写作工具栏溢出折叠（三点「更多」浮层）+ 折叠按钮右侧富文本/源码视图切换（tbItems 数据驱动 / 测量折叠 / 模式互切复校）
+ *   锚点各取 Beta.546 追溯注释紧邻下一行（i18n 域：post/common 就近行、settings 走文件头索引行） */
+const R546 = [
+  ["electron/services/pack-protect.js", "const ZIP_MAGIC = Buffer.from('PACKZIP1');"],
+  ["electron/services/pack-protect.js", "function seal(plain, pass, magic) {"],
+  ["electron/services/pack-protect.js", "function encryptZip(zipBuf, pass) {"],
+  ["electron/services/zip-backup.js", "const PAYLOAD_NAME = 'payload.enc';"],
+  ["electron/services/zip-backup.js", "files.push({ absPath: null, relPath: 'checksums.json'"],
+  ["electron/services/zip-backup.js", "let inner = buf;"],
+  ["electron/services/zip-backup.js", "const entries = zipRead.listStoreEntries(buf);"],
+  ["electron/services/restore-root.js", "if (names.includes(zipBackup.PAYLOAD_NAME)) throw new Error(i18n.errKey('common.errPackPassRequired'));"],
+  ["electron/services/migrate-pack.js", "function buildMigrationZip(dataDir, meta = {}, pass) {"],
+  ["electron/services/migrate-pack.js", "function inspectMigrationZip(buf) {"],
+  ["electron/ipc/migrate.js", "handle('migrate:export', async p => {"],
+  ["electron/ipc/migrate.js", "const r = await restoreRootFromZip(v.inner || buf, {"],
+  ["electron/ipc/storage.js", "const r = await restoreRootFromZip(v.inner || buf, {"],
+  ["electron/preload.js", "migrateExport: p => call('migrate:export', p),"],
+  ["src/components/settings/MigrateModal.vue", "<label class=\"field-label\" for=\"mg-export-pass\">"],
+  ["src/components/settings/MigrateModal.vue", "const exportPass = ref('');"],
+  ["src/components/settings/MigrateModal.vue", "async function doExport() {"],
+  ["src/components/post/EmojiPicker.vue", "let fallbackAnchor = null;"],
+  ["src/components/post/EmojiPicker.vue", "const own = triggerRef.value && triggerRef.value.getBoundingClientRect();"],
+  ["src/components/post/EmojiPicker.vue", "defineExpose({"],
+  ["src/pages/SettingsPage.vue", "passModal.value = {"],
+  ["src/pages/PostView.vue", "<div class=\"editor-mode-switch\" role=\"group\" :aria-label=\"t('post.tbRichMode')\">"],
+  ["src/pages/PostView.vue", "<EditorContent"],
+  ["src/pages/PostView.vue", "<textarea"],
+  ["src/pages/PostView.vue", "const viewMode = ref('rich');"],
+  ["src/pages/PostView.vue", "const tbItems = ["],
+  ["src/pages/PostView.vue", "function measureToolbar() {"],
+  ["src/pages/PostView.vue", "function setViewMode(m) {"],
+  ["src/pages/PostView.vue", "if (!editing.value) {"],
+  ["src/styles/base.css", "flex-wrap: nowrap;"],
+  ["src/styles/base.css", ".tb-more-btn {"],
+  ["scripts/gen-icons.mjs", "ellipsis: ['lucide', 'ellipsis'],"],
+  ["electron/verify/beta546-pack-encrypt-toolbar-overflow.test.mjs", "import fs from 'node:fs';"],
+  ["scripts/run-tests.mjs", "'electron/verify/beta546-pack-encrypt-toolbar-overflow.test.mjs',"],
+  ["electron/verify/beta405-editor-toolbar-layout.test.mjs", "ok(!/overflow-x:\\s*auto/.test(toolbarRule)"],
+  ["electron/verify/beta477-editor-toolbar-wrap.test.mjs", "section('1. 基础工具栏：单行 + 溢出折叠（Beta.546 取代换行），仍不横滚');"],
+  ["electron/verify/attribution-ledger.mjs", "const R546 = ["]
+].map(([file, anchor]) => seg(file, anchor, 546));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · i18n 索引段：post 域 12 语 3 键（tbMore/tbRichMode/tbSourceMode）、
+ *   settings 域 12 语 5 键（迁移包导出口令两框 + 说明、备份口令标题/说明，走文件头索引行）、common 域 12 语 1 键（errMigratePassRequired） */
+const R546PostI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^post\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'tbMore:', 546));
+const R546SettingsI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^settings\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'migratePassExportLabel:', 546));
+const R546CommonI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^common\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'errMigratePassRequired:', 546));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.547 · R547 台账：打包裁剪无必要文件（files 白名单 + 排除 + 精确 asarUnpack + electronLanguages）+ 繁体同步转义根因修复。
+ * package.json 是 JSON 无注释语法，其 build 裁剪配置由 Beta.547 契约断言覆盖；README / docs 属文档，不登记代码锚点。
+ * standardize.test.mjs 的 asarUnpack 文案改动不登记锚点 —— 该文件含 stripCmt 块注释盲区（Beta.437 已记录），锚点落在盲区内会被剥掉。 */
+const R547 = [
+  ['scripts/gen-zhtw.mjs', 'const literal = v => toTw(v)'],
+  ['scripts/run-tests.mjs', "'electron/verify/beta547-pack-trim.test.mjs',"],
+  ['electron/verify/beta547-pack-trim.test.mjs', "import fs from 'node:fs';"],
+  ['electron/verify/attribution-ledger.mjs', 'const R547 = [']
+].map(([file, anchor]) => seg(file, anchor, 547));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · R548 台账：发展方案第 2 阶段三项 ——
+ *   2.1 AI 权限矩阵（services/ai-permission.js 单一判定点 + settings 白名单 + ai-write/tools 接入 + permission IPC/preload/UI/实时广播）
+ *   2.2 AI 行为可验报告（services/ai-report.js 读 audit_log 单一来源 + ai-report IPC + 设置页组件 + 导出 Markdown）
+ *   2.3 长任务进度通知（check_archive 只读工具 + mcp.js 传 _meta.progressToken + mcp-stream.emitProgress） */
+const R548 = [
+  ['electron/services/ai-permission.js', 'function decide(uid, meta) {'],
+  ['electron/services/ai-permission.js', 'function kindOfTool(tool) {'],
+  ['electron/db/settings.js', "'ai.permissionMatrix'"],
+  ["electron/services/ai-write.js", "const aiPermission = require('./ai-permission');"],
+  ['electron/services/ai-write.js', 'const pm = aiPermission.decide(uid, { tool: name, kind,'],
+  ["electron/api/tools.js", "if (writeOn && aiPermission.decide(null, { tool: 'save_post', kind: 'write' }).allow) return TOOLS;"],
+  ['electron/api/tools.js', 'function checkArchive(args, uid, ctx) {'],
+  ['electron/api/tools.js', "name: 'check_archive',"],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · R548 锚点顺延：READ_ONLY 追加 export_library，原锚点改指保留该集合历史的 READ_ONLY 声明行 */
+  ['electron/api/tools.js', 'new Set([\'search_posts\''],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · R548 锚点顺延：READ_ONLY 追加 export_library 的同一行 */
+  ['electron/api/tools.js', "'check_archive', 'export_library'])"],
+  ['electron/api/tools.js', 'mcpStream.emitProgress(token, done, total, `check_archive ${done}/${rows.length}`)'],
+  ['electron/api/tools-write.js', 'function gateFor(tool, uid, code, meta) {'],
+  ["electron/api/tools-write.js", "db.safeAudit(uid, 'AI 权限拒绝', 'tool', tool,"],
+  ['electron/api/mcp.js', 'const data = await tool.run(args, currentUserId(), { progressToken });'],
+  ['electron/services/ai-report.js', 'function matchAiAudit(row) {'],
+  ['electron/services/ai-report.js', 'function buildReport(opts = {}) {'],
+  ['electron/services/ai-report.js', 'function exportMarkdown(report) {'],
+  ['electron/ipc/permission.js', 'function registerPermission() {'],
+  ['electron/ipc/permission.js', "handle('permission:set', async p => {"],
+  ['electron/ipc/ai-report.js', 'function registerAiReport() {'],
+  ['electron/ipc/ai-report.js', "handle('aiReport:list', async p => {"],
+  ['electron/ipc.js', "const { registerPermission } = require('./ipc/permission');"],
+  ['electron/ipc.js', "const { registerAiReport } = require('./ipc/ai-report');"],
+  ["electron/preload.js", "permissionStatus: () => call('permission:status'),"],
+  ["electron/preload.js", "aiReportList: p => call('aiReport:list', p),"],
+  ["electron/preload.js", "onPermissionChanged: cb => {"],
+  ['src/components/settings/AiPermissionMatrix.vue', '<section class="tool-sec ai-perm"'],
+  ['src/components/settings/AiPermissionMatrix.vue', 'offPerm = window.arch.onPermissionChanged(onChanged);'],
+  ['src/components/settings/AiReportSection.vue', '<div class="card sec ai-report-sec">'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · R548 锚点顺延：AiPermissionMatrix 迁入 McpPanel 左栏（ToolsPage 不再直挂），原锚点改指 McpPanel 内该组件引用行 */
+  ['electron/api/tools.js', 'new Set(['],
+  ['src/pages/SettingsPage.vue', '<AiReportSection ref="aiReportRef" />'],
+  ["scripts/run-tests.mjs", "'electron/verify/beta548-ai-permission-matrix-report-progress.test.mjs',"],
+  ['electron/verify/beta548-ai-permission-matrix-report-progress.test.mjs', "import { setupAccount } from './_acct-fixture.mjs';"],
+  ['electron/verify/attribution-ledger.mjs', 'const R548 = [']
+].map(([file, anchor]) => seg(file, anchor, 548));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · i18n 索引段：settings 域 12 语 32 键（AI 权限矩阵 + AI 操作报告）、sys 域 12 语（check_archive 3 键 + 报告导出文案 11 键），走文件头索引行 */
+const R548SettingsI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^settings\.[^.]+\.js$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'aiPermTitle:', 548));
+const R548SysI18n = readdirSync(path.join(ROOT, 'electron/i18n/parts'))
+  .filter(f => /^sys\.[^.]+\.js$/.test(f))
+  .map(f => seg(`electron/i18n/parts/${f}`, 'mcpDescCheckArchive:', 548));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · R549 台账：桌面浮窗消费长任务进度（mcp-stream 同源双消费 SSE+IPC；mcp.js 收尾帧；preload onMcpProgress；McpWorkFloat 进度条 + 完成 toast） */
+const R549 = [
+  ['electron/api/mcp-stream.js', 'function broadcastToWin(channel, payload) {'],
+  ['electron/api/mcp-stream.js', 'activeProgressToken = String(progressToken);'],
+  ['electron/api/mcp-stream.js', 'function activeToken() {'],
+  ['electron/api/mcp-stream.js', 'function emitProgressEnd(phase, tool) {'],
+  ['electron/api/mcp-stream.js', 'function closeAll() {'],
+  ['electron/api/mcp.js', "require('./mcp-stream')"],
+  ['electron/api/mcp.js', "if (progressToken) mcpStream.emitProgressEnd('done', name);"],
+  ['electron/api/mcp.js', 'mcpStream.emitProgressEnd(\'error\', name)'],
+  ['electron/preload.js', 'onMcpProgress: cb => {'],
+  ['src/components/McpWorkFloat.vue', 'class="mcp-task"'],
+  ['src/components/McpWorkFloat.vue', 'let unsubProgress = null;'],
+  ['src/components/McpWorkFloat.vue', 'const taskLabel = computed(() => {'],
+  ['src/components/McpWorkFloat.vue', 'function scheduleTaskHide() {'],
+  ['src/components/McpWorkFloat.vue', 'function onProgress(d) {'],
+  ['src/components/McpWorkFloat.vue', 'unsubProgress = A.onMcpProgress(onProgress);'],
+  ['scripts/run-tests.mjs', "'electron/verify/beta549-mcp-float-progress.test.mjs',"],
+  ['electron/verify/beta549-mcp-float-progress.test.mjs', "import { createHarness } from './_harness.mjs';"],
+  ['electron/verify/attribution-ledger.mjs', 'const R549 = [']
+].map(([file, anchor]) => seg(file, anchor, 549));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.549 · i18n 索引段：tools 域 12 语 7 键（mcpTaskProgress 系列），走文件头索引行；繁体由 gen-zhtw 从简体机械转写 */
+const R549ToolsI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^tools\.[^.]+$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'mcpTaskProgress:', 549));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · R550 台账：第 3 阶段 ——
+ *   3.1 文档级双链与反链（db/links.js + post_links 迁移 + savePost/restoreVersion/mergePost 联动 + post:backlinks + PostView 渲染/反链区）
+ *   3.2 分享链接过期/撤销 + 访问日志聚合 + 阅读页图片 /api/img 白名单（lan-share/lan-web/ipc/share/LanShare/SharePanel）
+ *   3.3 条件项判断：不切 MCP 称封、不虚假广告 Tasks（规格记录，无代码改动） */
+const R550 = [
+  ['electron/db/links.js', 'function splitRaw(raw) {'],
+  ['electron/db/links.js', 'function extractRawLinks(html) {'],
+  ['electron/db/links.js', 'function resolveLink(raw) {'],
+  ['electron/db/links.js', 'function syncLinks(postId, html) {'],
+  ['electron/db/links.js', 'function resolvePendingLinks(title, id) {'],
+  ['electron/db/links.js', 'function linksOf(postId) {'],
+  ['electron/db/links.js', 'function backlinks(postId) {'],
+  ['electron/db/links.js', 'function rewriteRawTitle(html, oldTitle, newTitle) {'],
+  ['electron/db/links.js', 'function renameTitleLinks(oldTitle, newTitle, editorId) {'],
+  ['electron/db/links.js', 'function removeFor(postId) {'],
+  ['electron/db/core.js', 'CREATE TABLE IF NOT EXISTS post_links('],
+  ['electron/db/posts.js', "const links = require('./links');"],
+  ['electron/db/posts.js', 'const linkList = links.linksOf(id);'],
+  ['electron/db/posts.js', "const prevRow = get('SELECT title FROM posts WHERE id=?', [id]);"],
+  ['electron/db/posts.js', 'if (prevTitle && prevTitle !== v.title) {'],
+  ['electron/db/posts.js', 'links.syncLinks(nid, html);'],
+  ['electron/db/posts.js', 'links.syncLinks(target, mergedHtml);'],
+  ['electron/db/posts.js', 'const prevRestoreRow = get('],
+  ['electron/db/posts.js', 'links.removeFor(id);'],
+  ['electron/db/posts.js', 'backlinks: links.backlinks,'],
+  ['electron/ipc/posts.js', "handle('post:backlinks', async p => db.backlinks(I(p.id)));"],
+  ['electron/preload.js', "postBacklinks: p => call('post:backlinks', p),"],
+  ['electron/preload.js', "lanSetLinkExpire: p => call('lan:setLinkExpire', p),"],
+  ['src/pages/PostView.vue', 'function escapeWikiText(s) {'],
+  ['src/pages/PostView.vue', 'const backlinks = ref([]);'],
+  ['src/pages/PostView.vue', 'const renderedHtml = computed(() =>'],
+  ['src/pages/PostView.vue', "const wiki = e.target && e.target.closest ? e.target.closest('.post-content a.wikilink') : null;"],
+  ['src/pages/PostView.vue', 'class="card backlinks-card"'],
+  ['electron/db/share.js', 'CREATE TABLE IF NOT EXISTS post_images('],
+  ['electron/db/share.js', 'const imageMimes ='],
+  ['electron/db/share.js', "['post_tags', 'post_fields', 'tags', 'field_defs', 'posts', 'post_images', 'categories', 'regions']"],
+  ['electron/db/share.js', 'function getImage(id) {'],
+  ['electron/services/lan-share.js', "const ERR_LINK_EXPIRED = '分享链接已过期';"],
+  ['electron/services/lan-share.js', 'function sendImage(res, img) {'],
+  ['electron/services/lan-share.js', 'function isLinkExpired() {'],
+  ['electron/services/lan-share.js', 'if (isLinkExpired()) {'],
+  ['electron/services/lan-share.js', "if (p.startsWith('/api/img/')) {"],
+  ['electron/services/lan-share.js', 'linkExpireAt = Number(expireAt) || 0;'],
+  ['electron/services/lan-share.js', 'function visitorSummary(days = 7) {'],
+  ['electron/services/lan-share.js', 'ERR_LINK_EXPIRED,'],
+  ['electron/services/lan-web.js', 'var sm = /^chilldoc-img:'],
+  ['electron/ipc/lanshare.js', 'function getLinkExpireAt() {'],
+  ['electron/ipc/lanshare.js', 'if (isLinkExpiredSetting()) return [];'],
+  ['electron/ipc/lanshare.js', 'expireAt: getLinkExpireAt()'],
+  ['electron/ipc/lanshare.js', 'linkExpireAt: 0,'],
+  ['electron/ipc/lanshare.js', 'linkExpireAt: getLinkExpireAt(),'],
+  ["electron/ipc/lanshare.js", "handle('lan:setLinkExpire', p => {"],
+  ["electron/ipc/lanshare.js", "handle('lan:revokeLink', () => {"],
+  ["electron/ipc/lanshare.js", "handle('lan:visitorSummary', p => lanShare.visitorSummary((p && p.days) || 7), { noLockGuard: true });"],
+  ['src/components/SharePanel.vue', 'class="sp-linkctl"'],
+  ['src/components/SharePanel.vue', 'class="sp-visitors sp-summary"'],
+  ['src/components/SharePanel.vue', 'linkExpireAt: 0,'],
+  ['src/components/SharePanel.vue', 'const visitorSummary = ref(null);'],
+  ['src/components/SharePanel.vue', 'await loadSummary();'],
+  ['src/components/SharePanel.vue', 'async function loadSummary() {'],
+  ['src/pages/LanShare.vue', 'async function hydrateRemoteImages(html, s) {'],
+  ['scripts/run-tests.mjs', "'electron/verify/beta550-stage3-wikilink-share-security.test.mjs',"],
+  ['electron/verify/standardize.test.mjs', "const ERR_LINK_EXPIRED = "],
+  ['electron/verify/beta550-stage3-wikilink-share-security.test.mjs', "import { createHarness } from './_harness.mjs';"],
+  ['electron/verify/attribution-ledger.mjs', 'const R550 = [']
+].map(([file, anchor]) => seg(file, anchor, 550));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · i18n 索引段：post 域 12 语 1 键（backlinksTitle）+ lanshare 域 12 语 10 键（有效期/撤销/访问聚合），就近注释在首个新键上方 */
+const R550PostI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^post\.[^.]+$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'backlinksTitle:', 550));
+const R550LanshareI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^lanshare\.[^.]+$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'linkExpire:', 550));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · Beta.551 轮台账（TDD）：双时代信封（mcp.js 常量/判据/dispatch、server.js 现代校验前置与 era 传递）、export_library（tools.js）、McpPanel.vue 两栏右栏工具权限、ToolsPage.vue 挂 McpPanel、run-tests 注册、契约自身 */
+const R551 = [
+  ["electron/api/mcp.js", "const SUPPORTED_VERSIONS = Object.freeze([PROTOCOL, MODERN_PROTOCOL]);"],
+  ["electron/api/mcp.js", "HEADER_MISMATCH: -32020"],
+  ["electron/api/mcp.js", "function rpcError(id, code, message, data)"],
+  ["electron/api/mcp.js", "function modernCheck(req, msg)"],
+  ["electron/api/mcp.js", "async function dispatch(msg, era = 'legacy') {"],
+  ["electron/api/mcp.js", "out.result._meta = { ['io.modelcontextprotocol/serverInfo']: serverInfoOf() }"],
+  ["electron/api/mcp.js", "if (!r) return rpcError(id, modern ? E.BAD_PARAMS : E.RES_NOT_FOUND"],
+  ["electron/api/mcp.js", "return done({ jsonrpc: '2.0', id, result });"],
+  ["electron/api/server.js", "const { dispatch, currentUserId, eraOf, modernCheck, rpcError } = require('./mcp');"],
+  ["electron/api/server.js", "era = eraOf(req, msg);"],
+  ["electron/api/server.js", "const r = await dispatch(msg, era);"],
+  ["electron/api/tools.js", "const { htmlToMarkdown, buildStandardMd } = require('../services/export-text');"],
+  ["electron/api/tools.js", "async function exportLibrary(args, uid, ctx) {"],
+  ["electron/api/tools.js", "name: 'export_library',"],
+  ["electron/api/tools.js", "'check_archive', 'export_library'"],
+  ["src/components/tools/McpPanel.vue", "<div class=\"ss-main\">"],
+  ["src/components/tools/McpPanel.vue", "const GROUP_SPECS = ["],
+  ["src/components/tools/McpPanel.vue", "async function loadToolsPerm() {"],
+  ["src/components/tools/McpPanel.vue", "function onPermChanged() {"],
+  ["src/components/tools/McpPanel.vue", "defineExpose({ load, status, dirty, saved });"],
+  ["src/pages/ToolsPage.vue", "McpPanel ref=\"mcpRef\""],
+  ["src/pages/ToolsPage.vue", "maxWidth: '1180px' },"],
+  ["src/pages/ToolsPage.vue", ".tool-modal-mcp {"],
+  ["scripts/run-tests.mjs", "'electron/verify/beta551-mcp-dual-era-export-tools-panel.test.mjs',"],
+  ["electron/verify/beta463-tools-card-refresh.test.mjs", "mcpRef\\.value\\.load\\(\\)"],
+  ["electron/verify/beta533-tool-card-status.test.mjs", "mcpRef\\.value\\.status"],
+  ["electron/verify/beta538-static-site-source-tools-modal.test.mjs", "'MCP 弹窗挂 McpPanel'"],
+  ["electron/verify/beta453-mcp-full-coverage.test.mjs", "ok(TOOLS.length === 36, `工具总数 36"],
+  ["electron/verify/beta541-mcp-extras-and-site-source.test.mjs", "ok(TOOLS.length === 36, '工具定义总数为 36"],
+  ["electron/verify/beta551-mcp-dual-era-export-tools-panel.test.mjs", "import { createHarness } from './_harness.mjs';"],
+  ["electron/verify/attribution-ledger.mjs", "const R551 = ["],
+].map(([file, anchor]) => seg(file, anchor, 551));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · i18n 索引段：sys 域 12 语 mcpDescExportLibrary + settings 域 12 语 aiTools* 11 键，就近注释为首个新键上方 */
+const R551SysI18n = readdirSync(path.join(ROOT, 'electron/i18n/parts'))
+  .filter(f => /^sys\.[^.]+$/.test(f))
+  .map(f => seg(`electron/i18n/parts/${f}`, 'mcpDescExportLibrary:', 551));
+const R551SettingsI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^settings\.[^.]+$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'aiToolsPanelTitle:', 551));
 
 export const LEDGER = [
   ...R409,
@@ -2081,5 +3214,81 @@ export const LEDGER = [
   ...R497,
   ...R498,
   ...R499,
-  ...R500
+  ...R500,
+  ...R501,
+  ...R502,
+  ...R503,
+  ...R504,
+  ...R505,
+  ...R506,
+  ...R507,
+  ...R508,
+  ...R509,
+  ...R511,
+  ...R512,
+  ...R513,
+  ...R514,
+  ...R515,
+  ...R516,
+  ...R517,
+  ...R518,
+  ...R520,
+  ...R521,
+  ...R522,
+  ...R523,
+  ...R524,
+  ...R525,
+  ...R526,
+  ...R527,
+  ...R528,
+  ...R528I18n,
+  ...R529,
+  ...R529I18n,
+  ...R531,
+  ...R532,
+  ...R532I18n,
+  ...R533,
+  ...R534,
+  ...R534I18n,
+  ...R535,
+  ...R536,
+  ...R537,
+  ...R538,
+  ...R538SysI18n,
+  ...R538ToolsI18n,
+  ...R539,
+  ...R539ToolsI18n,
+  ...R540,
+  ...R540SettingsI18n,
+  ...R541,
+  ...R541SysI18n,
+  ...R541ToolsI18n,
+  ...R542,
+  ...R543,
+  ...R543SettingsI18n,
+  ...R544,
+  ...R544LanshareI18n,
+  ...R544SysI18n,
+  ...R544GuideI18n,
+  ...R545,
+  ...R545PostI18n,
+  ...R545SettingsI18n,
+  ...R545MenuI18n,
+  ...R545CommonI18n,
+  ...R546,
+  ...R546PostI18n,
+  ...R546SettingsI18n,
+  ...R546CommonI18n,
+  ...R547,
+  ...R548,
+  ...R548SettingsI18n,
+  ...R548SysI18n,
+  ...R549,
+  ...R549ToolsI18n,
+  ...R550,
+  ...R550PostI18n,
+  ...R550LanshareI18n,
+  ...R551,
+  ...R551SysI18n,
+  ...R551SettingsI18n
 ];

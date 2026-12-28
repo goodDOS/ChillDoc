@@ -206,7 +206,8 @@ section('8. 图标单一来源：maximize / minimize 已在库（Beta.447 四角
 section('9. 不回退：既有吸顶/工具栏/编辑器契约锚点仍在');
 {
   ok(/page-head sticky-head/.test(pvRaw), '查看态页头 sticky-head 仍在');
-  ok(/<div class="editor-toolbar">/.test(pv), '编辑器工具栏仍在（沉浸隐藏的是页头，不是工具栏 DOM）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏加 ref="tbRef" 用于溢出测量，锚点放宽为前缀匹配 */
+  ok(/<div class="editor-toolbar"/.test(pv), '编辑器工具栏仍在（沉浸隐藏的是页头，不是工具栏 DOM）');
   ok(/class="editor-area"/.test(pv), '.editor-area 仍在（滚动条是加约束，不是替换容器）');
   ok(/@click="toggleImmersive"/.test(app) || /@click="toggleImmersive"/.test(tpl), 'toggleImmersive 至少一处接线');
 }

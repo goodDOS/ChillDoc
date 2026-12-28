@@ -138,5 +138,28 @@ export default {
   tokenCopied: 'トークンをコピーしました',
   copyTokenFailed: 'コピーに失敗しました',
   hostNameRequired: 'ホスト名を空にすることはできません',
-  nameSet: 'この端末の名称を「{name}」に設定しました'
+  nameSet: 'この端末の名称を「{name}」に設定しました',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器读取：开关/分享链接/提示 10 键（各语译入，繁体由 gen-zhtw 重算） */
+  webReadSwitch: '他人のブラウザからの閲覧を許可',
+  webReadDesc: 'オン：トークン付きの共有リンクを生成し、相手は PC やスマホのブラウザで開くだけで共有文書を閲覧できます（本アプリ不要・リンクを知る人は閲覧可）。オフ：ブラウザには説明ページのみ表示されます。',
+  confirmWebReadOn: 'オンにすると、共有リンクを持つ LAN 内の誰でもブラウザで共有文書を閲覧できます。オンにしますか？',
+  webReadOn: 'ブラウザ閲覧を有効にしました',
+  webReadOff: 'ブラウザ閲覧を無効にしました',
+  webLinkTitle: 'ブラウザ共有リンク',
+  webLinkHint: 'リンクを相手に送り、ブラウザで開くだけで閲覧できます。トークンを再生成すると古いリンクは無効になります。',
+  copyLink: 'リンクをコピー',
+  linkCopied: '共有リンクをコピーしました',
+  copyLinkFailed: 'リンクのコピーに失敗しました',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  linkExpire: 'リンク有効期限',
+  expireNever: '無期限',
+  expire1h: '1 時間',
+  expire24h: '24 時間',
+  expire7d: '7 日',
+  linkExpiredTip: '共有リンクの有効期限が切れました',
+  revokeLink: 'リンクを無効化',
+  linkRevoked: '共有リンクを無効化しました。古いリンクはすぐに無効になります',
+  visitorSummaryTitle: 'アクセス集計（直近 7 日）',
+  summaryLine: '{day} · 合計 {total} 件（成功 {ok} / 拒否 {denied}）'
 };

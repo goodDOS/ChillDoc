@@ -415,6 +415,8 @@ async function openAccount(account, password) {
       id: account.id,
       name: account.name,
       mac: account.mac,
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 会话带 macBound：设置页开关与登录门状态同一来源 */
+      macBound: db.accounts.isMacBound(account),
       ip: arp.localIp(),
       seq: account.register_seq == null ? null : Number(account.register_seq),
       encrypted: !!account.encrypted,
@@ -422,24 +424,10 @@ async function openAccount(account, password) {
       kind: account.kind === 'ai-test' ? 'ai-test' : 'human'
     };
     state.accountError = null;
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.524 · 删除登录后按账户开关自动恢复 MCP：
+     *   开关已是会话级内存态（不存盘、退出/重启即关闭），登录不再自启；
+     *   用户需要在工具页 MCP 面板手动打开，关闭/登出/退出时由 api:setEnabled(false) / stopMcpServer 收口。 */
     state.writable = db.checkWritable() && !db.isIntegrityCompromised();
-    /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.495 · 登录后按当前账户开关恢复 MCP：
-     *   开关/令牌已按账户隔离（account-files），main.js 登录前无法自启。这里在开库并注入账户上下文后，
-     *   读当前账户 mcp-config 的 enabled：开则启动服务并 handoff mcp（恢复编辑权），关则什么都不做。
-     *   惰性 require 避开循环依赖（api/server → mcp → db → keystore）；延迟到调用栈外，避免 db 初始化中途起服务。
-     *   联动点：与 stopMcpServer 的 handoff(human) 成对——登录恢复 mcp / 登出切账户交回 human，owner 始终跟随服务。 */
-    setImmediate(() => {
-      try {
-        const apiServer = require('./api/server');
-        if (apiServer.getConfig().enabled) {
-          Promise.resolve(apiServer.start())
-            .then(() => require('./services/write-channel').handoff('mcp', 'mcp-account-restore'))
-            .catch(e => getLog().error('[MCP] 账户恢复启动失败: ' + (e && e.message)));
-        }
-      } catch (e) {
-        getLog().error('[MCP] 账户恢复检查失败: ' + (e && e.message));
-      }
-    });
     return { ok: true };
   } catch (e) {
     // 原子复位：不留「半打开」状态，前端据此留在登录门并显示原因

@@ -52,11 +52,16 @@ default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src
 
 | 层            | 实现                                                                                                                    | 位置                             |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| 1. 保存净化   | `sanitize-html` 白名单（标签 + 属性 + scheme + CSS 属性白名单）；`a` 自动加 `rel='noopener noreferrer' target='_blank'` | `electron/db/core.js::cleanHtml` |
+| 1. 保存净化   | `sanitize-html` 白名单（标签 + 属性 + scheme + CSS 属性白名单）：`a` 仅 `http/https/mailto`、`img` 仅 `http/https/data`、`allowProtocolRelative:false`、`a` 属性限 `href/title/rel/target` 并由 `transformTags` 注入 `rel='noopener noreferrer' target='_blank'`（Beta.545） | `electron/db/core.js::cleanHtml` |
 | 2. 字段值转义 | 高亮 util `highlight()` 先 `esc()` 转义再包裹 `<mark>`                                                                  | `utils/highlight.js`             |
-| 3. 渲染净化   | `DOMPurify.sanitize()` + 显式 `ALLOWED_URI_REGEXP` 放行 `data:`（正文图片一律 base64 内联）                             | `utils/sanitize.js`              |
+| 3. 渲染净化   | `DOMPurify.sanitize()` + 显式 `ALLOWED_URI_REGEXP` 放行 `data:`（正文图片一律 base64 内联）；`uponSanitizeAttribute` hook 对 `a[href]` 只认 `http/https/mailto/#`（Beta.545 外链恢复） | `utils/sanitize.js`              |
 
 DOMPurify 默认会剥离 `data:`，必须显式声明。`FORBID_ATTR: onerror/onload/onclick` 进一步收紧；`style` 属性按 CSS 属性白名单（`text-align` / `color` / `background-color` / `font-size` + 值正则）逐条过滤——Beta.315 起正文排版样式随 Tiptap 书写工具落地，保存侧 `allowedStyles` 与渲染侧过滤 hook 同口径双层把关，任一层被绕过另一层仍兜底，均不放行任意 CSS。
+
+### 外链打开（Beta.545）
+
+- 主窗 `webContents.setWindowOpenHandler` 恒 `{ action:'deny' }`（不开 Electron 新窗），仅 `http/https/mailto` 交 `shell.openExternal`；其余协议 `warn` 拦截不打开（`electron/window.js`）。
+- 编辑器内 `openOnClick:false`：编辑态点链接不触发导航；保存/查看/导出/共享阅读页走同一白名单。
 
 ## 4. SQL 注入防护
 
@@ -76,7 +81,7 @@ DOMPurify 默认会剥离 `data:`，必须显式声明。`FORBID_ATTR: onerror/o
 ## 6. 身份与访问控制
 
 - 登录态：`session.user_id` 存于 `settings` 表；登出直接清空
-- MAC 绑定：用户创建时绑定；登录时校验
+- MAC 绑定：用户创建时默认绑定（accounts.mac_bound=1），登录时校验；账户级可选关闭（Beta.543，设置页验当前密码后切换），关闭后该账户换机只验密码，不绕过操作码与加密口令校验；换机后重新开启绑定会先把账户改绑为当前设备（Beta.544 复审修正：此前开启后仍绑旧 MAC 会立即被 `MAC_BOUND` 拦下）
 - 操作审计：所有 IPC handler 在执行操作前调用 `currentUser()` 取当前用户 ID，写入 `audit_log`
 - **审计链防篡改**：每条记录追加 `prev_hash` + `self_hash`，形成 SHA-256 前向哈希链；首条锚定创世值 `H("ARCHAUDIT-GENESIS")`。启动时自动 `verifyAuditChain()` 全链重算校验；任何记录被篡改/删除/插入都会让链断裂，UI 弹红字告警并指向异常记录 ID。设置→操作日志可手动复检。
 - 文件 IPC 全部白名单：仅有 `arch:users:register / users:login / settings:set / storage:choose / ...` 等显式枚举
@@ -116,3 +121,13 @@ DOMPurify 默认会剥离 `data:`，必须显式声明。`FORBID_ATTR: onerror/o
 - **口令遗失不可恢复**：未记住口令且遗忘 → 数据库不可解密，UI 明确警示并建议导出明文备份
 
 | CSP 未启用 strict-dynamic | 与 Vite HMR 兼容折中 | 生产构建可进一步收紧 |
+
+## 9.2 备份与迁移包整包加密（PACKZIP1，Beta.546）
+
+- **容器格式**：`PACKZIP1`(8B) + salt(16B) + iv(12B) + GCM tag(16B) + 密文（AES-256-GCM，scrypt 派生密钥，与 `checksums` 加密共用 `seal/open` 单一实现）
+- **整包语义**：数据根全部文件 + `checksums.json`（+ `migration.json`）先打内层 zip，再整体加密为 `payload.enc`，外层 zip 只剩该条目 → 数据内容与文件名均不可读
+- **迁移包信封**：外层另留明文 `migration.json` 信封（`format/formatVersion/app/appVersion/exportedAt/encrypted/accountCount/hasEncryptedDb`），**不含账户名明细**；完整清单只在加密内层
+- **迁移包强制口令**：`migrate:export` 要求 ≥8 位口令；`migrate:import` 须输入同一口令，`restoreRootFromZip` 只接收解密后的内层 zip
+- **全量备份**：`storage:backup` 设置口令即整包加密；留空仍是明文 zip（仅 L1 哈希 + CRC32 完整性校验，防损坏不防读取，界面文案已说明）；自动备份保持明文以兼容旧包
+- **防护**：`verifyBackupZip` 对 `payload.enc` 无口令/错口令显式失败；`restore-root.js` 见到顶层 `payload.enc` 直接报「需口令」，不会把密文当普通 zip 误解压；旧 L2 checksums 加密包仍兼容
+- **口令不落盘**：备份/迁移口令仅作参数传入，不写审计、不写入任何文件

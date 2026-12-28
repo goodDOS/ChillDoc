@@ -184,12 +184,14 @@
                    文档包同理：把远端载荷交给主进程打包（响应式 Proxy 由 usePostPackExport 内统一做 JSON 深拷贝净化）。
                    不传 size（默认 'icon'）→ 32×32 纯图标，与左右按钮同形制。 -->
               <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 共享文档 txt 导出 -->
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 共享页接入标准 Markdown 导出（zip：md + assets/ 图片），共用 ShareMenu -->
               <ShareMenu
                 :busy="exporting"
                 @export-pack="exportSharedPack"
                 @export-txt="exportShared('txt')"
                 @export-md="exportShared('md')"
                 @export-pdf="exportShared('pdf')"
+                @export-stdmd="exportShared('stdmd')"
               />
               <!-- 拷贝到本机（写操作；外观与同排按钮统一，区分靠 title 与禁用态） -->
               <button
@@ -678,6 +680,22 @@ function backToList() {
   post.value = null;
   startPostsPoll(); // 任务417：回列表重新开表（未选分区时 fetchPosts 自会空转返回）
 }
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 远端正文里的 chilldoc-img://id 短链经 lan:fetchImage 还原为 data URI（共享图片走 /api/img 白名单） */
+async function hydrateRemoteImages(html, s) {
+  const src = String(html || '');
+  if (!s || src.indexOf('chilldoc-img://') < 0) return src;
+  const ids = [...new Set([...src.matchAll(/chilldoc-img:\/\/(\d+)/g)].map(m => m[1]))];
+  let out = src;
+  for (const id of ids) {
+    try {
+      const r = await A.lanFetchImage({ url: apiUrl(s, '/api/img/' + id), token: s.token });
+      if (r && r.dataUri) out = out.split('chilldoc-img://' + id).join(r.dataUri);
+    } catch (e) {
+      /* 单图失败保留占位短链，不阻断正文 */
+    }
+  }
+  return out;
+}
 async function openPost(id) {
   const s = activeSource.value;
   if (!s) return;
@@ -691,6 +709,7 @@ async function openPost(id) {
       toastErr(t('lanshare.postGone'));
       return;
     }
+    p.content_html = await hydrateRemoteImages(p.content_html, s);
     post.value = p;
     stopPostsPoll(); // 任务417：进详情停表（看单篇快照，列表已不在舞台上）
     auditBrowse(s, { post: id, postTitle: p.title });

@@ -29,6 +29,8 @@ const i18n = require('../i18n');
 const { SCRYPT } = require('./crypto-params');
 
 const MAGIC = Buffer.from('PACKENC1');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 新增整包容器魔数 PACKZIP1（迁移包 / 全量备份整体 AES-256-GCM：内容与文件名均不可读，不再只保护 checksums） */
+const ZIP_MAGIC = Buffer.from('PACKZIP1');
 const SALT_LEN = 16;
 const IV_LEN = 12;
 const TAG_LEN = 16;
@@ -44,6 +46,37 @@ function deriveKey(pass, salt) {
   return crypto.scryptSync(String(pass), salt, 32, SCRYPT);
 }
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 容器封装抽为 seal/open 单一实现：checksums（PACKENC1）与整包（PACKZIP1）共用同一 KDF/加密/校验逻辑，杜绝两套加解密漂移 */
+function seal(plain, pass, magic) {
+  if (!pass) throw new Error(i18n.errKey('common.errPackPassEmpty'));
+  const salt = crypto.randomBytes(SALT_LEN);
+  const key = deriveKey(pass, salt);
+  const iv = crypto.randomBytes(IV_LEN);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const ct = Buffer.concat([cipher.update(plain), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return Buffer.concat([magic, salt, iv, tag, ct]);
+}
+
+function open(buf, pass, magic) {
+  if (!pass) throw new Error(i18n.errKey('common.errPackPassRequired'));
+  if (!Buffer.isBuffer(buf) || buf.length <= HEADER_LEN || !buf.subarray(0, magic.length).equals(magic)) {
+    throw new Error(i18n.errKey('common.errPackNotEncrypted'));
+  }
+  const salt = buf.subarray(magic.length, magic.length + SALT_LEN);
+  const iv = buf.subarray(magic.length + SALT_LEN, magic.length + SALT_LEN + IV_LEN);
+  const tag = buf.subarray(magic.length + SALT_LEN + IV_LEN, HEADER_LEN);
+  const ct = buf.subarray(HEADER_LEN);
+  const key = deriveKey(pass, salt);
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  decipher.setAuthTag(tag);
+  try {
+    return Buffer.concat([decipher.update(ct), decipher.final()]);
+  } catch (e) {
+    throw new Error(i18n.errKey('common.errPackPassWrong'));
+  }
+}
+
 /**
  * 用口令加密 checksums.json 的明文 JSON 文本，返回加密容器 Buffer。
  * @param {string} plainJson 明文 JSON 字符串
@@ -51,15 +84,7 @@ function deriveKey(pass, salt) {
  * @returns {Buffer}
  */
 function encryptChecksums(plainJson, pass) {
-  if (!pass) throw new Error(i18n.errKey('common.errPackPassEmpty'));
-  const salt = crypto.randomBytes(SALT_LEN);
-  const key = deriveKey(pass, salt);
-  const iv = crypto.randomBytes(IV_LEN);
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const plain = Buffer.from(plainJson, 'utf8');
-  const ct = Buffer.concat([cipher.update(plain), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return Buffer.concat([MAGIC, salt, iv, tag, ct]);
+  return seal(Buffer.from(plainJson, 'utf8'), pass, MAGIC);
 }
 
 /**
@@ -70,27 +95,32 @@ function encryptChecksums(plainJson, pass) {
  * @returns {string} 明文 JSON 字符串
  */
 function decryptChecksums(buf, pass) {
-  if (!pass) throw new Error(i18n.errKey('common.errPackPassRequired'));
-  if (!isEncrypted(buf)) throw new Error(i18n.errKey('common.errPackNotEncrypted'));
-  const salt = buf.subarray(MAGIC.length, MAGIC.length + SALT_LEN);
-  const iv = buf.subarray(MAGIC.length + SALT_LEN, MAGIC.length + SALT_LEN + IV_LEN);
-  const tag = buf.subarray(MAGIC.length + SALT_LEN + IV_LEN, HEADER_LEN);
-  const ct = buf.subarray(HEADER_LEN);
-  const key = deriveKey(pass, salt);
-  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
-  decipher.setAuthTag(tag);
-  try {
-    return Buffer.concat([decipher.update(ct), decipher.final()]).toString('utf8');
-  } catch (e) {
-    throw new Error(i18n.errKey('common.errPackPassWrong'));
-  }
+  return open(buf, pass, MAGIC).toString('utf8');
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 整包加密/解密：迁移包、全量备份的 zip 内容整体封进 PACKZIP1 容器（AES-256-GCM + scrypt），无口令看不到任何文件名与内容 */
+function encryptZip(zipBuf, pass) {
+  return seal(zipBuf, pass, ZIP_MAGIC);
+}
+
+function decryptZip(container, pass) {
+  return open(container, pass, ZIP_MAGIC);
+}
+
+/** 一段 buffer 是否为整包加密容器（PACKZIP1） */
+function isZipEncrypted(buf) {
+  return Buffer.isBuffer(buf) && buf.length > HEADER_LEN && buf.subarray(0, ZIP_MAGIC.length).equals(ZIP_MAGIC);
 }
 
 module.exports = {
   MAGIC,
+  ZIP_MAGIC,
   HEADER_LEN,
   isEncrypted,
+  isZipEncrypted,
   deriveKey,
   encryptChecksums,
-  decryptChecksums
+  decryptChecksums,
+  encryptZip,
+  decryptZip
 };

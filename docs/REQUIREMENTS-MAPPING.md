@@ -9,7 +9,8 @@
 | 必须注册     | `src/components/UserGate.vue`   | 首次启动 `listUsers()` 为空 → 强制进入「注册」模式；后续启动展示用户选择列表                                                           |
 | 随机分配 ID  | `electron/db.js` → `createUser` | `uid()` 生成 `A` + 10 位 base36（剔除 0/O/1/I），撞库自动重生；存表 `users.id`                                                         |
 | 绑定本机 MAC | `electron/main.js` → `getMac()` | 遍历 `os.networkInterfaces()` 取首个非内部、mac 非全 0；`createUser` 写入 `users.mac`                                                  |
-| 登录校验     | `electron/db.js` → `login`      | `user.mac !== currentMac` 抛错（防止用户文件被复制到其它设备登录）                                                                     |
+| 登录校验     | `electron/db/accounts.js` → `verifyLogin` | 账户级可选：`accounts.mac_bound`（默认 1）开启时 `a.mac !== mac` 抛 `MAC_BOUND`；关闭时跳过 MAC 校验、只验密码（Beta.543）。换机后重新开启绑定先改绑当前设备（`rebindMac`），`users:setMacBound` 回执带 `mac`/`rebound`（Beta.544 复审修正） |
+| 局域只读共享浏览器读取 | `electron/services/lan-share.js` + `lan-web.js`、`electron/ipc/lanshare.js` | `lan.browserRead`（默认 0）开启后 `/` 发阅读页、`/lan-web.js`/`/lan-web.css` 可访问、`/api/version` 带 `browserRead`；`browserLinks()` 生成 `http://<ip>:<port>/?token=<tk>` 分享链接，`lan:setBrowserRead` 切换（Beta.544） |
 | 记录所有操作 | `electron/db.js` → `audit()`    | 所有 IPC 处理函数调用 `audit(userId, action, entity, entityId, detail)`；写入 `audit_log` 表（含 user_name 快照、JSON detail、时间戳） |
 
 **审计已覆盖的动作**（节选）：注册 / 登录 / 新建/修改/删除 分区/分类/标签/字段/文档/便签/附件 / 合并文档 / 恢复历史版本 / 文档包导入/导出 / 备份数据库 / 迁移存储路径 / 修改设置 / 上传图片。
@@ -20,7 +21,7 @@
 
 | 子需求                                   | 实现位置                                                                                                                                                                                                                                                                                   |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 类似 WordPress 编辑器                    | `src/pages/PostView.vue`（Tiptap/ProseMirror + 自建工具栏，Beta.328 起按主流文字工具分组：撤销/重做/字号(显当前值+自定义)/粗体/斜体/下划线/删除线/上下标/文字色/高亮/H1/H2/段落/列表/引用/代码块/分隔线/对齐/emoji/图片/清格式；**已移除行内代码按钮与插入链接（schema 层 link:false）**） |
+| 类似 WordPress 编辑器                    | `src/pages/PostView.vue`（Tiptap/ProseMirror + 自建工具栏，Beta.328 起按主流文字工具分组：撤销/重做/字号(显当前值+自定义)/粗体/斜体/下划线/删除线/上下标/文字色/高亮/H1/H2/段落/列表/引用/代码块/分隔线/对齐/emoji/图片/清格式；行内代码按钮已移除；插入链接 **Beta.545 已恢复**（schema 层 `link` 开启，白名单 `http/https/mailto`，`rel=noopener noreferrer` + `target=_blank`，XSS 基线见 `electron/db/core.js` `HTML_CFG`）） |
 | 插入图片                                 | `src/pages/PostView.vue::insertImage` → `arch.imgUpload()` → `dialog.showOpenDialog` → base64 内联（Beta.90 起不再落 attachments/）→ `editor.chain().insertContent({ type: 'image' })`                                                                                                     |
 | 插入段落                                 | 工具栏「¶ 段落」按钮（`editor.chain().focus().splitBlock()`，Beta.315 起取代 `document.execCommand('insertParagraph')`）                                                                                                                                                                   |
 | 自定义字段（名称 / 数据类型 / 字母代码） | `src/pages/Taxonomy.vue` 第四个 Tab + `electron/db.js` `saveFieldDef`（类型白名单：`text/textarea/number/date/select/url`；代码正则 `/^[A-Za-z][A-Za-z0-9_]{0,19}$/`）                                                                                                                     |
@@ -43,6 +44,10 @@
 | 异步处理             | 主进程所有 IO 走 `async/await`；导入通过 `webContents.send('task:progress')` 推送百分比；写入用 500ms 防抖                     |
 | 历史操作记录         | `audit_log`（见 #0）；设置页提供查询界面（`SettingsPage.vue`「操作日志」Tab）                                                  |
 | 历史数据版本         | `post_versions` 表（每次保存前快照 `JSON.stringify({title, fields, tags, html})`）+ `PostView.vue` 侧栏版本列表 + 「恢复」按钮 |
+| 标准 Markdown 无损导出 | `electron/services/export-text.js` `buildStandardMd`（front matter + `assets/` 图片）+ `electron/ipc/exports.js` `md:exportStandard` / `post:exportStandardMd` / `share:exportDoc kind=stdmd`；入口：导出菜单与设置页「标准 Markdown」（Beta.545） |
+| 换机迁移向导         | `electron/services/migrate-pack.js`（`migration.json` 清单 + 复用全量备份 zip）、`services/restore-root.js`（与 `storage:restore` 共用恢复核心，只走 `keystore.reloadDataDir`）、`ipc/migrate.js`、`src/components/settings/MigrateModal.vue`；入口：设置页「数据与储存」与启动门 `UserGate`（Beta.545）；Beta.546 起导出强制口令，整包 AES-256-GCM 加密（外层 `payload.enc` + 无账户名信封 `migration.json`），导入/备份恢复传解密后的内层 zip |
+| 备份/迁移整包加密   | `electron/services/pack-protect.js`（`PACKZIP1` 容器：scrypt + AES-256-GCM，`seal/open` 与 checksums 共用）、`services/zip-backup.js`（`payload.enc` 整包加密 / `verifyBackupZip` 解密校验 / `backupEncrypted`）、`services/migrate-pack.js`（信封 `migration.json`）、`services/restore-root.js`（拒绝未解锁加密包）；全量备份设口令即整包加密（Beta.546） |
+| 正文外链             | `electron/db/core.js` `HTML_CFG`（`allowedSchemesByTag.a` + `transformTags` 注入 `rel/target`）、`src/utils/sanitize.js` `attrHook`、`electron/window.js` `setWindowOpenHandler`（只 `shell.openExternal` 白名单，恒 `deny`）、`PostView.vue` `link` 配置 + 链接弹窗（Beta.545） |
 
 ---
 

@@ -138,7 +138,18 @@ console.log('[2] 协议层：JSON-RPC 分发');
   const ping = await mcp.dispatch({ jsonrpc: '2.0', id: 2, method: 'ping' });
   ok(ping.result && Object.keys(ping.result).length === 0, 'ping 回空 result（不能报"方法不存在"）');
 
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 写能力未开启时 tools/list 只暴露只读 12 个；
+   * 本段要验证完整工具目录（34）与归属，故调用前临时让 aiWrite.isAllowed() 读到开启、该段检查结束后恢复（默认只读由 beta541 契约守）。 */
+  const aiWrite = require(path.join(ROOT, 'electron/services/ai-write.js'));
+  const origIsAllowed = aiWrite.isAllowed;
+  aiWrite.isAllowed = () => true;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 权限矩阵默认最严（写关）会过滤写工具：本段只验工具目录完整性，临时让矩阵放行写（默认只读由 beta541/beta548 契约守） */
+  const aiPermission = require(path.join(ROOT, 'electron/services/ai-permission.js'));
+  const origDecide = aiPermission.decide;
+  aiPermission.decide = () => ({ allow: true, confirm: false, reason: 'ok', kind: 'write' });
   const tl = await mcp.dispatch({ jsonrpc: '2.0', id: 3, method: 'tools/list' });
+  aiPermission.decide = origDecide;
+  aiWrite.isAllowed = origIsAllowed;
   const names = tl.result.tools.map(t => t.name);
   /* 7 个读 + 2 个写（save_post Beta.332 / export_site Beta.451）。数量写死是为了"新增工具必须显式改这里"，
    * 从而逼着改的人同时想一遍：这个新工具该不该在 ai-write 的 ALLOWED 里。 */
@@ -150,10 +161,14 @@ console.log('[2] 协议层：JSON-RPC 分发');
    * 数字仍写死：新增工具必须显式改这里并想清楚它归只读还是 ALLOWED。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 新增只读工具 get_theme_tokens，工具 35 → 36。
    * 数字仍按既有约定写死：新增工具必须显式改这里，并想清楚它归只读清单还是 ALLOWED。 */
-  ok(names.length === 36, `tools/list 返回 36 个工具（13 读 + 23 写/操作，实得 ${names.length}）`);
-  for (const n of ['search_posts', 'get_post', 'list_posts', 'list_regions', 'list_tags', 'list_fields', 'get_stats', 'save_post', 'export_site']) {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 工具数 36 → 34：删除 export_site 与 get_theme_tokens（旧网站导出工具随功能移除） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 新增只读长任务 check_archive，工具数 34 → 35（13 读 + 22 写/操作） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 新增只读长任务 export_library，工具数 35 → 36（14 读 + 22 写/操作） */
+  ok(names.length === 36, `tools/list 返回 36 个工具（14 读 + 22 写/操作，实得 ${names.length}）`);
+  for (const n of ['search_posts', 'get_post', 'list_posts', 'list_regions', 'list_tags', 'list_fields', 'get_stats', 'save_post']) {
     ok(names.includes(n), `工具 ${n} 已登记`);
   }
+  ok(!names.includes('export_site') && !names.includes('get_theme_tokens'), '旧网站导出工具 export_site / get_theme_tokens 已从清单移除');
   /* 改动追溯（同上）：delete_post 现在是合法工具（用户明确要求），
    * 但不存在的名字（如 drop_database）仍必须不在清单里 —— 白名单不是"名字里带 post 就放行"。 */
   ok(names.includes('delete_post'), 'delete_post 已登记（Beta.452 全量权力）');
@@ -235,8 +250,10 @@ console.log('[4] HTTP 层：三道门（真起服务、真发请求）');
   const tl = await req(port, { body: { jsonrpc: '2.0', id: 2, method: 'tools/list' }, headers: auth });
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · HTTP 层工具数 9→30（全量权力）。
    * 与协议层那一处同源：直接读工具清单长度，不重复写一个数字，避免两处数字不同步。 */
-  const toolCount = require(path.join(ROOT, 'electron/api/tools.js')).TOOLS.length;
-  ok(JSON.parse(tl.body).result.tools.length === toolCount, `tools/list 经 HTTP 返回 ${toolCount} 个工具（与清单同源）`);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · tools/list 改按 visibleTools() 过滤（写能力未开只给只读），
+   * HTTP 层同源改读 visibleTools().length，不再直接取 TOOLS.length（否则两端口径不同步）。 */
+  const toolCount = require(path.join(ROOT, 'electron/api/tools.js')).visibleTools().length;
+  ok(JSON.parse(tl.body).result.tools.length === toolCount, `tools/list 经 HTTP 返回 ${toolCount} 个可见工具（与过滤口径同源）`);
 
   /* 通知：202 且无 body。MCP 客户端据此认为初始化完成 */
   const noti = await req(port, { body: { jsonrpc: '2.0', method: 'notifications/initialized' }, headers: auth });
@@ -244,7 +261,21 @@ console.log('[4] HTTP 层：三道门（真起服务、真发请求）');
 
   /* 边界：错路径 / 错方法 / 坏 JSON / 超大体积 */
   ok((await req(port, { path: '/other', body: init, headers: auth })).code === 404, '非 /mcp 路径 → 404');
-  ok((await req(port, { method: 'GET', headers: auth })).code === 405, 'GET → 405（本服务不提供服务端推送流）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.542 · GET /mcp 由 405 改为 SSE 通知流（进度通知/取消，Beta.542）；其它方法仍 405 */
+  ok((await req(port, { method: 'PUT', headers: auth })).code === 405, 'PUT → 405（只接受 GET 建通知流 / POST 调协议）');
+  {
+    /* GET 走 SSE：只验头与首帧，不读到底（流保持打开） */
+    const sseHead = await new Promise(resolve => {
+      const r = http.request({ host: '127.0.0.1', port, path: '/mcp', method: 'GET', headers: auth }, res => {
+        resolve({ code: res.statusCode, headers: res.headers });
+        res.destroy();
+      });
+      r.on('error', e => resolve({ code: 0, headers: {}, err: String(e.message) }));
+      r.end();
+    });
+    ok(sseHead.code === 200, '★ 带令牌 GET /mcp → 200（SSE 通知流）');
+    ok(/text\/event-stream/.test(String(sseHead.headers['content-type'] || '')), '★ Content-Type 为 text/event-stream');
+  }
   const bad = await req(port, { raw: '{oops', headers: auth });
   ok(bad.code === 400 && JSON.parse(bad.body).error.code === -32700, '坏 JSON → 400 + -32700');
 
@@ -348,7 +379,13 @@ console.log('[9] AI 凭码写入：三道闸逐条验证');
   ok(g2.ok === false && g2.reason === 'no-login', '无登录用户被拒');
   /* 开关默认关：没写过 settings 就是关，不能因为"读不到"而放行 */
   ok(aiWrite.isAllowed() === false, '★ 开关默认关闭（未配置 ≠ 放行）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 闸门顺序变为「矩阵先判 → 三闸」：
+   * 本段验既有三闸，先临时让矩阵放行写（默认最严的 matrix-denied 由 beta548 契约单独验） */
+  const aiPermission2 = require(path.join(ROOT, 'electron/services/ai-permission.js'));
+  const origDecide2 = aiPermission2.decide;
+  aiPermission2.decide = () => ({ allow: true, confirm: false, reason: 'ok', kind: 'write' });
   const g3 = aiWrite.gate('u1', 'save_post', 'ABCD2345');
+  aiPermission2.decide = origDecide2;
   ok(g3.ok === false && g3.reason === 'switch-off', '★ 开关关闭时即使码正确也拒绝');
   /* ALLOWED 与工具层白名单必须同源，否则会出现"工具在，闸不认识"或反之 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · 同源校验改为遍历 ALLOWED 逐个对工具层匹配 + 结构性禁止删除/覆盖类名字 */
@@ -393,18 +430,21 @@ console.log('[7] 审计：外部调用必须能与人工操作区分');
   ok(/auditCall\(method/.test(src), '只读调用同样落审计');
 }
 
-console.log('[8] 启动时机：登录后按当前账户开关恢复（Beta.495 反转）');
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.524 · MCP 开关改会话级内存态：退出即关闭、不存盘、登录不自启 */
+console.log('[8] 启动/退出时机：会话级开关，退出即关闭（Beta.524）');
 {
-  /* Beta.495 反转：开关/令牌按账户隔离后，登录前拿不到账户目录，不能全局自启。
-   * 改为登录成功后由 keystore 按当前账户 mcp-config.enabled 恢复；退出仍 main stop。 */
   const mainSrc = read('electron/main.js');
   const ksSrc = read('electron/keystore.js');
+  const srvSrc = read('electron/api/server.js');
+  const apiSrc = read('electron/ipc/api.js');
   ok(!/if\s*\(\s*apiServer\.getConfig\(\)\.enabled\s*\)/.test(mainSrc),
-    '★ main 不在登录前按全局 enabled 自启（避免读到错误账户的开关）');
-  ok(/apiServer\.stop\(\)/.test(mainSrc), '退出时停止（端口要立刻还回去）');
-  ok(/getConfig\(\)\.enabled/.test(ksSrc) && /apiServer\.start\(\)/.test(ksSrc),
-    '★ 登录后按当前账户开关恢复 MCP（账户隔离的联动点）');
-  ok(/handoff\('mcp'/.test(ksSrc), '★ 恢复服务时把编辑权交给 mcp（与停服交回 human 成对）');
+    '★ main 不在登录前按全局 enabled 自启');
+  ok(/apiServer\.setEnabled\(false\)/.test(mainSrc), '★ 退出调 setEnabled(false) 清会话开关并停服（端口立刻还回去）');
+  ok(!/apiServer\.start\(\)/.test(ksSrc) && !/apiServer\.getConfig\(\)\.enabled/.test(ksSrc),
+    '★ 登录后不再自动恢复 MCP（会话级开关，不存盘）');
+  ok(/handoff\(on \? 'mcp' : 'human'/.test(apiSrc), '开关手动打开时交接编辑权（与关闭交回 human 成对）');
+  ok(/let sessionEnabled = false;/.test(srvSrc) && /enabled: sessionEnabled/.test(srvSrc),
+    '★ server.enabled 为内存态（默认 false，不读写磁盘 enabled）');
 }
 
 fs.rmSync(TMP, { recursive: true, force: true });

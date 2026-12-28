@@ -1,7 +1,9 @@
 <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.448 · 新建工具页：MCP 本地接口 + AI 专用操作码（从设置页迁入）+ 网站导出工具 -->
-<!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.463 · 卡片式入口重构：默认只展示三张工具卡，点击才手风琴展开面板，避免三块长表单平铺杂乱。 -->
-<!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.464 · 卡片改为 WorkBuddy 连接器风格：三张平铺入口卡（图标+标题+描述+状态+配置入口），
-     * 点击卡片在下方详情区显示对应工具面板 —— 不再是卡片内手风琴折叠。三个面板始终挂载（仅 CSS 隐藏），保证全局刷新广播能重读全部状态。 -->
+<!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.463 · 卡片式入口重构：默认只展示工具卡，点击才展开面板，避免长表单平铺杂乱。 -->
+<!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.464 · 卡片改为平铺入口卡（图标+标题+描述+状态），点击卡片显示对应工具面板。 -->
+<!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 工具全部改为主窗内弹窗展示（删除独立窗口 #tool 与站点预览窗）：
+ *   卡片点击在本页挂载 Mask + .modal 弹窗（字号/边框/圆角/阴影沿用全局 Modal 样式），未保存改动关闭前经全局 confirm 确认；
+ *   第二张工具卡由「网站导出」改为「静态站源」（只导内容源，页面渲染交给专业静态网站软件），文案与面板同步更新。 -->
 <template>
   <div>
     <div class="page-head">
@@ -11,115 +13,206 @@
       </div>
     </div>
 
-    <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.470 · 工具卡去齿轮 + 主窗内换页：无 detailId 时显示入口卡（两卡：MCP 接入含 AI 码 / 网站导出），点击整卡 goto(tools,{detail:id}) 换到详情页。 -->
-    <template v-if="!detailId">
-      <div class="tool-grid">
-        <button
-          v-for="tool in tools"
-          :key="tool.id"
-          class="tool-card"
-          type="button"
-          :aria-label="tool.title + ' · ' + t('tools.cardConfigure')"
-          @click="openTool(tool.id)"
-        >
-          <span class="tool-ic" :class="tool.tone">
-            <Icon :name="tool.icon" :size="22" />
-          </span>
-          <span class="tool-meta">
+    <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.470 · 工具入口卡片网格（历史轮次追溯） -->
+    <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 卡片点击改为在当前主窗内弹窗展示（aria-haspopup/aria-expanded 同步打开态，卡片本体即入口） -->
+    <div class="tool-grid">
+      <button
+        v-for="tool in tools"
+        :key="tool.id"
+        class="tool-card"
+        :class="{ 'is-open': tool.open }"
+        type="button"
+        :aria-label="tool.title + ' · ' + t('tools.openTool')"
+        :aria-expanded="tool.open ? 'true' : 'false'"
+        aria-haspopup="dialog"
+        @click="openTool(tool.id)"
+      >
+        <span class="tool-ic" :class="tool.tone">
+          <Icon :name="tool.icon" :size="22" />
+        </span>
+        <span class="tool-meta">
+          <span class="tool-head-row">
             <span class="tool-title">{{ tool.title }}</span>
-            <span class="tool-desc">{{ tool.desc }}</span>
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.475 · 状态徽标加 v-if：状态未就绪时 label 为空，不渲染无文字裸徽标 -->
+            <span class="badge" v-if="tool.status.label" :class="tool.status.on ? 'ok' : 'warn'">{{ tool.status.label }}</span>
           </span>
-          <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.475 · 状态徽标加 v-if：面板尚未挂载时 label 为空，裸三角（▲）视觉无法表意、读屏无名称；有 label 才渲染 -->
-          <span class="badge" v-if="tool.status.label" :class="tool.status.on ? 'ok' : 'warn'">{{ tool.status.label }}</span>
-        </button>
-      </div>
-    </template>
+          <span class="tool-desc">{{ tool.desc }}</span>
+        </span>
+      </button>
+    </div>
 
-    <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.470 · 工具详情页：顶部返回按钮回卡片列表；MCP 详情同时挂 ApiSection + AiCodeSection 两块。
-         改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.475 · 面板 section 常驻挂载（:hidden 切换，不再 v-else）：
-         Beta.470 把面板塞进 v-else 分支 → 卡片列表时面板根本没挂载 → expose 的 status 恒为空 → 徽标渲染成裸三角（▲），
-         全局刷新广播也读不到面板。恢复「常驻挂载、仅 hidden 切换」这一 Beta.464 原始设计意图，卡片 status 与刷新广播两头都接回真实来源。 -->
-    <section class="tool-detail" :hidden="!detailId">
-      <div class="tool-detail-head">
-        <button class="btn btn-sm" type="button" @click="closeDetail">
-          <Icon name="chevron-left" :size="14" /> {{ t('tools.backToTools') }}
-        </button>
-        <h2>{{ activeTitle }}</h2>
-      </div>
-      <div v-for="d in toolDefs" :key="d.id" class="tool-pane" :hidden="detailId !== d.id">
-        <component
-          v-for="(comp, ci) in d.panels"
-          :key="ci"
-          :is="comp"
-          :ref="el => setRef(d.id + ':' + ci, el)"
-        />
-      </div>
-    </section>
+    <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 工具弹窗：主窗内 Mask + .modal；关闭（× / Esc / 双击遮罩）统一走 Mask.requestClose → guardClose（未保存先确认）→ onMaskClose -->
+    <Mask v-if="activeId" ref="maskRef" :before-close="guardClose" @close="onMaskClose">
+      <template #default="{ requestClose }">
+        <div
+          v-if="activeTool"
+          class="modal tool-modal"
+          :class="'tool-modal-' + activeTool.id"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="activeTool.title"
+          :style="{ maxWidth: activeTool.maxWidth }"
+        >
+          <div class="modal-head">
+            <span class="modal-icon">
+              <Icon :name="activeTool.icon" :size="16" />
+            </span>
+            <h3 class="title">{{ activeTool.title }}</h3>
+            <span v-if="activeTool.status.label" class="badge tool-modal-status" :class="activeTool.status.on ? 'ok' : 'warn'" role="status" aria-live="polite">{{
+              activeTool.status.label
+            }}</span>
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 未保存/已保存标识移到弹窗头部（面板 expose 单一来源，与旧卡片标识同判据） -->
+            <span v-if="activeDirty" class="badge warn tool-modal-dirty" role="status" aria-live="polite">{{ t('tools.cardUnsaved') }}</span>
+            <span v-else-if="activeSaved" class="badge ok tool-modal-saved" role="status" aria-live="polite">{{ t('tools.cardSaved') }}</span>
+            <button class="modal-close" type="button" :aria-label="t('ui.modalClose')" :title="t('ui.modalClose')" @click="requestClose">
+              <Icon name="x" :size="16" />
+            </button>
+          </div>
+          <p class="tool-modal-desc">{{ activeTool.desc }}</p>
+          <div class="modal-body tool-modal-body">
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 面板按工具挂载：MCP=接口+AI 操作码；静态站源=SiteSourcePanel（弹窗关闭即卸载，重开按最新数据重建） -->
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · AI 权限矩阵挂进 MCP 面板（发展方案 2.1） -->
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · MCP 分支改为 McpPanel 两栏（左设置栏含三块，右栏 AI 工具与权限总览；同 SiteSourcePanel 版式） -->
+            <template v-if="activeTool.id === 'mcp'">
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 挂载两栏面板（左设置右工具权限总览） -->
+              <McpPanel ref="mcpRef" />
+            </template>
+            <SiteSourcePanel v-else ref="siteRef" />
+          </div>
+        </div>
+      </template>
+    </Mask>
   </div>
 </template>
 
 <script setup>
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.448 · 工具页引入迁入的 MCP 两块 + 网站导出面板 */
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.470 · 工具定义收敛为 2 项：
- * AI 操作码并入 MCP 详情（panels 含 ApiSection + AiCodeSection），不再有独立 aicode 入口卡。 */
-import { shallowReactive, computed, onMounted, onBeforeUnmount } from 'vue';
-import ApiSection from '../components/settings/ApiSection.vue';
-import AiCodeSection from '../components/settings/AiCodeSection.vue';
-import SiteExportPanel from '../components/tools/SiteExportPanel.vue';
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.448 · 工具页引入迁入的 MCP 两块 + 静态站源面板（原名网站导出） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.470 · 工具定义收敛为 2 项：MCP（ApiSection + AiCodeSection 同屏）与文档导出工具 */
+import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue';
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · MCP 三块收敛进 McpPanel（两栏：左设置栏含三块，右栏工具与权限总览），ToolsPage 只挂一个组件 */
+import McpPanel from '../components/tools/McpPanel.vue';
+import SiteSourcePanel from '../components/tools/SiteSourcePanel.vue';
+import Mask from '../components/Mask.vue';
 import Icon from '../components/Icon.vue';
 import { t } from '../i18n';
-import { store, bus, goto } from '../store';
+import { bus } from '../store';
+import { A } from '../api';
+import { confirm } from '../composables/useConfirm';
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.533 · 卡片状态派生与面板 expose 共用 utils/toolStatus 单一来源 */
+import { mcpCardStatus, siteSourceCardStatus } from '../utils/toolStatus';
 
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.463 · shallowReactive 只跟踪实例引用，不深度代理组件实例（保留历史标注） */
-/* 工具定义单一来源：图标/标题/描述/panels/状态引用都在这里；mcp 为两块面板的合集。 */
-const panels = shallowReactive({});
-function setRef(key, el) { if (el) panels[key] = el; }
-
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 工具定义（2 张）：静态站源图标 code-block→folder：
+ *   folder = 导出的内容源目录（文件夹形态），与 code-block（生成站点代码，旧完整站点语义）区分，贴合「内容源」语义（icon-semantics：一形一义）。
+ *   maxWidth：MCP 1180px（Beta.551 两栏化，同静态站源：左设置右工具权限总览）、静态站源 1180px（左设置右预览双栏）。 */
 const toolDefs = [
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.470 · MCP 合集：ApiSection（接口）+ AiCodeSection（AI 码）同屏 */
-  { id: 'mcp', icon: 'terminal', tone: 'mcp', panels: [ApiSection, AiCodeSection], statusKey: 'mcp:0', titleKey: 'tools.cardMcpTitle', descKey: 'tools.cardMcpDesc' },
-  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.475 · 网站导出卡图标 download→code-block：
-   * download = 把单个文件拉到本地（获取动作），与本卡「生成完整静态站点」语义不符；
-   * code-block 与 SiteExportPanel 标题同形同义（一义一形，icon-semantics 规矩）。导出动作按钮仍用 download（真·下载）。 */
-  { id: 'site', icon: 'code-block', tone: 'site', panels: [SiteExportPanel], statusKey: 'site:0', titleKey: 'tools.siteExportTitle', descKey: 'tools.siteExportDesc' }
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · MCP 弹窗宽度 800px → 1180px（两栏布局，同站点源工具） */
+  { id: 'mcp', icon: 'terminal', tone: 'mcp', titleKey: 'tools.cardMcpTitle', descKey: 'tools.cardMcpDesc', maxWidth: '1180px' },
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 网站导出 → 静态站源（导出内容源，页面渲染交给专业软件） */
+  { id: 'site', icon: 'folder', tone: 'site', titleKey: 'tools.siteSourceTitle', descKey: 'tools.siteSourceDesc', maxWidth: '1180px' }
 ];
-/* 纯值数组：文案随语言惰性求值，状态从首个面板 expose 单一来源读取。 */
-const tools = computed(() => toolDefs.map(d => ({
-  ...d,
-  title: t(d.titleKey),
-  desc: t(d.descKey),
-  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.475 · 兜底 label 改为非空（面板尚未挂载时提示「读取状态中」，避免裸三角无文字） */
-  status: panels[d.statusKey]?.status || { on: false, label: t('tools.cardStatusLoading') }
-})));
 
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.470 · 详情态判据来自 store.params.detail（主窗内换页单一来源），
- * 浏览器式前进/后退与 Tab 栈天然复用；不再用组件内 activeTool 局部态。 */
-const detailId = computed(() => {
-  const v = store.params && store.params.detail;
-  return toolDefs.some(d => d.id === v) ? v : '';
-});
-const activeTitle = computed(() => {
-  const d = toolDefs.find(x => x.id === detailId.value);
-  return d ? t(d.titleKey) : t('tools.detailTitle');
-});
-function openTool(id) { goto('tools', { detail: id }); }
-function closeDetail() { goto('tools', {}); }
+const activeId = ref('');
+const maskRef = ref(null);
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 单个 McpPanel ref（取代 mcpApiRef/mcpCodeRef/mcpPermRef 三个，expose load/status/dirty/saved） */
+const mcpRef = ref(null);
+const siteRef = ref(null);
 
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.463 · 全局刷新广播调用各面板 expose 的 load 重读状态（保留历史标注） */
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.470 · 全局刷新遍历所有挂载面板（键为 id:index），面板常驻挂载故隐藏时状态也被刷新；返回布尔数组供 bus.emit('refresh') 判定成败。 */
-async function onGlobalRefresh() {
-  const list = Object.values(panels).filter(p => p && typeof p.load === 'function');
-  if (!list.length) return true;
-  const results = await Promise.allSettled(list.map(p => p.load()));
-  return !results.some(r => r.status === 'rejected' || (r.status === 'fulfilled' && r.value === false));
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.533 · 主窗自取卡片状态（单一来源）：MCP 读 apiStatus().running；静态站源读 siteExportListPlans() 数量；null=未读取（显示加载中） */
+const state = reactive({ mcp: null, site: null });
+
+function statusOf(id) {
+  if (id === 'mcp') {
+    if (activeId.value === 'mcp' && mcpRef.value && mcpRef.value.status) return mcpRef.value.status;
+    if (state.mcp === null) return { on: false, label: t('tools.cardStatusLoading') };
+    return mcpCardStatus(!!state.mcp, t);
+  }
+  if (activeId.value === 'site' && siteRef.value && siteRef.value.status) return siteRef.value.status;
+  if (state.site === null) return { on: false, label: t('tools.cardStatusLoading') };
+  return siteSourceCardStatus(state.site, t);
 }
 
-onMounted(() => bus.on('refresh', onGlobalRefresh));
-onBeforeUnmount(() => bus.off('refresh', onGlobalRefresh));
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 卡片展示模型：标题/描述按当前语言惰性求值，状态从面板 expose 或已读状态派生 */
+const tools = computed(() =>
+  toolDefs.map(d => ({
+    ...d,
+    title: t(d.titleKey),
+    desc: t(d.descKey),
+    open: activeId.value === d.id,
+    status: statusOf(d.id)
+  }))
+);
+const activeTool = computed(() => tools.value.find(x => x.id === activeId.value) || null);
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 弹窗头部未保存/已保存标识：直接读当前面板 expose（与面板内一致，单一来源） */
+const activeDirty = computed(() => {
+  if (activeId.value === 'mcp') return !!(mcpRef.value && mcpRef.value.dirty);
+  if (activeId.value === 'site') return !!(siteRef.value && siteRef.value.dirty);
+  return false;
+});
+const activeSaved = computed(() => {
+  if (activeId.value === 'mcp') {
+    if (!mcpRef.value) return false;
+    return !activeDirty.value && !!mcpRef.value.saved;
+  }
+  if (activeId.value === 'site') return !activeDirty.value && !!(siteRef.value && siteRef.value.saved);
+  return false;
+});
+
+function openTool(id) {
+  activeId.value = id;
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 未保存守卫：弹窗关闭前（× / Esc / 双击遮罩）若有未保存改动，弹全局确认；取消则弹窗保留 */
+async function guardClose() {
+  if (!activeDirty.value) return true;
+  return await confirm(t('tools.confirmDiscard'), { danger: true });
+}
+
+function onMaskClose() {
+  activeId.value = '';
+  void loadStatuses();
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.533 · 卡片状态自取（单一来源）：MCP 读 apiStatus().running；静态站源读 siteExportListPlans() 数量 */
+async function loadStatuses() {
+  const [mcp, site] = await Promise.allSettled([A.apiStatus(), A.siteExportListPlans()]);
+  if (mcp.status === 'fulfilled') state.mcp = !!(mcp.value && mcp.value.running);
+  if (site.status === 'fulfilled') state.site = Array.isArray(site.value) ? site.value : [];
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · Esc 关闭当前弹窗（子浮层 DocPicker/Dropdown 已自行处理并阻止冒泡时不会走到这里） */
+function onKeydown(e) {
+  if (e.key !== 'Escape' || !activeId.value) return;
+  e.preventDefault();
+  if (maskRef.value && typeof maskRef.value.requestClose === 'function') maskRef.value.requestClose();
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 全局刷新联动：重取卡片状态；若弹窗打开则同时重读打开中的面板数据（实时联动规矩） */
+async function onGlobalRefresh() {
+  await loadStatuses();
+  if (activeId.value === 'mcp') {
+    if (mcpRef.value && typeof mcpRef.value.load === 'function') await mcpRef.value.load();
+  } else if (activeId.value === 'site' && siteRef.value && typeof siteRef.value.load === 'function') {
+    await siteRef.value.load();
+  }
+  return true;
+}
+
+onMounted(() => {
+  void loadStatuses();
+  window.addEventListener('keydown', onKeydown);
+  bus.on('refresh', onGlobalRefresh);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown);
+  bus.off('refresh', onGlobalRefresh);
+});
 </script>
 
 <style scoped>
-/* 工具卡网格：一屏概览三块工具，卡片等高对齐 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.515 · 工具卡网格与卡片排版重构：复用主题 token（--surface/--border/--radius/--accent），
+ *   图标块 + 主文（标题+徽标 / 描述）；打开态用描边 + 文案双通道，不靠颜色单独表意。 */
 .tool-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -127,13 +220,11 @@ onBeforeUnmount(() => bus.off('refresh', onGlobalRefresh));
   align-items: stretch;
 }
 
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.464 · 平铺入口卡（WorkBuddy 连接器风格）：
- * 整卡是可点按钮，图标 + 标题 + 描述 + 状态徽标 + 配置入口同排；选中态带强调色描边，交互有 hover 位移/描边动画（按钮不做按下缩放）。 */
 .tool-card {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
   text-align: left;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -148,12 +239,16 @@ onBeforeUnmount(() => bus.off('refresh', onGlobalRefresh));
   box-shadow: var(--shadow-lg);
   transform: translateY(-2px);
 }
+.tool-card.is-open {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow);
+}
 .tool-card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
-/* 语义图标底：一形一义，三色轻微区分（只改色，不改结构） */
+/* 语义图标底：一形一义，轻微色调区分（只改色，不改结构） */
 .tool-ic {
   flex: none;
   width: 44px;
@@ -165,16 +260,24 @@ onBeforeUnmount(() => bus.off('refresh', onGlobalRefresh));
   background: var(--accent-weak);
   color: var(--accent);
 }
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.463 · 图标底三档色调一律从 --accent 用 color-mix 派生，不写死 hex（standardize 门禁 + 主题只改色规矩）；靠语义图标而非颜色类。 */
-.tool-ic.aicode { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: color-mix(in srgb, var(--accent) 82%, transparent); }
-.tool-ic.site { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); color: color-mix(in srgb, var(--accent) 92%, transparent); }
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.463 · 图标底色调一律从 --accent 用 color-mix 派生，不写死 hex（standardize 门禁 + 主题只改色规矩） */
+.tool-ic.site {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  color: color-mix(in srgb, var(--accent) 92%, transparent);
+}
 
 .tool-meta {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
+}
+.tool-head-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .tool-title {
   font-size: 15px;
@@ -184,34 +287,49 @@ onBeforeUnmount(() => bus.off('refresh', onGlobalRefresh));
 .tool-desc {
   font-size: 12px;
   color: var(--text-2);
-  line-height: 1.45;
-}
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.470 · 删 .tool-enter/.tool-card.is-active（齿轮与选中态随换页移除）。 */
-
-/* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.470 · 详情页：返回按钮 + 标题同排，面板常驻挂载仅 hidden 切换。 */
-.tool-detail {
-  margin-top: 4px;
-}
-.tool-detail-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 12px;
-}
-.tool-detail-head h2 {
-  margin: 0;
-  font-size: 18px;
-}
-.tool-pane[hidden] {
-  display: none;
-}
-/* MCP 合集两块面板之间留间距 */
-.tool-pane > .card + .card {
-  margin-top: 16px;
+  line-height: 1.55;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tool-card { transition: none; }
-  .tool-card:hover { transform: none; }
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 工具弹窗：主窗内大弹窗（最大高 88vh，静态站源撑满高度容纳双栏预览）；头部徽标不压缩、描述小字 */
+.tool-modal {
+  width: 92vw;
+  max-height: 88vh;
+  overflow: hidden;
+}
+.tool-modal-site {
+  height: 88vh;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · MCP 弹窗同静态站源：固定 88vh 高、主体不滚（滚动在左右栏各自容器内） */
+.tool-modal-mcp {
+  height: 88vh;
+}
+.tool-modal-desc {
+  margin: -8px 0 12px;
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.5;
+  flex: none;
+}
+.tool-modal-status,
+.tool-modal-dirty,
+.tool-modal-saved {
+  flex: none;
+}
+.tool-modal-body {
+  overflow-y: auto;
+}
+.tool-modal-site .tool-modal-body {
+  overflow: hidden;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · MCP 两栏主体由各栏自己滚动，弹窗主体不滚 */
+.tool-modal-mcp .tool-modal-body {
+  overflow: hidden;
+}
+/* 窄窗时双栏退化为上下堆叠可滚动，避免设置区被挤成细条 */
+@media (max-width: 860px) {
+  .tool-modal-site,
+  .tool-modal-mcp {
+    height: 90vh;
+  }
 }
 </style>

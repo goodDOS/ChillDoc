@@ -1,6 +1,12 @@
 'use strict';
 
 module.exports = {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 索引追溯：新增 mcpDescExportLibrary（export_library 长任务工具描述，12 语逐语写入）；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 索引追溯：check_archive 长任务进度通知 3 键（mcpDescCheckArchive/mcpArgBatch/mcpArgDelayMs）+ 报告导出文案 11 键（aiReport 系列 / chainOkSys / chainBadSys） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 索引追溯：浏览器阅读页 17 键（lanWeb*）+ 根页补充提示 1 键（lanPageBrowserHint） */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：mcpConfirmSuffix 补「成功后返回体带 confirmed{via,title}，据此转述；被拒/超时不执行、不重试」；删除死键 mcpConfirmPending */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · 索引追溯：MCP Resources/Prompts 15 个新键 + 5 条工具描述补「使用时机」；繁体由同步脚本重算 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.538 · 索引追溯：删除旧网站导出/主题 token/站点预览工具专用 21 键（随旧网站导出工具移除） */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.485 · 索引追溯：新增 mcpSelfIntro（要求接入模型自报家门），由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.453 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 索引追溯：本域批量文案（键密集、多行值折行，注释贴不住），改动由本行索引承载。 */
@@ -110,7 +116,7 @@ module.exports = {
   metaCreated: '생성',
   metaUpdated: '업데이트',
   metaAuthor: '작성자',
-  exportFooter: '내보내기 시간: {time} · 총 {n}개 문서 · {app} 생성',
+  exportFooter: '내보내기 시간: {time} · 총 {n}개 문서 · {app} {ver} 생성',
   packZipLabel: '문서 팩 ZIP ',
   importRegionName: '가져온 구역',
   emptyTitle: '(제목 없음)',
@@ -154,15 +160,13 @@ module.exports = {
   mcpNeedQuery: 'query 매개변수가 없습니다',
   mcpNeedId: 'id 매개변수가 없습니다',
   mcpPostGone: '문서 {id}이(가) 없거나 삭제되었습니다',
-  mcpDescSearch:
-    '키워드로 문서를 검색합니다. 범위는 문서 제목, 사용자 정의 필드 값, 본문 텍스트입니다. 일치한 문서의 요약(본문 제외)을 반환합니다. 본문을 읽으려면 get_post를 쓰세요.',
+  mcpDescSearch:'키워드로 문서를 검색합니다(제목, 사용자 정의 필드 값, 본문 텍스트). 본문 없이 요약만 반환합니다. 먼저 문서를 찾는 데 사용하고, 전체 본문이 필요하거나 쓰기 전에 get_post로 읽으세요.',
   mcpArgQuery: '키워드. 중국어와 영어 지원',
   mcpArgLimit10: '반환 개수, 기본 10, 최대 50',
   mcpDescGetPost:
     '문서 한 편의 전체 내용을 읽습니다. 제목, 구역, 분류, 태그, 사용자 정의 필드, 작성자, 시각, 그리고 본문(Markdown). 본문 속 인라인 이미지는 〔이미지〕 자리표시자로 나타납니다.',
   mcpArgPostId: '문서 ID(search_posts 또는 list_posts에서 획득)',
-  mcpDescListPosts:
-    '구역/분류/태그/상태/필드 값으로 문서 목록을 필터링합니다. 페이징을 지원하며 요약만 반환하고 본문은 포함하지 않습니다.',
+  mcpDescListPosts:'구역/분류/태그/상태/필드 값으로 문서를 필터링해 페이지 단위로 나열합니다(요약만, 본문 없음). regionId/categoryId/tagId/fieldCode를 넘기기 전에 list_regions / list_tags / list_fields로 ID와 코드를 먼저 얻으세요.',
   mcpArgRegionId: '구역 ID(list_regions 참조)',
   mcpArgCatId: '분류 ID(list_regions 참조)',
   mcpArgTagId: '태그 ID(list_tags 참조)',
@@ -180,41 +184,20 @@ module.exports = {
   mcpDescStats: '문서 보관소 전체 통계: 문서 수, 구역 수, 분류 수, 태그 수, 필드 수, 사용자 수, 최근 7일 추가 수, 임시저장과 휴지통 개수.',
   mcpNeedTitle: 'title 인자가 없습니다(문서에는 제목이 필요합니다).',
   mcpNeedRegion: 'regionId 가 없거나 해당 대구가 존재하지 않습니다. list_regions 로 사용 가능한 대구를 확인하세요.',
-  mcpDescSavePost: '새 문서를 문서고에 기록합니다. 새로 만들기만 가능하며 기존 문서 수정·삭제, 대구/분류 구조 변경, 데이터베이스 전환은 할 수 없습니다. code 인자(AI 전용 작업 코드)가 필수이며 없으면 거부됩니다. 본문은 Markdown(# 제목, - 목록, **굵게**, `코드`)이며 이미지와 링크는 지원하지 않습니다.',
+  mcpDescSavePost: '새 문서를 저장합니다(신규만, 기존 문서는 수정하지 않음). 저장 전에 list_regions로 regionId, list_fields로 필드 코드, list_tags로 태그 중복을 확인하세요(없는 태그는 자동 생성). code 파라미터(AI 접근 코드)는 필수입니다. 본문은 Markdown이며 이미지와 링크는 보존되지 않습니다.',
   mcpArgTitle: '문서 제목, 필수, 최대 200자',
   mcpArgBodyMd: '문서 본문(Markdown). 이미지와 링크는 지원하지 않아 보존되지 않습니다.',
   mcpArgRegionIdReq: '대구 ID, 필수(list_regions 참조)',
   mcpArgTags: '태그 이름 배열. 없는 태그는 자동으로 생성됩니다',
   mcpArgCode: 'AI 전용 작업 코드, 8자리 영숫자. 사용자에게 요청하세요. 그대로 되풀이하지 말고 이전 대화의 옛 코드도 쓰지 마세요.',
   // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · MCP export_site 工具文案（12 语）
-  mcpDescExportSite: '문서 라이브러리를 정적 사이트로 내보냅니다(도구 페이지와 동일한 구현). 범위, 사이트 옵션, 스킨 토큰을 지정할 수 있으며 code 매개변수(AI 전용 접근 코드)가 필수입니다. 출력 파일만 쓰고 문서는 수정하지 않습니다.',
-  mcpArgOutDir: '출력 디렉터리의 절대 경로(예: D:\\site 또는 /home/user/site). 상대 경로는 거부됩니다.',
-  mcpArgScope: '내보내기 범위: all=모든 문서, ids=선택한 문서, one=문서 하나. 기본값 all.',
-  mcpArgIds: 'scope가 ids 또는 one일 때 필수인 문서 ID 배열(최대 500개).',
-  mcpArgSiteOpts: '도구 페이지와 같은 형태의 사이트 옵션 객체로 siteTitle/siteDesc/withHome/withCats/showMeta/perPage/domain/accent/useSkin 등을 지정합니다. 전체 형태는 도구 페이지에서 생성한 인계 프롬프트에 있습니다.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题参数只读工具的 12 语描述与参数说明 */
-  mcpDescThemeTokens: '앱 테마 라이브러리의 스타일 매개변수를 읽습니다 (9개 테마의 CSS 변수, 운영 코드 불필요). mode=list 는 테마 목록, mode=get 은 지정 테마의 전체 토큰(css 원값 + dtcg 교환 형식), mode=css 는 붙여넣기용 CSS 텍스트만 반환합니다. 사이트 내보내기 시 list→css 순으로 호출하세요.',
-  mcpArgThemeMode: '읽기 모드: list=테마 목록(기본), get=지정 테마의 전체 토큰, css=붙여넣기용 :root CSS 텍스트만.',
-  mcpArgThemeName: '테마 key (mode=get/css 필수). 먼저 mode=list 로 light/dark/wire 등의 유효한 key 를 얻으세요.',
-  mcpArgThemeKeys: 'mode=get 때 가져올 CSS 변수 이름만 지정 (예: ["--bg","--accent"]). 생략하면 전체.',
-  mcpThemeBadMode: 'mode 는 list / get / css 중 하나여야 합니다.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.457 · 主题读取的错误与提示文案（用户可见中文必须走字典） */
-  mcpThemeNoCss: 'themes.css 에서 [data-theme] 블록을 찾지 못했습니다. 빈 목록은 반환하지 않습니다 (fail closed).',
-  mcpThemeUnknown: '알 수 없는 테마 {theme}. 사용 가능: {keys}',
-  mcpThemeNoToken: '테마 {theme} 에 토큰 {key} 가 없습니다',
-  mcpThemeNext: '전체 토큰은 get_theme_tokens({ mode: "get", theme: "<key>" }) 로 가져오고, CSS 텍스트만 필요하면 mode="css" 를 쓰세요.',
-  mcpArgThemeTokens: '앱 테마를 재현하기 위한 스킨 CSS 변수(--bg/--surface/--text/--accent/--radius 등). 생략하면 중립 팔레트를 사용합니다.',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.458 · 新增 export_site 的 theme 参数说明（全量 token 从 themes.css 现场解析）
-  mcpArgExportTheme: "테마 key(선택). 지정하면 themes.css 에서 해당 테마의 전체 스타일 매개변수를解析해 독립 theme.css 로 씁니다. 먼저 get_theme_tokens 의 mode=list 로 사용 가능한 key 를 받으세요. 없으면 themeTokens 또는 중립 팔레트를 씁니다.",
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.459 · export_site 的 opts.themeKeys 手动裁剪说明（usage 派生 / 数组 / all）
-  mcpArgExportThemeKeys: "opts.themeKeys: theme.css 에 남길 token. 생략 = site.css 가 참조하는 것만(최소); 배열 = 명시적 보존 목록; 'all' = 전체 토큰.",
-  mcpArgClean: '이전 내보내기에서 남은, 이 도구의 생성 표시가 있는 오래된 페이지를 정리합니다. 기본값 true이며 사용자 파일은 절대 삭제하지 않습니다.',
-  mcpNeedOutDir: 'outDir 매개변수가 없습니다(출력 디렉터리의 절대 경로)',
-  mcpOutDirAbsolute: 'outDir는 절대 경로여야 합니다. 상대 경로는 확실히 해석할 수 없어 거부했습니다',
-  mcpNoPostsToExport: '내보낼 문서가 없습니다(scope와 ids 확인)',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · MCP 全量工具文案（ko） */
-  mcpDescUpdatePost: 'Update an existing post (title, body, region/category, tags, custom fields, status). This overwrites the body; every update keeps a history version you can restore. Requires the code parameter (AI operation code). Fields you omit keep their current values.',
-  mcpDescDeletePost: 'Move a post to the recycle bin (recoverable, not permanent). Requires the code parameter. Destructive tools also require the code in full-debug mode.',
+  mcpDescUpdatePost: '기존 문서를 수정합니다(제목, 본문, 구역/분류, 태그, 사용자 정의 필드, 상태). 본문을 덮어쓰고 자동으로 버전을 남깁니다. 먼저 get_post로 원문을 읽고 바꾸지 않을 필드는 생략하세요. code(AI 접근 코드)는 필수입니다.',
+  mcpDescDeletePost: '문서를 휴지통으로 옮깁니다(복구 가능). 먼저 get_post 또는 search_posts로 정확한 문서를 확인하세요. 호출하면 앱 안에 확인 대화상자가 뜨고 사용자가 "허용"을 눌러야 실행됩니다. code(AI 접근 코드)는 필수이며 전체 디버그 모드에서도 마찬가지입니다.',
   mcpDescPurgePost: 'Permanently delete a post and purge its tags, fields and all history versions. **Irreversible.** Requires code, and confirm_title must exactly match the current title (call get_post first).',
   mcpDescRestorePost: 'Restore a post from the recycle bin. Requires the code parameter.',
   mcpDescRestoreVersion: 'Restore a post to a historical version (written back as a new version; the current content stays in history). Requires the code parameter.',
@@ -275,14 +258,63 @@ module.exports = {
   mcpUiStale: '화면이 바뀌어 이 ref가 만료되었습니다. ui_controls를 다시 호출하세요.',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 删除确认：AI 需人确认文案 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.455 · 文案对齐实际行为：常规路径是「调用即弹框等人」，不是「先失败再带票重试」 */
-  mcpConfirmSuffix: '. 삭제 작업은 사용자 확인이 필요합니다: 호출하면 앱 안에 확인 창이 열리고, 사용자가 「허용」을 눌러야 실제로 삭제됩니다. 거부하거나 2분 내 응답이 없으면 아무것도 삭제되지 않습니다.',
+  mcpConfirmSuffix: '。삭제 작업은 사용자 확인이 필요합니다: 호출하면 앱 내에 확인 대화상자가 열리고 사용자가 「허용」을 누른 경우에만 실행됩니다. 거부하거나 2분 동안 응답이 없으면 삭제되지 않습니다. 성공 시 결과에 confirmed: { via: \'ask\' | \'token\', title } 가 포함됩니다. 사용자가 확인했음과 객체 제목을 전달하세요. 거부되거나 시간이 초과되면 실행되지 않습니다. 다시 시도하지 마세요.',
   mcpArgConfirmToken: '앱에서 확인한 뒤 발급되는 일회용 확인 티켓(이 객체에 묶임)',
   mcpNeedConfirm: '이 작업은 앱 안에서 확인이 필요합니다: 확인 창이 이미 열려 사용자의 「허용」을 기다리고 있습니다. 거부하거나 시간이 초과되면 실행되지 않습니다 — 반복 재시도하지 마세요.',
-  mcpConfirmPending: '사용자 확인을 기다리는 중입니다. 「허용」을 누르면 완료되고, 거부하거나 시간이 초과되면 실행되지 않습니다.',
   aiTestName: 'AI 테스트',
   idxNeedKey: '请先设置操作码',
   idxNotOpen: '数据库未打开',
   mcpSelfIntro: '첫 연결 시 자신을 소개하세요: 요청 헤더나 _meta에서 프로그램 이름(x-mcp-client / clientInfo.name)과 모델 이름(x-mcp-model / _meta.model)을 선언해 연결된 도구와 모델을 정확히 표시하도록 하세요.',
   mcpArgAiCode: 'AI 전용 코드(업무 파라미터 code와 별도로 전달하는 인증용)',
   mcpUnknownFieldCodes: '정의되지 않은 필드 코드: {codes} (먼저 save_field로 생성하세요)',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.541 · MCP Resources + Prompts 新键 */
+  mcpResSiteInfo: '사이트 및 라이브러리 개요(앱 버전, 현재 사용자, 문서/구역/분류/태그/필드/메모/임시저장/휴지통 개수)',
+  mcpResTaxonomy: '분류 체계 스냅숏(구역과 분류, 태그, 사용자 정의 필드 정의)',
+  mcpResRecent: '최근 업데이트된 10개 문서 요약',
+  mcpResourceMissing: '알 수 없는 리소스 URI: {uri}',
+  mcpPromptMissing: '알 수 없는 프롬프트 템플릿: {name}',
+  mcpPromptWrite: '글쓰기 도우미: 중복 확인과 구역/태그/필드 조회 후 초안을 작성하고 AI 접근 코드로 새로 저장',
+  mcpPromptNotes: '메모를 문서로: 메모를 읽어 개요 초안으로 병합하고 확인 후 저장',
+  mcpPromptReview: '내용 검토: 본문을 읽고 제목, 구조, 태그, 필드를 점검하고 수정안 제시',
+  mcpPromptHealth: '라이브러리 건강 점검: 빈 구역/분류, 미사용 태그, 대기 중 초안, 중복 문서',
+  mcpPromptTranslate: '문서 번역: 본문을 읽고 Markdown 구조를 유지한 채 대상 언어로 번역',
+  mcpPromptArgTopic: '작성할 주제 또는 제목(선택)',
+  mcpPromptArgNoteIds: '정리할 메모 ID, 쉼표 구분(선택)',
+  mcpPromptArgPostId: '문서 ID(선택; 없으면 AI가 질문)',
+  mcpPromptArgLang: '대상 언어(선택)',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器阅读页文案（浏览器端 JS/HTML 经 sys 域取词） */
+  lanWebTitle: 'ChillDoc · LAN 공유 열람',
+  lanWebSearchPh: '공유 문서 검색…',
+  lanWebSearch: '검색',
+  lanWebRegions: '공유 구역',
+  lanWebLoading: '불러오는 중…',
+  lanWebBack: '목록으로 돌아가기',
+  lanWebEmpty: '공유 문서가 없습니다',
+  lanWebNeedToken: '액세스 토큰이 필요합니다. 공유자가 보낸 전체 공유 링크로 이 페이지를 여세요.',
+  lanWebErr: '불러오기 실패: {msg}',
+  lanWebRetry: '다시 시도',
+  lanWebAuthor: '작성자',
+  lanWebUpdated: '업데이트',
+  lanWebCount: '총 {n}건',
+  lanWebPage: '{page} / {pages} 페이지',
+  lanWebPrev: '이전 페이지',
+  lanWebNext: '다음 페이지',
+  lanPageBrowserHint: '공유자가 「다른 사람의 브라우저 읽기 허용」을 켰다면 상대가 보낸 공유 링크(http://…/?token=… 형식)를 바로 여세요. 그것이 문서 열람 페이지입니다.',
+  mcpDescCheckArchive: "전체 아카이브 점검(장시간, 읽기 전용): 문서를 배치로 스캔하고 빈 제목/필드/감사 체인 문제를 보고합니다. 실행 중 SSE 로 notifications/progress 를 보냅니다.",
+  mcpArgBatch: "배치당 문서 수(기본 25, 최대 50)",
+  mcpArgDelayMs: "배치 간 지연(ms)(기본 10, 최대 200)",
+  aiReportTitle: "AI 작업 보고서",
+  aiReportGeneratedAt: "생성 시각",
+  aiReportSummary: "요약",
+  aiReportChain: "감사 체인 상태",
+  aiReportColAction: "AI 작업",
+  aiReportColTool: "도구",
+  aiReportColEntity: "대상",
+  aiReportColReceipt: "확인 영수증",
+  aiReportTimeCol: "시각",
+  chainOkSys: "감사 체인 정상",
+  chainBadSys: "감사 체인 이상",
+  mcpDescExportLibrary: '전체 라이브러리를 표준 Markdown으로 내보냅니다(장시간 작업, 읽기 전용). 배치 단위로 전체 문서의 표준 MD 목록을 구성하고 각 파일의 이름과 크기를 반환합니다(최대 500건, 초과 시 truncated 표시). 디스크에 쓰지 않으며 본문도 포함하지 않습니다. 실제 파일은 앱 내 내보내기 기능으로 생성하세요. 실행 중 SSE로 notifications/progress를 전송합니다.'
 };

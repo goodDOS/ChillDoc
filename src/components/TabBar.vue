@@ -38,15 +38,14 @@
         @dragover.prevent="onDragOver($event, idx)"
         @drop.prevent="onDrop"
         @dragend="onDragEnd"
-       :aria-label="tab.title">
-        <!-- 脏点固定 8px 槽位（始终占位，只是隐藏）：避免标题文字随有无脏点横跳 -->
-        <span
-          class="tab-dirty"
-          :class="{ on: tab.dirty }"
-          :title="tab.dirty ? t('shell.tabDirty') : null"
-          :aria-label="tab.dirty ? t('shell.tabDirty') : null"
-        />
+       :aria-label="tab.title + (stateOf(tab) ? ' · ' + stateLabel(tab) : '')">
         <span class="tab-title">{{ titleOf(tab) }}</span>
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 标签保存态（原文字徽标）· Beta.523 起改纯图标（见下） -->
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 保存态改纯图标并排在标题右边、仅编辑态显示（tabSaveState 已含编辑态门）：
+             * 未保存=圆点(dot/warn) / 已保存=对勾(check/ok)；图标只作视觉，文字语义走 title/aria-label（无障碍 §8），不再渲染文字徽标 -->
+        <span v-if="stateOf(tab)" class="tab-state" :class="stateOf(tab) === 'unsaved' ? 'warn' : 'ok'" :title="stateLabel(tab)" :aria-label="stateLabel(tab)">
+          <Icon :name="stateOf(tab) === 'unsaved' ? 'dot' : 'check'" :size="12" :stroke="2" />
+        </span>
         <button
           class="tab-close"
           type="button"
@@ -116,12 +115,15 @@
           class="tabbar-list-item"
           :class="{ active: tab.id === store.activeTabId, highlight: idx === listIndex }"
           role="menuitem"
-          :aria-label="titleOf(tab)"
+          :aria-label="titleOf(tab) + (stateOf(tab) ? ' · ' + stateLabel(tab) : '')"
           @mouseenter="listIndex = idx"
         >
           <button class="tabbar-list-pick" type="button" @click="onActivate(tab.id)">
-            <span class="tab-dirty" :class="{ on: tab.dirty }" />
             <span class="tabbar-list-title">{{ titleOf(tab) }}</span>
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 溢出列表同为纯图标保存态、排在标题右边（与主列表共用 tabSaveState 判据） -->
+            <span v-if="stateOf(tab)" class="tab-state" :class="stateOf(tab) === 'unsaved' ? 'warn' : 'ok'" :title="stateLabel(tab)" :aria-label="stateLabel(tab)">
+              <Icon :name="stateOf(tab) === 'unsaved' ? 'dot' : 'check'" :size="12" :stroke="2" />
+            </span>
           </button>
           <button
             class="tabbar-list-close"
@@ -172,7 +174,9 @@ import {
   closeTab,
   closeMany,
   isOnlyHome,
-  moveTab
+  moveTab,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 保存态判据（dirty.js 单一来源） */
+  tabSaveState
 } from '../store';
 import { t } from '../i18n';
 import { confirm } from '../composables/useConfirm';
@@ -222,6 +226,15 @@ function titleOf(tab) {
   if (tab.page === 'post') return t('post.untitled');
   const key = PAGE_LABELS[tab.page];
   return key ? t(key) : tab.page;
+}
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 保存态判据与文案（未保存 / 已保存；无状态返回空串 → 不渲染徽标） */
+function stateOf(tab) {
+  return tabSaveState(tab);
+}
+function stateLabel(tab) {
+  const st = tabSaveState(tab);
+  return st === 'unsaved' ? t('shell.tabDirty') : st === 'saved' ? t('shell.tabSaved') : '';
 }
 
 function onActivate(id) {

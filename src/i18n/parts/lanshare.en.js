@@ -156,5 +156,28 @@ export default {
   tokenCopied: 'Token copied',
   copyTokenFailed: 'Copy failed',
   hostNameRequired: 'Hostname cannot be empty',
-  nameSet: 'Device name set to "{name}"'
+  nameSet: 'Device name set to "{name}"',
+
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.544 · 浏览器读取：开关/分享链接/提示 10 键（各语译入，繁体由 gen-zhtw 重算） */
+  webReadSwitch: 'Allow browser reading by others',
+  webReadDesc: 'On: generates a share link carrying the token; others open it in a desktop or mobile browser to read shared documents (no app needed; anyone with the link can read). Off: browsers only see the information page.',
+  confirmWebReadOn: 'Once enabled, anyone on the LAN who has the share link can read your shared documents in a browser. Enable it?',
+  webReadOn: 'Browser reading enabled',
+  webReadOff: 'Browser reading disabled',
+  webLinkTitle: 'Browser share link',
+  webLinkHint: 'Send the link to others and open it in a browser to read only; regenerating the token invalidates old links.',
+  copyLink: 'Copy link',
+  linkCopied: 'Share link copied',
+  copyLinkFailed: 'Failed to copy link',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
+  linkExpire: 'Link expiry',
+  expireNever: 'Never expires',
+  expire1h: '1 hour',
+  expire24h: '24 hours',
+  expire7d: '7 days',
+  linkExpiredTip: 'Share link has expired',
+  revokeLink: 'Revoke link',
+  linkRevoked: 'Share link revoked; the old link stops working immediately',
+  visitorSummaryTitle: 'Access summary (last 7 days)',
+  summaryLine: '{day} · {total} total (ok {ok} / denied {denied})'
 };

@@ -53,6 +53,9 @@ const ICONS = {
   strikethrough: ['antd', 'StrikethroughOutlined'],
   'list-ul': ['antd', 'UnorderedListOutlined'],
   'list-ol': ['antd', 'OrderedListOutlined'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.503 · 写作增强新增 table / task-list 图标（一义一形，均来自图标库） */
+  table: ['antd', 'TableOutlined'],
+  'task-list': ['lucide', 'list-checks'],
   minus: ['antd', 'MinusOutlined'],
   // Beta.352：搜索窗标题栏「置顶」两态图标（pin=未置顶可钉住 / pin-off=已置顶可取消）
   pin: ['lucide', 'pin'],
@@ -64,6 +67,11 @@ const ICONS = {
   'rotate-cw': ['lucide', 'redo-2'], // 重做：与撤销成对，方向明确
   // Beta.325：link / unlink 随「禁止插入链接」一起下架（StarterKit link:false，
   // 工具栏按钮与地址浮层整段移除，无其它使用点）。
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 外链恢复：link 图标回补（插入/编辑链接按钮用，lucide link 链环本义）；unlink 仍无使用点不登记 */
+  link: ['lucide', 'link'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏溢出折叠（ellipsis 三点=更多）与源码视图（code 尖括号=HTML 源码；与 code-block 的方框形区分，一形一义） */
+  ellipsis: ['lucide', 'ellipsis'],
+  code: ['lucide', 'code'],
 
 
   /* ── 全局导航与常用动作 ── */
@@ -240,7 +248,10 @@ const ICONS = {
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.451 · 新增 hammer（lucide 锤子）：用户「工具图标改为锤子」；联网对齐 Unicode 语义，🔨 在开发语境即「构建/修正（build/repair）」，与工具页「改造与生成」职责一致。wrench 保留给可能的其它入口，不删数据。 */
   hammer: ['lucide', 'hammer'],
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.452 · 新增 pause：MCP 浮窗「暂停」按钮语义要「暂停」而不是「减号」（minus 是缩小/折叠的意思，容易误读） */
-  pause: ['lucide', 'pause']
+  pause: ['lucide', 'pause'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 新增 dot（lucide dot 实心小圆点，一笔圆形）：TabBar 未保存态纯图标；
+   *   一形一义：已保存=check（对勾，已在库）成对，未保存=dot。 */
+  dot: ['lucide', 'dot']
 };
 
 /**

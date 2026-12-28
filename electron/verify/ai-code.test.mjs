@@ -66,6 +66,17 @@ const acct = await setupAccount(db, { name: 'AI 码测试员', mac: MAC, prefix:
 const uid = acct.uid;
 db.saveRegion({ name: '华东', code: 'HD', color: '#3b6df0' }, uid);
 const R = db.listRegions().find(r => r.name === '华东').id;
+/* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · 本场验「AI 码三闸」的既有语义（矩阵默认最严与 matrix-denied 由 beta548 契约独立验）——
+ *   夹具把矩阵写成「允许写」：defaults.write=true，避免矩阵先判的 matrix-denied 覆盖掉 switch-off/no-code/wrong-code 的原断言顺序。 */
+try {
+  const ap = require(path.join(root, 'electron/services/ai-permission.js'));
+  db.setSettingSafe(ap.KEY, ap.normalize({
+    defaults: { read: true, write: true, delete: true, confirmWrite: true, confirmDelete: true },
+    regions: {}, fields: {}
+  }), uid);
+} catch (e) {
+  /* 矩阵模块缺失时由 beta548 契约报红，此处不阻断原断言 */
+}
 
 /* 登录态：进程内账户上下文（core.currentAccount）*/
 const sessionUid = () => {

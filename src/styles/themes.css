@@ -299,6 +299,7 @@
   --mark-text: rgb(from var(--mark-bg) calc(255 - r) calc(255 - g) calc(255 - b));
   --mark-find-bg: rgb(from var(--accent) calc(255 - r) calc(255 - g) calc(255 - b));
   --mark-find-text: rgb(from var(--mark-find-bg) calc(255 - r) calc(255 - g) calc(255 - b));
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 阴影统一范式基准：双层浅阴影（低透明+小偏移+双层叠加），其余 7 套彩色主题向本值对齐 */
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
   --radius: 12px;
@@ -339,8 +340,9 @@
   --ok: #30d158;
   --ok-weak: #13301b;
   --warn: #ff9f0a;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.5);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：单层浓黑阴影改双层浅阴影（深底靠边框/表面色表达层级，阴影退为极淡环境光） */
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -456,8 +458,9 @@
   --ok: #b8d870; /* 成功色用 CS 调色板里的黄绿 */
   --ok-weak: #2a331b;
   --warn: #e3b341;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.5);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：单层浓黑阴影改双层浅阴影 */
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -1321,8 +1324,9 @@ html[data-colorblind='on'] {
   --ok: #8bc34a; /* 站点绿 #8bc34a */
   --ok-weak: #23301a;
   --warn: #f6a623; /* 站点深琥珀 #f6a623 */
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.55);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：单层浓黑阴影改双层浅阴影 */
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -1390,8 +1394,9 @@ html[data-colorblind='on'] {
   --btn-ghost-hover: #2f3644;
   --scroll-thumb: #4a5566;
   --input-bg: #29303d;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.5);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：单层浓黑阴影改双层浅阴影 */
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;

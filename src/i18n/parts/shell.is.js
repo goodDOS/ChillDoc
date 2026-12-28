@@ -1,4 +1,5 @@
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.520 · 索引追溯：标签栏「已保存」标识新增 tabSaved 一键（值由脚本写入，不逐条标注） */
   bootLoading: 'Hleð gagnagrunni…',
   bootUnlocking: 'Gagnagrunnur dulkóðaður, undirbý opnun…',
   dbUnavailable: 'Gagnagrunnur ekki tiltækur',
@@ -101,6 +102,7 @@ export default {
   tabCloseRight: 'Loka flipum til hægri',
   tabCloseManyConfirm: '{n} flipi/flipar hafa óvistaðar breytingar. Loka öllum?',
   tabDirty: 'Óvistað',
+  tabSaved: 'Vistað',
   navHistory: 'Ferill',
   historyTitle: 'Ferill',
   historyEmpty: 'Enginn ferill ennþá',

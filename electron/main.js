@@ -595,15 +595,22 @@ if (!gotLock) {
     } catch (e) {
       logger.getLog().error(`退出持久化失败: ${e.message}`, e);
     }
+    /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 退出时一并落索引库（AI 码/操作码/设备偏好都在 accounts.idx.db）：此前 before-quit 只落业务库，索引库改动退出即丢 → 重装/重启后 AI 码消失、开关状态回退 */
+    try {
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.523 · 退出落索引库 */
+      require('./keystore').persistIndex();
+    } catch (e) {
+      logger.getLog().error(`退出索引库持久化失败: ${e.message}`, e);
+    }
     // 退出前持久化共享副本库并停止只读服务（如在运行）
     try {
       lanStop();
     } catch (e) {
       logger.getLog().error(`局域网共享退出清理失败: ${e.message}`, e);
     }
-    // 退出前关闭本地接口：端口要立刻还回去，否则用户重启后可能撞上自己的旧监听
     try {
-      apiServer.stop();
+      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.524 · 退出即关闭 MCP（setEnabled(false) 清会话内存态并停服，端口立刻还回去，不写入 mcp-config.json） */
+      apiServer.setEnabled(false);
     } catch (e) {
       logger.getLog().error(`本地接口退出清理失败: ${e.message}`, e);
     }
