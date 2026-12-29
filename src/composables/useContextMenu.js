@@ -116,6 +116,15 @@ export const ctxMenuState = reactive({
 
 /** 编辑器动作注册表（由编辑页注册：cut / paste / selectAll）。 */
 let editorHandlers = null;
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 便签板自绘右键菜单注册表（同 registerEditorCtx 模型：组件注册，全局监听构建菜单项） */
+let noteHandlers = null;
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 注册便签板右键动作（cut/copy/paste/selectAll/del），返回注销函数 */
+export function registerNoteCtx(h) {
+  noteHandlers = h || null;
+  return function unregister() {
+    if (noteHandlers === h) noteHandlers = null;
+  };
+}
 
 /**
  * 注册编辑器动作（编辑页挂载时调用）。
@@ -334,6 +343,62 @@ function editorItems(ctx) {
   return items;
 }
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 便签板右键菜单（用户「便签板右键仍是原生菜单」）：在便签 textarea 上右键时走自绘 —— 剪切/复制/粘贴/全选 + 删除便签；动作由 NotesBoard 通过 registerNoteCtx 注册 */
+function noteItems(host, field) {
+  const id = host ? host.getAttribute('data-ctx-note-id') : '';
+  const sel = field ? String(field.value || '').slice(field.selectionStart || 0, field.selectionEnd || 0) : '';
+  const has = !!norm(sel);
+  const items = [];
+  if (has) {
+    items.push({
+      key: 'noteCopySel',
+      label: t('ui.ctxCopySel', { text: clip(sel, 24) }),
+      action: () => {
+        A.copyText({ text: sel }).catch(() => {});
+      }
+    });
+  }
+  items.push({
+    key: 'noteCut',
+    label: t('ui.ctxCut'),
+    disabled: !has,
+    action: () => noteHandlers && noteHandlers.cut && noteHandlers.cut(id, sel)
+  });
+  if (!has) items.push({ key: 'noteCopy', label: t('ui.ctxCopy'), disabled: true });
+  items.push({
+    key: 'notePaste',
+    label: t('ui.ctxPaste'),
+    action: async () => {
+      let clipData = null;
+      try {
+        clipData = await A.clipRead();
+      } catch (err) {
+        /* 读不到剪贴板按空处理 */
+      }
+      const text = (clipData && clipData.text) || '';
+      if (!text) {
+        toastWarn(t('ui.ctxPasteEmpty'));
+        return;
+      }
+      if (noteHandlers && noteHandlers.paste) noteHandlers.paste(id, text);
+    }
+  });
+  items.push({
+    key: 'noteSelectAll',
+    label: t('ui.ctxSelectAll'),
+    action: () => noteHandlers && noteHandlers.selectAll && noteHandlers.selectAll(id)
+  });
+  if (noteHandlers && noteHandlers.del) {
+    items.push({ key: 'sepNote', sep: true });
+    items.push({
+      key: 'noteDel',
+      label: t('home.noteDeleteTitle'),
+      action: () => noteHandlers.del(id)
+    });
+  }
+  return items;
+}
+
 /**
  * 只读文本态（查看态正文、日志、表格、指南等一切非编辑区域）。
  *
@@ -406,6 +471,17 @@ export function installContextMenu() {
        不拦就会弹系统原生菜单，与全站自绘的口径不一致。 */
     if (el && el.closest && el.closest('[data-ctx-skip]')) {
       e.preventDefault();
+      return;
+    }
+
+    /* ---------- 便签板：自绘菜单（用户「便签板右键仍是原生菜单」） ---------- */
+    /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 便签卡/textarea 命中 data-ctx-note-id 时走自绘便签菜单（剪切/复制/粘贴/全选/删除便签），不再交给系统原生菜单 */
+    const noteHost = el && el.closest && el.closest('[data-ctx-note-id]');
+    if (noteHost && noteHandlers) {
+      e.preventDefault();
+      closeCtxMenu();
+      const field = el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') ? el : noteHost.querySelector('textarea');
+      openAt(e, noteItems(noteHost, field));
       return;
     }
 

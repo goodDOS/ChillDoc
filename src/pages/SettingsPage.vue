@@ -36,7 +36,6 @@
           @import="showImport = true"
           @export-pack="exportPackWithPass"
           @export-txt="exportTxt"
-          @export-md="exportMd"
           @export-pdf="exportPdf"
           @export-stdmd="exportStdMd"
           @migrate="migrateOpen = true"
@@ -375,7 +374,8 @@ function exportPackWithPass() {
 }
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 接 txt 导出 */
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 解构标准 Markdown 批量导出 */
-const { exportPack, exportTxt, exportMd, exportPdf, exportStdMd } = useExports(() => ({}));
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 exportMd 解构删除 */
+const { exportPack, exportTxt, exportPdf, exportStdMd } = useExports(() => ({}));
 
 async function onImportDone(summary) {
   // 1) 侧栏分区/分类数会变（缺失自动新建）——refreshRegions 写回 store，常驻侧栏立即同步

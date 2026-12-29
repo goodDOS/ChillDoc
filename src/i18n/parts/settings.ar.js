@@ -98,7 +98,6 @@ export default {
     '（JSON وصفية ذاتياً）: عند الاستيراد تُكمل تلقائياً المناطق/التصنيفات/الحقول المفقودة، ويشمل التصدير لقطة كاملة لبيانات العمل (مع نصوص HTML ومراجع الصور).',
   packImport: 'استيراد حزمة مستندات…',
   packExport: 'تصدير حزمة مستندات…',
-  packExportMd: 'تصدير Markdown…',
   packExportPdf: 'تصدير PDF…',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   packExportTxt: 'تصدير TXT…',

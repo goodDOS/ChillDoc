@@ -171,7 +171,6 @@ export default {
   skipTip: 'チェックすると、今回の保存ではこのフィールドを必須としません',
   unfilled: '— 未入力 —',
   exportPack: 'ドキュメントパッケージをエクスポート',
-  exportMd: 'Markdownをエクスポート',
   exportPdf: 'PDFをエクスポート',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxt: 'TXTをエクスポート',
@@ -319,5 +318,13 @@ export default {
   tbRichMode: 'リッチテキスト表示',
   tbSourceMode: 'ソース表示',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
-  backlinksTitle: 'バックリンク（{n}）'
+  backlinksTitle: 'バックリンク（{n}）',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 知识图谱/双链常显面板 + 全局图谱模态 8 键（12 语同步，繁体由 gen-zhtw 重算） */
+  graphPanelTitle: '双方向リンクとグラフ',
+  graphPanelOut: '発リンク（{n}）',
+  graphPanelEmpty: '双方向リンクはまだありません。本文に [[タイトル]] と入力してリンクを作成します。',
+  graphOpen: 'ナレッジグラフを開く',
+  graphTitle: 'ナレッジグラフ',
+  graphEmpty: '表示できるドキュメントがありません',
+  graphNodeCount: '{n} ノード · {m} リンク',
 };

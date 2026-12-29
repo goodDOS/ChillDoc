@@ -26,7 +26,6 @@ module.exports = {
   packImportFilter: 'Пакет документов',
   backupPickDir:
     'Выберите каталог внешней резервной копии (USB-накопитель / сетевая папка / OneDrive и другие каталоги облачной синхронизации)',
-  exportMdTitle: 'Экспорт Markdown',
   exportPdfTitle: 'Экспорт PDF',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxtTitle: 'Экспорт в текстовый файл',

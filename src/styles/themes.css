@@ -29,6 +29,8 @@
   --z-float: 4000; /* 悬浮日志窗 .float-log：FloatLog */
   --z-dropdown: 5000; /* 下拉列表 .dd-popup：Dropdown（JS 内联样式） */
   --z-toast: 6000; /* 全局 Toast .toast-wrap：最上层 */
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 触屏最小可点区令牌（联网对齐 WCAG 2.5.8 24px 下限 / Apple HIG 44pt / Material 48dp）：只放全局刻度块，不占九主题变量集合 */
+  --touch-min: 44px;
 }
 
 /* ============ 弱底语义字色派生默认（Beta.420）============
@@ -302,6 +304,8 @@
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 阴影统一范式基准：双层浅阴影（低透明+小偏移+双层叠加），其余 7 套彩色主题向本值对齐 */
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 全站 hover 阴影统一令牌（浅色主题默认=浅阴影；深色主题另覆盖，wire 为 none）：可点卡片 hover 统一消费它 */
+  --hover-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -343,6 +347,8 @@
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：单层浓黑阴影改双层浅阴影（深底靠边框/表面色表达层级，阴影退为极淡环境光） */
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 深色主题 hover 阴影需更高对比才看得出（浅阴影在深底几乎不可见） */
+  --hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.62);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -391,6 +397,8 @@
   --warn: #111111;
   --shadow: none;
   --shadow-lg: none;
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 线框主题按设计禁用阴影（用户明确除外） */
+  --hover-shadow: none;
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -461,6 +469,8 @@
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：单层浓黑阴影改双层浅阴影 */
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · cs16 深色底 hover 阴影需高对比（此前沿用的浅阴影在暗底不可见，用户反馈便签 hover 没阴影） */
+  --hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.62);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -957,6 +967,8 @@ html[data-colorblind='on'] {
   --input-bg: #f1f6ea;
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 浅色主题 hover 阴影（与 :root 默认同值，保集合一致） */
+  --hover-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -1015,6 +1027,8 @@ html[data-colorblind='on'] {
   --input-bg: #f6efe7;
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 浅色主题 hover 阴影（与 :root 默认同值，保集合一致） */
+  --hover-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -1073,6 +1087,8 @@ html[data-colorblind='on'] {
   --input-bg: #eff8f6;
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 浅色主题 hover 阴影（与 :root 默认同值，保集合一致） */
+  --hover-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -1327,6 +1343,8 @@ html[data-colorblind='on'] {
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：单层浓黑阴影改双层浅阴影 */
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · halflife 深色底 hover 阴影高对比 */
+  --hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.62);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -1397,6 +1415,8 @@ html[data-colorblind='on'] {
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.536 · 统一阴影向浅对齐：单层浓黑阴影改双层浅阴影 */
   --shadow: 0 1px 3px rgba(16, 24, 40, 0.07), 0 1px 2px rgba(16, 24, 40, 0.04);
   --shadow-lg: 0 10px 32px rgba(16, 24, 40, 0.14);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · dusk 深色底 hover 阴影高对比 */
+  --hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.62);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;

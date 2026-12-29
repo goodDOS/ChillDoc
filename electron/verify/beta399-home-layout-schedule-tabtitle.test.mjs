@@ -149,8 +149,8 @@ ok(
 const acts = cssBlock(notesStyle, '.note-actions');
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.444 · 闹钟与圆点同行：右组不再换行，闹钟与色点强制同一行（窄屏靠 grid 列宽 180px 兜底，不靠折行） */
 ok(!/flex-wrap:\s*wrap/.test(acts), '★ .note-actions 不换行 —— 色点与闹钟同在底栏一行（Beta.444）');
-const dots = cssBlock(notesStyle, '.dots');
-ok(/flex-wrap:\s*wrap/.test(dots), '★ 色点组允许换行（7 个点 × 12px 在 150px 卡片里本就紧张）');
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 用户「色选按钮浓缩为一个展开面板」：常显 .dots 已改为色板按钮 .note-color-btn + 弹出面板 .color-pop（不再是在卡片里铺色点），原 flex-wrap 换行断言的对象已不存在，改为断言色板按钮/面板存在 */
+ok(/\.note-color-btn\s*\{/.test(notesStyle) && /\.color-pop\s*\{/.test(notesStyle), '★ 色点收进色板按钮 + 弹出面板（Beta.554）');
 
 /* 删除按钮：Beta.362 起不再由它自己钉右 —— 它跟色点同在右组 .note-actions 末尾，
    钉右的责任上移到右组（margin-left:auto），否则「色点 + 删除」会被撕成两半。 */
@@ -174,8 +174,9 @@ ok(delCount === 1, `.note-del 只定义一次（实得 ${delCount} 次；重复�
 /* ★ Beta.408 需求变更：用户要求便签取消日程时间显示（日期文字 note-date 与提醒时间
    一并无），底栏只剩闹钟 + 色点 + 删除。原「日期行 nowrap/省略」断言的对象已不存在，
    改判「日期样式已清除」防止残留样式死灰复燃。 */
-ok(!/\.note-date\s*\{/.test(notesStyle), '★ Beta.408：.note-date 样式已清除（不再有日期行）');
-ok(!/class="note-date"/.test(notesFile), 'Beta.408：模板不再渲染日期元素');
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 用户「便签要显示创建日期」：推翻 Beta.408「便签不显示日期」，恢复 note-date 并展示 dateOnly；判据反向改成正向断言 */
+ok(/\.note-date\s*\{/.test(notesStyle), '★ Beta.554：.note-date 样式存在（便签显示创建日期）');
+ok(/class="note-date"/.test(notesFile), 'Beta.554：模板渲染日期元素 dateOnly(n.created_at)');
 
 /* ══════════════ ③ 日程卡：限高 + 详情浮层 + 时间排序 ══════════════ */
 section('③ 日程卡限高与详情浮层');

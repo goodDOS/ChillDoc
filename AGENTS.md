@@ -45,10 +45,10 @@ npm run build     # 必须通过
 npm run format    # 提交前格式化
 ```
 
-> **本仓库是内部开发仓库**，与公开仓库 `github.com/goodDOS/ChillDoc` 分离：
-> 内部仓库可以有 `seed-data/`、`seed-verify/`、`验收清单-CloseBook.*.md`、`.codebuddy/`、构建产物；
-> 但把它们推到公开仓库之前必须先剔除 —— 公开仓库有 `npm run guard:public` 拦截，
-> 内部仓库没有这个脚本。往公开仓库同步时见 `docs/` 与公开仓库的 CONTRIBUTING。
+> **本仓库是公开源码仓库**（`github.com/goodDOS/ChillDoc`），只提交源文件：
+> `src/`、`electron/`、`scripts/`、`docs/`、`shared/`、`.github/` 与构建配置；
+> 私有开发规矩 `.codebuddy/`、内部交付物 `验收清单-CloseBook.*.md`、演示数据 `seed-data/`、`seed-verify/`、密钥与构建产物一律不提交。
+> 开发改动先落内部仓库 `goodDOS/ArchiveStudio`，再按白名单同步到本仓库；详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
 `npm test` 跑的是 `scripts/run-tests.mjs` 编排的一批静态契约测试（`electron/verify/*.test.mjs`）。它们不启 Electron，直接读源码做断言，秒级完成。
 

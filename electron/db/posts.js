@@ -886,6 +886,8 @@ module.exports = {
   normalizePage,
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 导出反链查询（post:backlinks 通道消费） */
   backlinks: links.backlinks,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 导出全局图谱 graph（post:graph 通道消费） */
+  graph: links.graph,
   /* 纯函数（不触库）：供 electron/verify 直接断言 WHERE 子句与绑定值。
    * 收藏夹按 id 取文档时，「空 ids 退化成整库」是最危险的回归，只匹配关键字看不出来。 */
   buildWhere

@@ -1,6 +1,7 @@
 'use strict';
 /**
- * 文本/版式导出通道：Markdown（.md）、纯文本（.txt）与 PDF（.pdf）。
+ * 文本/版式导出通道：标准 Markdown（.zip 包，md + assets/）、纯文本（.txt）与 PDF（.pdf）。
+ * Beta.553：旧 Markdown（单文件 .md / md:export / post:exportMd）通道已按用户要求全部删除。
  * 取导出所需的完整文档（含正文 HTML 与作者名）。
  * 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出通道（批量/单篇/共享三处同源）
  */
@@ -205,21 +206,6 @@ async function writeTxtFile(body, defaultName) {
 }
 
 function registerExports() {
-  handle('md:export', async p => {
-    const posts = await loadExportPosts(p);
-    const md = exportText.buildMd(posts, db.listFieldDefs(), { title: p.title || i18n.t('menu.exportDefaultTitle') });
-    const filePath = await saveFile({
-      title: i18n.t('menu.exportMdTitle'),
-      /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.517 · 批量导出文件名到秒（compactStamp），便于识别导出时间 */
-      defaultPath: i18n.t('menu.exportFileName', { date: compactStamp() }) + '.md',
-      filters: [{ name: i18n.t('menu.mdFilter'), extensions: ['md'] }]
-    });
-    if (!filePath) return null;
-    await fsp.writeFile(filePath, md, 'utf8');
-    safeAudit(currentUser(), 'Markdown 导出', 'md', '', { count: posts.length, file: path.basename(filePath) });
-    getLog().info(`[操作] 导出 Markdown 完成 → ${path.basename(filePath)}（${posts.length} 篇）`);
-    return filePath;
-  });
 
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 批量导出（发展方案 1.3）：每篇一个 md + YAML front matter + assets/ 图片，打包 zip */
   handle('md:exportStandard', async p => {
@@ -275,20 +261,6 @@ function registerExports() {
      批量走 loadExportPosts（按筛选条件），单篇直接 db.getPost(id)。
      为什么不复用批量通道硬塞 id：buildWhere 表达的是「一组筛选条件」，
      往里塞单篇 id 会让语义变混，且改的是批量查询的底层、影响面更大。 */
-  handle('post:exportMd', async p => {
-    const post = loadOnePost(p.id);
-    const md = exportText.buildMd([post], db.listFieldDefs(), { title: post.title });
-    const filePath = await saveFile({
-      title: i18n.t('menu.exportMdTitle'),
-      defaultPath: exportFileName(post.title, 'md'),
-      filters: [{ name: i18n.t('menu.mdFilter'), extensions: ['md'] }]
-    });
-    if (!filePath) return null;
-    await fsp.writeFile(filePath, md, 'utf8');
-    safeAudit(currentUser(), '单篇 Markdown 导出', 'md', String(post.id), { file: path.basename(filePath) });
-    getLog().info(`[操作] 导出单篇 Markdown 完成 → ${path.basename(filePath)}（${post.title}）`);
-    return filePath;
-  });
 
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 单篇标准 Markdown 导出：与批量同源（stdMdZip），输出 zip（含单篇 md + assets） */
   handle('post:exportStandardMd', async p => {
@@ -339,12 +311,12 @@ function registerExports() {
     const post = normalizeSharedPost(p.post);
     /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · kind 白名单派发：md/txt/pdf 三种同源，新增格式只改这张表 */
     /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · kind 增 stdmd（标准 Markdown zip，含 assets/ 图片） */
-    const kind = ['md', 'txt', 'pdf', 'stdmd'].includes(p.kind) ? p.kind : 'md';
+    /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 用户「把旧的 md 导出从所有地方删掉」：kind 白名单去掉 md，默认回落 txt；标准 Markdown 走 stdmd 唯一 markdown 导出 */
+    const kind = ['txt', 'pdf', 'stdmd'].includes(p.kind) ? p.kind : 'txt';
     if (kind === 'pdf' && !state.win) throw new Error(i18n.errKey('common.errWindowNotReady'));
     // 字段定义走本机的：共享方与本机的字段表可能不同构，按本机 defs 渲染更稳
     const defs = db.listFieldDefs();
     const builders = {
-      md: () => exportText.buildMd([post], defs, { title: post.title }),
       txt: () => exportText.buildTxt([post], defs, { title: post.title }),
       pdf: () => exportText.buildPdfHtml([post], defs, { title: post.title }),
       /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 共享文档标准 Markdown（zip Buffer，写盘走同一分支） */
@@ -352,19 +324,17 @@ function registerExports() {
     };
     const body = builders[kind]();
     const titles = {
-      md: i18n.t('menu.exportMdTitle'),
       txt: i18n.t('menu.exportTxtTitle'),
       pdf: i18n.t('menu.exportPdfTitle'),
       stdmd: i18n.t('menu.exportStdTitle')
     };
     const filters = {
-      md: i18n.t('menu.mdFilter'),
       txt: i18n.t('menu.txtFilter'),
       pdf: i18n.t('menu.pdfFilter'),
       stdmd: i18n.t('menu.zipFilter')
     };
     /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · stdmd 落盘扩展名用 .zip（kind 名只作内部区分） */
-    const extOf = { md: 'md', txt: 'txt', pdf: 'pdf', stdmd: 'zip' };
+    const extOf = { txt: 'txt', pdf: 'pdf', stdmd: 'zip' };
     const filePath = await saveFile({
       title: titles[kind],
       defaultPath: exportFileName(post.title, extOf[kind]),

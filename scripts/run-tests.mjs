@@ -773,6 +773,14 @@ const TESTS = [
   'electron/verify/beta550-stage3-wikilink-share-security.test.mjs',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 注册 beta551 契约（MCP 双时代信封 + export_library + 工具权限右栏） */
   'electron/verify/beta551-mcp-dual-era-export-tools-panel.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 注册 beta553 契约（导出去重 + 工具栏浮层统一 + 触屏适配 + 知识图谱双链 + 右键菜单 + 文案） */
+  'electron/verify/beta553-ui-toolbar-ctx-graph-touch.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 注册 beta554 契约（首页状态卡轮播拖拽 + 账户安全卡 + 便签日期色板 + hover 阴影统一） */
+  'electron/verify/beta554-home-cards-carousel-accountsec-note-hover.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.555 · 注册 beta555 契约（密码标签 vs 操作码标签） */
+  'electron/verify/beta555-pwd-label-vs-opcode-label.test.mjs',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.556 · 注册 beta556 契约（所有可点击触摸屏适配） */
+  'electron/verify/beta556-touch-all-clickables.test.mjs',
   'electron/verify/standardize.test.mjs'
 ];
 

@@ -99,7 +99,6 @@ export default {
     '(자기 기술 JSON)을 사용합니다: 가져오기 시 누락된 구역/분류/필드를 자동으로 채우고 내보내기는 전체 업무 데이터 스냅샷(본문 HTML과 이미지 참조 포함)을 포함합니다.',
   packImport: '문서 팩 가져오기…',
   packExport: '문서 팩 내보내기…',
-  packExportMd: 'Markdown 내보내기…',
   packExportPdf: 'PDF 내보내기…',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   packExportTxt: 'TXT 내보내기…',

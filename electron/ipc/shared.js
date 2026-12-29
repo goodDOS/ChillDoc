@@ -73,7 +73,6 @@ const FLOW = {
 // 重量级（耗时 / 用户最关心"在做什么"）操作：进入时额外记"开始"
 const HEAVY = new Set([
   'pack:export',
-  'md:export',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · txt 导出纳入重量级操作日志流 */
   'txt:export',
   'pdf:export',

@@ -100,7 +100,8 @@ section('2. 导出链路接线');
   ok(/'md:exportStandard'/.test(exportsSrc), '批量通道 md:exportStandard');
   ok(/'post:exportStandardMd'/.test(exportsSrc), '单篇通道 post:exportStandardMd');
   ok(/'stdmd'/.test(exportsSrc) && /stdmd:\s*\(\)\s*=>\s*stdMdZip/.test(exportsSrc), 'share:exportDoc 白名单含 stdmd');
-  ok(/extOf\s*=\s*\{\s*md:\s*'md',\s*txt:\s*'txt',\s*pdf:\s*'pdf',\s*stdmd:\s*'zip'\s*\}/.test(exportsSrc),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 md 分支已删，extOf 不再有 md 键；stdmd 仍落盘 zip */
+  ok(/extOf\s*=\s*\{\s*txt:\s*'txt',\s*pdf:\s*'pdf',\s*stdmd:\s*'zip'\s*\}/.test(exportsSrc),
     'stdmd 落盘扩展名 = zip');
   ok(/kind==='stdmd'|kind === 'stdmd'/.test(exportsSrc), 'stdmd 走 zip 写盘分支');
 

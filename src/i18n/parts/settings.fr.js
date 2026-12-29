@@ -99,7 +99,6 @@ export default {
     " (JSON auto-descriptif) : à l'import, les régions/catégories/champs manquants sont complétés automatiquement ; l'export contient un instantané complet des données métier (avec HTML du corps et références d'images).",
   packImport: 'Importer un pack de documents…',
   packExport: 'Exporter un pack de documents…',
-  packExportMd: 'Exporter en Markdown…',
   packExportPdf: 'Exporter en PDF…',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   packExportTxt: 'Exporter en TXT…',

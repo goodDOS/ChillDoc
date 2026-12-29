@@ -183,7 +183,6 @@ export default {
 
   /* ---- ShareMenu ---- */
   exportPack: '문서 팩 내보내기',
-  exportMd: 'Markdown 내보내기',
   exportPdf: 'PDF 내보내기',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxt: 'TXT 내보내기',
@@ -339,5 +338,13 @@ export default {
   tbRichMode: '리치 텍스트 보기',
   tbSourceMode: '소스 보기',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
-  backlinksTitle: '백링크 ({n})'
+  backlinksTitle: '백링크 ({n})',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 知识图谱/双链常显面板 + 全局图谱模态 8 键（12 语同步，繁体由 gen-zhtw 重算） */
+  graphPanelTitle: '양방향 링크 및 그래프',
+  graphPanelOut: '나가는 링크({n})',
+  graphPanelEmpty: '아직 양방향 링크가 없습니다. 본문에 [[제목]]을 입력하면 링크가 생성됩니다.',
+  graphOpen: '지식 그래프 열기',
+  graphTitle: '지식 그래프',
+  graphEmpty: '표시할 문서가 없습니다',
+  graphNodeCount: '{n}개 노드 · {m}개 링크',
 };

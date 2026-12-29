@@ -80,7 +80,9 @@ const SETTING_KEYS = [
   'writing.autoSaveInterval',
   'writing.typewriter',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.548 · AI 权限矩阵（settings 表一条 JSON）：分区 × 字段 × 操作 × 确认票，不新开表；默认最严由 ai-permission.normalize 兜底 */
-  'ai.permissionMatrix'
+  'ai.permissionMatrix',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 首页状态卡拖拽排序（存盘卡片 key 顺序数组）；不登记会被 setSettingSafe 拒「不支持的设置项」→ 顺序看着能拖、重启却丢 */
+  'home.cardOrder'
 ];
 
 /**

@@ -31,6 +31,7 @@
         ><code class="mono">{{ store.mac }}</code>
       </div>
       <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.543 · 账户级可选「登录绑定本机」开关：开=换机登录被 MAC 校验拦住；关=换机只凭密码可登录。切换前验当前密码 -->
+      <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 用户「解除 mac 文案存在矛盾，且说明文案位置错误」：说明从 .kv 网格外的裸 <p> 移进 .kv 作为一条独立说明行（左对齐标签列、跨列），文案改为不矛盾的表述 -->
       <div class="kv-row mac-bind-row">
         <span>
           {{ t('settings.macBindTitle') }}
@@ -44,7 +45,10 @@
           </button>
         </span>
       </div>
-      <p class="dim" style="margin-top: 4px">{{ t('settings.macBindDesc') }}</p>
+      <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 说明文案独立 kv 行 -->
+      <div class="kv-row mac-bind-desc-row">
+        <p class="dim mac-bind-desc">{{ t('settings.macBindDesc') }}</p>
+      </div>
       <div class="kv-row" v-if="macHistory && macHistory.history.length">
         <span>{{ t('settings.macHistoryTitle') }}</span>
         <code class="dim">{{ macHistory.history.map(x => x.mac).join('、') }}</code>

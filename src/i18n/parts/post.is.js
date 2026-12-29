@@ -170,7 +170,6 @@ export default {
   skipTip: 'Þegar hakað við er ekki lengur krafist útfyllingar þessa reits við þessa vistun',
   unfilled: '— Óútfyllt —',
   exportPack: 'Flytja út skjalapakka',
-  exportMd: 'Flytja út Markdown',
   exportPdf: 'Flytja út PDF',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxt: 'Flytja út TXT',
@@ -319,5 +318,13 @@ export default {
   tbRichMode: 'Sniðtextasýn',
   tbSourceMode: 'Frumkóðasýn',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
-  backlinksTitle: 'Bakktengingar ({n})'
+  backlinksTitle: 'Bakktengingar ({n})',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 知识图谱/双链常显面板 + 全局图谱模态 8 键（12 语同步，繁体由 gen-zhtw 重算） */
+  graphPanelTitle: 'Tenglar & graf',
+  graphPanelOut: 'Útfarandi tenglar ({n})',
+  graphPanelEmpty: 'Engir tenglar ennþá. Skrifaðu [[Titill]] í textann til að búa til tvíhliða tengil.',
+  graphOpen: 'Opna þekkingargraf',
+  graphTitle: 'Þekkingargraf',
+  graphEmpty: 'Engin skjöl til að sýna',
+  graphNodeCount: '{n} hnútar · {m} tenglar',
 };

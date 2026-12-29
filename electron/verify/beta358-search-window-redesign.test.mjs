@@ -299,9 +299,10 @@ section('6. 内容区重设计：去重复标题 / 统一主窗刻度 / 结果�
   const expBtns = spTpl.match(/<button[^>]*@click="export\w+"[^>]*>/g) || [];
   ok(expBtns.length === 0, `★ 反向锁：三个并列导出按钮已收进下拉（实得 ${expBtns.length}）`);
   ok(/<ShareMenu[^>]*size="sm"/.test(spTpl), '★ 导出组改用三处共用的 ShareMenu 下拉（size="sm" 紧凑形态）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 md 导出已删除，Markdown 导出改由 @export-stdmd（标准 Markdown）承担；三项导出证明换依据 */
   ok(
-    /@export-pack=/.test(spTpl) && /@export-md=/.test(spTpl) && /@export-pdf=/.test(spTpl),
-    '★ 文档包 / Markdown / PDF 三项导出功能全部保留（具名事件，760px 窄窗不再挤成一排）'
+    /@export-pack=/.test(spTpl) && /@export-stdmd=/.test(spTpl) && /@export-pdf=/.test(spTpl),
+    '★ 文档包 / 标准 Markdown / PDF 三项导出功能全部保留（具名事件，760px 窄窗不再挤成一排）'
   );
   // 结果分区标题
   ok(/sw-results-head/.test(spTpl), '★ 结果区新增 .sw-results-head 分区标题（结果网格有清晰分区）');

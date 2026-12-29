@@ -210,7 +210,8 @@ console.log('[6b] 取色器必须阻止 mousedown 默认行为（否则改颜色
    * 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 数据驱动后全站只有一个格式按钮模板与一个浮层菜单项模板：
    *   改为断言「模板按钮与浮层项都带 @mousedown.prevent」（计数比较对多实例模板节点无意义） */
   ok(/class="tb-btn"[\s\S]{0,900}@mousedown\.prevent/.test(toolbar), '★ 数据驱动格式按钮带 @mousedown.prevent（点击不丢选区）');
-  ok(/class="tb-more-item"[\s\S]{0,500}@mousedown\.prevent/.test(toolbar), '★ 折叠浮层菜单项也带 @mousedown.prevent（执行命令前不丢选区）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 浮层项改挂统一皮肤 ctx-item（类名成 ctx-item tb-more-item），断言同步 */
+  ok(/tb-more-item[\s\S]{0,600}@mousedown\.prevent/.test(toolbar), '★ 折叠浮层菜单项也带 @mousedown.prevent（执行命令前不丢选区）');
 }
 
 console.log('[7] 字号框已移除（Beta.404：字号无 Markdown 对应）；Dropdown 通用能力保留');

@@ -26,7 +26,6 @@ module.exports = {
   packImportFilter: '문서 팩',
   backupPickDir:
     '원격 백업 디렉터리 선택(USB 드라이브 / 로컬 네트워크 공유 / OneDrive 등 클라우드 동기화 디렉터리 지정 가능)',
-  exportMdTitle: 'Markdown 내보내기',
   exportPdfTitle: 'PDF 내보내기',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxtTitle: '일반 텍스트 내보내기',

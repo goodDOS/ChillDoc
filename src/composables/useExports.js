@@ -15,13 +15,7 @@ export function useExports(getParams) {
       }
     });
   }
-  async function exportMd() {
-    await run(() => A.mdExport(getParams()), {
-      then: p => {
-        if (p) toastOk(okMsg.exported(p));
-      }
-    });
-  }
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 删除旧 exportMd（导出标准 Markdown 走 exportStdMd） */
   async function exportPdf() {
     await run(() => A.pdfExport(getParams()), {
       then: p => {
@@ -45,7 +39,7 @@ export function useExports(getParams) {
       }
     });
   }
-  return { exportPack, exportMd, exportTxt, exportPdf, exportStdMd };
+  return { exportPack, exportTxt, exportPdf, exportStdMd };
 }
 
 /**
@@ -55,16 +49,10 @@ export function useExports(getParams) {
  * 那个组合式的约定是「传一组筛选条件，导出一批」；
  * 单篇导出传的是 id，语义不同，混在一起会让调用方误以为
  * 「导出一条」和「导出一批」是同一种操作的两个参数形态。
- * 后端也是两条独立通道（post:exportMd / post:exportPdf）。
+ * 后端也是两条独立通道（post:exportStandardMd / post:exportPdf）。
  */
 export function usePostExports(postId) {
-  async function exportOneMd() {
-    await run(() => A.postMdExport({ id: postId.value }), {
-      then: p => {
-        if (p) toastOk(okMsg.exported(p));
-      }
-    });
-  }
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 删除旧 exportOneMd（单篇标准 Markdown 走 exportOneStdMd） */
   async function exportOnePdf() {
     await run(() => A.postPdfExport({ id: postId.value }), {
       then: p => {
@@ -88,7 +76,7 @@ export function usePostExports(postId) {
       }
     });
   }
-  return { exportOneMd, exportOneTxt, exportOnePdf, exportOneStdMd };
+  return { exportOneTxt, exportOnePdf, exportOneStdMd };
 }
 
 /**
@@ -96,7 +84,7 @@ export function usePostExports(postId) {
  *
  * 与 useExports(getParams) 的区别：那个是「传一组筛选条件，导出一批」；
  * 这里是「传当前这一篇」，走 pack:exportPost 通道。故不塞进上面那个组合式，
- * 语义不同不能混（同 post:exportMd/Pdf 与批量通道分开的理由）。
+ * 语义不同不能混（同 post:exportStandardMd/Pdf 与批量通道分开的理由）。
  *
  * getPayload() 由调用方提供，返回 { id }（本机文档）或 { post }（共享文档载荷）。
  * pass 来自统一口令框（可留空 = 不加密），原样透传给主进程。

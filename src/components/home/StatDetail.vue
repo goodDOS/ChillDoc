@@ -278,6 +278,22 @@
           </tbody>
         </table>
       </template>
+      <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 账户安全卡详情：账户/绑定本机/安全问答/操作码/最近登录 -->
+      <template v-else-if="dk === 'accountSec'">
+        <div class="sd-kv">
+          <div><b>{{ (d && d.acctBindVal) || '—' }}</b><span>{{ t('home.acctMacBind') }}</span></div>
+          <div><b>{{ (d && d.acctQaVal) || '—' }}</b><span>{{ t('home.acctSecurityQa') }}</span></div>
+          <div><b>{{ (d && d.acctOpVal) || '—' }}</b><span>{{ t('home.acctOpCode') }}</span></div>
+        </div>
+        <table class="sd-table sd-table-wide">
+          <tbody>
+            <tr>
+              <td>{{ t('home.acctLastLogin') }}</td>
+              <td class="num">{{ stats.loginLastAt ? withTz(stats.loginLastAt) : '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
     </div>
   </Modal>
 </template>

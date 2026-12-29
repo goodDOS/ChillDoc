@@ -235,8 +235,9 @@ section('6. 工具栏：tbItems 单一来源 + 溢出折叠 + 视图切换');
   ok(/<Icon name="ellipsis"/.test(pv) && /class="tb-btn tb-more-btn"/.test(pv), '折叠按钮 = 三点 ellipsis 图标');
   ok(/:aria-haspopup="'menu'"/.test(pv) || /aria-haspopup="menu"/.test(pv), '折叠按钮 aria-haspopup=menu');
   ok(/:aria-expanded="tbMoreOpen"/.test(pv), '折叠按钮 aria-expanded 绑定');
-  ok(/class="tb-more-pop"/.test(pv) && /role="menu"/.test(pv), '折叠小浮层 .tb-more-pop（role=menu）');
-  ok(/role="menuitem"/.test(pv) && /class="tb-more-item"/.test(pv), '浮层条目 role=menuitem / .tb-more-item');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 浮层挂统一皮肤 ctx-menu（class="ctx-menu tb-more-pop"）、项 class="ctx-item tb-more-item"；断言改成含子串匹配 */
+  ok(/class="ctx-menu tb-more-pop"/.test(pv) && /role="menu"/.test(pv), '折叠小浮层 .tb-more-pop 挂 ctx-menu（role=menu）');
+  ok(/role="menuitem"/.test(pv) && /tb-more-item/.test(pv), '浮层条目 role=menuitem / .tb-more-item');
   ok(/runTbMore\(it\)/.test(pv), '浮层点选执行 runTbMore');
   ok(/editor-mode-switch/.test(pv) && /post\.tbRichMode/.test(pv), '折叠按钮右侧有模式切换组（带 aria-label）');
   ok(/name="eye"/.test(pv) && /name="code"/.test(pv), '模式切换按钮 eye / code');

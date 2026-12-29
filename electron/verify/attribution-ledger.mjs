@@ -246,7 +246,15 @@ export const ROUND_MODEL = Object.freeze({
   549: 'deepseek-v4.1-flash',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 登记 550 轮写下时的型号（第 3 阶段：双链反链 + 共享安全小修） */
   550: 'deepseek-v4.1-flash',
-  551: 'deepseek-v4.1-flash'
+  551: 'deepseek-v4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 登记 553 轮写下时的型号（导出去重 + 工具栏浮层统一 + 触屏适配 + 知识图谱双链 + 右键菜单 + 文案） */
+  553: 'hy4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 登记 554 轮写下时的型号（首页状态卡轮播拖拽 + 账户安全卡 + 便签日期色板 + hover 阴影统一） */
+  554: 'hy4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.555 · 登记 555 轮写下时的型号（验证密码弹窗标签误写操作码：pwdLabel 改回密码 + OpCodeGate 改专用键） */
+  555: 'hy4.1-flash',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.556 · 登记 556 轮写下时的型号（所有可点击触摸屏适配：any-pointer + blanket 44px） */
+  556: 'hy4.1-flash'
 });
 /* 一条改动段 = { 文件, 锚点, 轮次, 写下时的型号 }；轮次没登记型号 → modelId 为 undefined，由门禁报红 */
 const seg = (file, anchor, round) => ({ file, anchor, round, modelId: ROUND_MODEL[round] });
@@ -1068,13 +1076,15 @@ const R441 = [
   ['src/components/post/ShareMenu.vue', 'const ACTIONS = computed(() => ['],
   /* 设置页导出按钮（举一反三发现同形两处）：同一来源，取 md 按钮作代表，
      pdf 按钮是紧邻的同一次改动，不另设重复锚点 */
-  ['src/components/settings/DataSection.vue', '<button class="btn" @click="$emit(\'export-md\')">'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 锚点随代码更新：旧 md 导出按钮已删（Beta.441 锚点改指同处标准 Markdown 按钮，轮次仍 441） */
+  ['src/components/settings/DataSection.vue', '<button class="btn" @click="$emit(\'export-stdmd\')">'],
   /* 新契约 + 注册 */
   ['electron/verify/beta441-export-format-icons.test.mjs', "section('1. 菜单三项"],
   ['scripts/run-tests.mjs', "'electron/verify/beta441-export-format-icons.test.mjs',"],
   /* 旧契约按新事实改写：359 原来断言「图标仍是 file-text / file」，本轮规格变更，
      改为断言「从 DOC_FORMAT_ICON 取形」，格式形本身由新契约守（同一事实不留两处） */
-  ['electron/verify/beta359-share-to-export.test.mjs', 'ok(/icon:\\s*DOC_FORMAT_ICON\\.md/']
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 锚点随代码更新：beta359 图标断言改指 DOC_FORMAT_ICON.stdmd（轮次仍 441） */
+  ['electron/verify/beta359-share-to-export.test.mjs', 'ok(/icon:\\s*DOC_FORMAT_ICON\\.stdmd/']
   /* 生成产物 src/components/icon-antd.js 不设锚点：该文件由 gen-icons.mjs 全量重写，
      往里写追溯会被下次生成抹掉；「清单已登记 = 产物已含」由 beta441 契约第 4 节自动守。 */
 ].map(([file, anchor]) => seg(file, anchor, 441));
@@ -2193,7 +2203,8 @@ const R517 = [
   ['electron/services/appinfo.js', 'function appVersion() {'],
   ['electron/services/appinfo.js', 'function exportStamp(at) {'],
   ['electron/services/export-text.js', 'const exportVer = () => appVersion();'],
-  ['electron/ipc/exports.js', "defaultPath: i18n.t('menu.exportFileName', { date: compactStamp() }) + '.md',"],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 锚点随代码更新：旧 .md 文件名行随 md:export 删除，改指 exports.js 顶部带 Beta.517 追溯的 compactStamp 导入行（轮次仍 517） */
+  ['electron/ipc/exports.js', "const state = require('../state');"],
   ['electron/services/archpack.js', 'app: { name: APP_NAME, version: appVersion() },'],
   ['electron/services/zip-backup.js', 'exportedAt: exportStamp(),'],
   ['electron/services/auto-backup.js', 'archive-auto-backup_v${appVersion()}'],
@@ -2792,16 +2803,17 @@ const R545 = [
   ["electron/ipc/exports.js", "function stdMdZip(posts, defs) {"],
   ["electron/ipc/exports.js", "handle('md:exportStandard', async p => {"],
   ["electron/ipc/exports.js", "handle('post:exportStandardMd', async p => {"],
-  ["electron/ipc/exports.js", "const kind = ['md', 'txt', 'pdf', 'stdmd'].includes(p.kind) ? p.kind : 'md';"],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 锚点随代码更新：kind 白名单去 md（轮次仍 545） */
+  ["electron/ipc/exports.js", "const kind = ['txt', 'pdf', 'stdmd'].includes(p.kind) ? p.kind : 'txt';"],
   ["electron/ipc/exports.js", "stdmd: () => stdMdZip([post], defs)"],
-  ["electron/ipc/exports.js", "const extOf = { md: 'md', txt: 'txt', pdf: 'pdf', stdmd: 'zip' };"],
+  ["electron/ipc/exports.js", "const extOf = { txt: 'txt', pdf: 'pdf', stdmd: 'zip' };"],
   ["electron/ipc/storage.js", "const { restoreRootFromZip } = require('../services/restore-root');"],
   ["electron/verify/editor-toolbar.test.mjs", "ok(!/link:\\s*false/.test(codeOnly), 'StarterKit 不再 link:false（Beta.325 的禁链接已按第 1 阶段方案撤销）');"],
   ["electron/verify/editor-toolbar.test.mjs", "const dead = ["],
   ["electron/verify/standardize.test.mjs", "'linkUrlPlaceholder'"],
   ["electron/verify/standardize.test.mjs", ".replace(/(action:\\s*)'[^']*[\\u4e00-\\u9fa5][^']*'/g, \"$1'<ACTION>'\")"],
-  ["electron/verify/beta359-share-to-export.test.mjs", "const ALLOWED = ['common.export', 'post.exportPack', 'post.exportMd', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];"],
-  ["electron/verify/beta370-export-menu-unified.test.mjs", "const ALLOWED = ['common.export', 'post.exportPack', 'post.exportMd', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];"],
+  ["electron/verify/beta359-share-to-export.test.mjs", "const ALLOWED = ['common.export', 'post.exportPack', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];"],
+  ["electron/verify/beta370-export-menu-unified.test.mjs", "const ALLOWED = ['common.export', 'post.exportPack', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];"],
   ["electron/verify/attribution-ledger.mjs", "['electron/services/restore-root.js', \"db.accounts.event(acc.id, acc.name, acc.mac, action, { file: fileName, source });\"],"],
   ["electron/verify/beta497-switch-audit-fix.test.mjs", "const restoreRootSrc = read('electron/services/restore-root.js');"],
   ["electron/verify/beta497-switch-audit-fix.test.mjs", "section('2. 切库前 capture 身份并写 ACC().event');"],
@@ -2817,17 +2829,17 @@ const R545 = [
   ["src/components/settings/DataSection.vue", "'migrate',"],
   ["src/components/settings/DataSection.vue", "'export-stdmd'"],
   ["src/components/settings/MigrateModal.vue", "<Modal :title=\"t('settings.migrateTitle')\" icon=\"database\" max-width=\"600px\" @close=\"$emit('close')\">"],
-  ["src/components/post/ShareMenu.vue", "const emit = defineEmits(['export-pack', 'export-md', 'export-txt', 'export-pdf', 'export-stdmd']);"],
+  ["src/components/post/ShareMenu.vue", "const emit = defineEmits(['export-pack', 'export-txt', 'export-pdf', 'export-stdmd']);"],
   ["src/components/post/ShareMenu.vue", "{ key: 'stdmd', label: t('post.exportStdMd'), icon: DOC_FORMAT_ICON.stdmd },"],
   ["src/pages/LanShare.vue", "<ShareMenu"],
-  ["src/pages/SearchPage.vue", "const { exportPack, exportTxt, exportMd, exportPdf, exportStdMd } = useExports(() => ({"],
+  ["src/pages/SearchPage.vue", "const { exportPack, exportTxt, exportPdf, exportStdMd } = useExports(() => ({"],
   ["src/pages/SettingsPage.vue", "<MigrateModal v-if=\"migrateOpen\" @close=\"migrateOpen = false\" @done=\"onMigrateDone\" />"],
   ["src/pages/SettingsPage.vue", "import MigrateModal from '../components/settings/MigrateModal.vue';"],
   ["src/pages/SettingsPage.vue", "const migrateOpen = ref(false);"],
-  ["src/pages/SettingsPage.vue", "const { exportPack, exportTxt, exportMd, exportPdf, exportStdMd } = useExports(() => ({}));"],
-  ["src/pages/PostView.vue", "<ShareMenu @export-pack=\"exportOnePack\" @export-md=\"exportOneMd\" @export-txt=\"exportOneTxt\" @export-pdf=\"exportOnePdf\" @export-stdmd=\"exportOneStdMd\" />"],
+  ["src/pages/SettingsPage.vue", "const { exportPack, exportTxt, exportPdf, exportStdMd } = useExports(() => ({}));"],
+  ["src/pages/PostView.vue", "<ShareMenu @export-pack=\"exportOnePack\" @export-txt=\"exportOneTxt\" @export-pdf=\"exportOnePdf\" @export-stdmd=\"exportOneStdMd\" />"],
   ["src/pages/PostView.vue", "<Modal v-if=\"linkDlg.open\" :title=\"t('post.linkDialogTitle')\" icon=\"link\" max-width=\"460px\" @close=\"closeLinkDlg\">"],
-  ["src/pages/PostView.vue", "const { exportOneMd, exportOneTxt, exportOnePdf, exportOneStdMd } = usePostExports(postIdForExport);"],
+  ["src/pages/PostView.vue", "const { exportOneTxt, exportOnePdf, exportOneStdMd } = usePostExports(postIdForExport);"],
   ["src/pages/PostView.vue", "StarterKit.configure({"],
   ["src/pages/PostView.vue", "const linkDlg = ref({ open: false, url: '', hasLink: false });"],
   ["src/pages/PostView.vue", ".link-dlg {"],
@@ -3117,6 +3129,91 @@ const R551SettingsI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
   .filter(f => /^settings\.[^.]+$/.test(f))
   .map(f => seg(`src/i18n/parts/${f}`, 'aiToolsPanelTitle:', 551));
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 553 轮台账：导出去重 / 工具栏浮层统一 ctx-menu / 触屏适配 / 知识图谱双链 / 便签右键 / 首页新标签 / mac 文案 */
+const R553 = [
+  ['electron/db/links.js', 'function graph() {'],
+  ['electron/db/links.js', '  graph'],
+  ['electron/db/posts.js', 'graph: links.graph,'],
+  ['electron/ipc/posts.js', "handle('post:graph', async () => db.graph());"],
+  ['electron/preload.js', "postGraph: () => call('post:graph'),"],
+  ['src/pages/PostView.vue', 'class="ctx-menu tb-more-pop"'],
+  ['src/pages/PostView.vue', 'v-if="tbMoreOpen && tbOverflowItems.length" ref="tbMoreRef"'],
+  ['src/pages/PostView.vue', 'class="ctx-item tb-more-item"'],
+  ['src/components/post/KnowledgeGraphModal.vue', 'const graph = reactive({ nodes: [], edges: [] });'],
+  ['src/components/post/KnowledgeGraphModal.vue', 'function onPick(id) {'],
+  ['src/components/home/NotesBoard.vue', ':data-ctx-note-id="n.id"'],
+  ['src/components/home/NotesBoard.vue', 'let unregisterNoteCtx = null;'],
+  ['src/components/home/RecentPosts.vue', 'data-newtab-page="post"'],
+  ['src/components/settings/AccountSection.vue', 'mac-bind-desc-row'],
+  ['src/styles/base.css', '.tb-more-pop {'],
+  ['src/styles/base.css', 'min-height: var(--touch-min);'],
+  ['src/styles/themes.css', '--touch-min: 44px;'],
+  ['src/composables/useContextMenu.js', 'export function registerNoteCtx(h) {'],
+  ['src/composables/useContextMenu.js', 'function noteItems(host, field) {'],
+  ["electron/verify/beta553-ui-toolbar-ctx-graph-touch.test.mjs", "import { createHarness } from './_harness.mjs';"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta553-ui-toolbar-ctx-graph-touch.test.mjs',"],
+  ['electron/verify/attribution-ledger.mjs', 'const R553 = [']
+].map(([file, anchor]) => seg(file, anchor, 553));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · post 域 12 语新增图谱/双链 8 键（indexBefore 由文件头索引行承载追溯？——直接按新键锚点都带就近行） */
+const R553PostI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^post\.[^.]+$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'graphPanelTitle:', 553));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 554 轮台账：首页状态卡轮播拖拽 + 账户安全卡 + 便签日期色板 + hover 阴影统一 */
+const R554 = [
+  ['src/components/home/StatCards.vue', 'class="dash-viewport"'],
+  ['src/components/home/StatCards.vue', 'class="dash-nav"'],
+  ['src/components/home/StatCards.vue', 'class="dash-dot"'],
+  ['src/components/home/StatCards.vue', 'const CARD_KEYS = '],
+  ['src/components/home/StatCards.vue', 'function isOnPage(key) {'],
+  ['src/components/home/StatCards.vue', 'function onDrop(e, targetKey) {'],
+  ['src/components/home/StatCards.vue', 'async function saveCardOrder() {'],
+  ['src/components/home/StatCards.vue', 'async function loadAccountSec() {'],
+  ['src/components/home/StatCards.vue', 'class="panel acct"'],
+  ['src/components/home/StatCards.vue', '.dash-viewport {'],
+  ['src/components/home/StatCards.vue', '.dash-nav {'],
+  ['src/components/home/StatCards.vue', '.dash-dot {'],
+  ['src/components/home/statMeta.js', "accountSec: { title: 'home.accountSec', icon: 'shield' }"],
+  ['src/components/home/StatDetail.vue', "dk === 'accountSec'"],
+  ['src/components/home/NotesBoard.vue', 'class="note-date"'],
+  ['src/components/home/NotesBoard.vue', 'class="note-color-btn"'],
+  ['src/components/home/NotesBoard.vue', 'class="color-pop"'],
+  ['src/components/home/NotesBoard.vue', 'const colorOpenId = ref(null);'],
+  ['src/components/home/NotesBoard.vue', '.color-pop {'],
+  ['src/components/home/NotesBoard.vue', '.note-date {'],
+  ['electron/db/settings.js', "'home.cardOrder'"],
+  ['src/styles/themes.css', '--hover-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);'],
+  ['src/styles/themes.css', '--hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.62);'],
+  ['src/styles/themes.css', '--hover-shadow: none;'],
+  ['src/styles/components.css', '.lift:hover {'],
+  ["electron/verify/beta554-home-cards-carousel-accountsec-note-hover.test.mjs", "import { createHarness } from './_harness.mjs';"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta554-home-cards-carousel-accountsec-note-hover.test.mjs',"],
+  ['electron/verify/attribution-ledger.mjs', 'const R554 = [']
+].map(([file, anchor]) => seg(file, anchor, 554));
+
+const R554HomeI18n = readdirSync(path.join(ROOT, 'src/i18n/parts'))
+  .filter(f => /^home\.[^.]+$/.test(f))
+  .map(f => seg(`src/i18n/parts/${f}`, 'accountSec:', 554));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.555 · 555 轮台账：pwdLabel 改回「密码」+ OpCodeGate 改用专用键 opGatePwdLabel */
+const R555 = [
+  ['src/i18n/parts/settings.zh-CN.js', "  pwdLabel: '密码',"],
+  ['src/components/OpCodeGate.vue', "<label class=\"field-label\">{{ t('settings.opGatePwdLabel') }}"],
+  ['electron/verify/beta555-pwd-label-vs-opcode-label.test.mjs', "import { createHarness } from './_harness.mjs';"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta555-pwd-label-vs-opcode-label.test.mjs',"],
+  ['electron/verify/attribution-ledger.mjs', 'const R555 = [']
+].map(([file, anchor]) => seg(file, anchor, 555));
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.556 · 556 轮台账：所有可点击触摸屏适配（any-pointer + blanket 44px + 非原生可点容器 + 网格/开关/分页点） */
+const R556 = [
+  ['src/styles/base.css', '@media (any-pointer: coarse), (pointer: coarse), (max-width: 768px) {'],
+  ['electron/verify/beta553-ui-toolbar-ctx-graph-touch.test.mjs', "ok(/@media \\(any-pointer: coarse\\), \\(pointer: coarse\\), \\(max-width: 768px\\)/"],
+  ['electron/verify/beta556-touch-all-clickables.test.mjs', "import { createHarness } from './_harness.mjs';"],
+  ['scripts/run-tests.mjs', "'electron/verify/beta556-touch-all-clickables.test.mjs',"],
+  ['electron/verify/attribution-ledger.mjs', 'const R556 = [']
+].map(([file, anchor]) => seg(file, anchor, 556));
+
 export const LEDGER = [
   ...R409,
   ...i18nSegments,
@@ -3290,5 +3387,11 @@ export const LEDGER = [
   ...R550LanshareI18n,
   ...R551,
   ...R551SysI18n,
-  ...R551SettingsI18n
+  ...R551SettingsI18n,
+  ...R553,
+  ...R553PostI18n,
+  ...R554,
+  ...R554HomeI18n,
+  ...R555,
+  ...R556
 ];

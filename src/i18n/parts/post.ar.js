@@ -173,7 +173,6 @@ export default {
   skipTip: 'بعد التحديد لن يُطلب تعبئة هذا الحقل إجبارياً عند الحفظ هذه المرة',
   unfilled: '— غير مُعبأ —',
   exportPack: 'تصدير حزمة مستندات',
-  exportMd: 'تصدير Markdown',
   exportPdf: 'تصدير PDF',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxt: 'تصدير TXT',
@@ -325,5 +324,13 @@ export default {
   tbRichMode: 'عرض النص المنسق',
   tbSourceMode: 'عرض المصدر',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
-  backlinksTitle: 'الروابط الواردة ({n})'
+  backlinksTitle: 'الروابط الواردة ({n})',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 知识图谱/双链常显面板 + 全局图谱模态 8 键（12 语同步，繁体由 gen-zhtw 重算） */
+  graphPanelTitle: 'الروابط والرسم البياني',
+  graphPanelOut: 'الروابط الصادرة ({n})',
+  graphPanelEmpty: 'لا توجد روابط بعد. اكتب [[عنوان]] في النص لإنشاء رابط ثنائي الاتجاه.',
+  graphOpen: 'افتح رسم المعرفة البياني',
+  graphTitle: 'رسم المعرفة البياني',
+  graphEmpty: 'لا توجد مستندات للعرض',
+  graphNodeCount: '{n} عقدة · {m} رابط',
 };

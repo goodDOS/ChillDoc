@@ -44,7 +44,8 @@
 
       <!-- 正常校验 -->
       <template v-else>
-        <label class="field-label">{{ t('settings.pwdLabel') }}<span class="req">*</span></label>
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.555 · 操作码校验的字段标签改用专用键 opGatePwdLabel（原误借密码键 pwdLabel） -->
+        <label class="field-label">{{ t('settings.opGatePwdLabel') }}<span class="req">*</span></label>
         <SecretInput
           class="oc-inp"
           v-model="code"

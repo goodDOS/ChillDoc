@@ -115,7 +115,8 @@ const props = defineProps({
 });
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · ShareMenu 新增 export-txt 事件 */
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 新增 export-stdmd 事件（发展方案第 1 阶段任务 1.3 标准 Markdown 导出） */
-const emit = defineEmits(['export-pack', 'export-md', 'export-txt', 'export-pdf', 'export-stdmd']);
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 md 导出事件删除，emit 只剩 pack/txt/pdf/stdmd */
+const emit = defineEmits(['export-pack', 'export-txt', 'export-pdf', 'export-stdmd']);
 
 const triggerClass = computed(() => (props.size === 'sm' ? 'btn btn-sm' : 'btn btn-icon'));
 
@@ -123,7 +124,7 @@ const triggerClass = computed(() => (props.size === 'sm' ? 'btn btn-sm' : 'btn b
 // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.441 · 用户「应当使用对应格式图标」：md / pdf 改用格式形（file-markdown / file-pdf），且图形改从 DOC_FORMAT_ICON 取 —— 与设置页导出按钮同一份，不再两处各写一枚白纸
 const ACTIONS = computed(() => [
   { key: 'pack', label: t('post.exportPack'), icon: 'folder' },
-  { key: 'md', label: t('post.exportMd'), icon: DOC_FORMAT_ICON.md },
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 用户「markdown导出选项有重复，把旧的md导出从所有地方删掉」：旧 md 项删除，标准 Markdown 保留 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 导出菜单加入「标准 Markdown」项（zip：md + assets/ 图片，供 Obsidian/Hugo 直接读） */
   { key: 'stdmd', label: t('post.exportStdMd'), icon: DOC_FORMAT_ICON.stdmd },
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 导出菜单加入 txt 纯文本项（图标取自 DOC_FORMAT_ICON 单一来源） */

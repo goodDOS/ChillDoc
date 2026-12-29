@@ -126,7 +126,8 @@ ok(!!leadBlock, '★ 底栏拆成 .note-lead（左组）与 .note-actions（右�
  * 原契约要求「日期 → 闹钟 → 提醒时间」三者并排；用户新需求把日期与提醒时间
  * 两个文字都去掉，底栏只留闹钟按钮（图标按三态区分）。以下是需求变更后的新判据：
  * 这是需求反向（用户明确要删），不是功能回归，故如实改写而非绕过。 */
-ok(!/class="note-date"/.test(notesFile), '★ Beta.408：便签不再显示日期文字（note-date 已删）');
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 用户「便签要显示创建日期」：推翻 Beta.408「不显示日期」，改为正向断言当前便签卡渲染 note-date */
+ok(/class="note-date"/.test(notesFile), '★ Beta.554：便签卡显示创建日期（note-date）');
 ok(!/class="note-remind-at"/.test(notesFile), '★ Beta.408：便签不再显示提醒时间文字（note-remind-at 已删）');
 const iBtn = leadBlock.indexOf('note-remind-btn');
 ok(iBtn >= 0, '★ 左组仍保留闹钟按钮（设提醒/看三态的唯一入口）');

@@ -80,7 +80,8 @@ const footInner = footTag ? footTag[1] : template.slice(template.indexOf('class=
 ok(/class="note-lead"/.test(footInner), '★ .note-foot 内有左组 .note-lead（闹钟按钮所在）');
 ok(/class="note-actions"/.test(footInner), '★ .note-foot 内有右组 .note-actions（色点+删除所在）');
 ok(/<PhaseIcon\b/.test(footInner), '★ 闹钟图标（PhaseIcon）就在底栏左组内');
-ok(/class="dots"/.test(footInner), '★ 色点组（.dots）就在底栏右组内');
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 用户「色选按钮浓缩为一个展开面板」：常显 .dots 改为色板按钮（.note-color-btn + .color-pop），仍在底栏右组内 */
+ok(/note-color-btn/.test(footInner) && /color-pop/.test(footInner), '★ 色板按钮（.note-color-btn + .color-pop）就在底栏右组内（Beta.554）');
 
 section('4. 回归守卫：旧契约的 flex-wrap 断言已反转（防止改回让测试变绿）');
 const b399 = read('electron/verify/beta399-home-layout-schedule-tabtitle.test.mjs');

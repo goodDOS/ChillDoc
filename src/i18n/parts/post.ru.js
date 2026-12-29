@@ -177,7 +177,6 @@ export default {
   skipTip: 'После отметки при сохранении это поле не будет обязательным',
   unfilled: '— не заполнено —',
   exportPack: 'Экспорт пакета документов',
-  exportMd: 'Экспорт Markdown',
   exportPdf: 'Экспорт PDF',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxt: 'Экспорт TXT',
@@ -331,5 +330,13 @@ export default {
   tbRichMode: 'Режим форматированного текста',
   tbSourceMode: 'Исходный код',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
-  backlinksTitle: 'Обратные ссылки ({n})'
+  backlinksTitle: 'Обратные ссылки ({n})',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 知识图谱/双链常显面板 + 全局图谱模态 8 键（12 语同步，繁体由 gen-zhtw 重算） */
+  graphPanelTitle: 'Ссылки и граф',
+  graphPanelOut: 'Исходящие ссылки ({n})',
+  graphPanelEmpty: 'Пока нет ссылок. Введите [[Заголовок]] в тексте, чтобы создать двустороннюю ссылку.',
+  graphOpen: 'Открыть граф знаний',
+  graphTitle: 'Граф знаний',
+  graphEmpty: 'Нет документов для отображения',
+  graphNodeCount: '{n} узлов · {m} связи',
 };

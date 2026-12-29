@@ -168,8 +168,8 @@ const baseKeys = Object.keys(lightVars).sort();
  *   原先写死 30 是「高亮只有 2 枚且写在块内」时代的计数。 */
 const MARK_KEYS = ['mark-bg', 'mark-text', 'mark-find-bg', 'mark-find-text'];
 ok(
-  baseKeys.length === 32,
-  `★ light 基准 32 个基础变量（28 基础 + 4 高亮派生；实际 ${baseKeys.length}）`
+  baseKeys.length === 33,
+  `★ light 基准 33 个基础变量（28 基础 + 1 hover-shadow + 4 高亮派生；实际 ${baseKeys.length}）`
 );
 
 const lin = c => {

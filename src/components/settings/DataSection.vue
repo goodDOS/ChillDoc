@@ -137,9 +137,7 @@
           <Icon name="upload" :size="16" /> {{ t('settings.packExport') }}
         </button>
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.441 · 用户「应当使用对应格式图标」：本页两个导出按钮原用 file-text / file（两枚白纸），改取 DOC_FORMAT_ICON —— 与文档页导出菜单同源，不各写一枚 -->
-        <button class="btn" @click="$emit('export-md')">
-          <Icon :name="DOC_FORMAT_ICON.md" :size="16" /> {{ t('settings.packExportMd') }}
-        </button>
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 用户「把旧的 md 导出从所有地方删掉」：设置页旧 Markdown 导出按钮删除，仅留标准 Markdown（zip） -->
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 批量导出按钮（每篇 md + front matter + assets/ 图片，zip） -->
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出按钮（发展方案第 1 阶段任务 1.3；图标取自 DOC_FORMAT_ICON.stdmd 单一来源） -->
         <button class="btn" @click="$emit('export-stdmd')">
@@ -188,7 +186,7 @@ defineEmits([
   'export-pack',
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · DataSection 新增 txt 导出事件 */
   'export-txt',
-  'export-md',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 md 导出事件删除 */
   'export-pdf',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出事件 */
   'export-stdmd'

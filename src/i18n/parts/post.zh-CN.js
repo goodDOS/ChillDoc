@@ -189,7 +189,6 @@ export default {
 
   /* ---- ShareMenu ---- */
   exportPack: '导出文档包',
-  exportMd: '导出 Markdown',
   exportPdf: '导出 PDF',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxt: '导出 TXT',
@@ -343,5 +342,13 @@ export default {
   tbRichMode: '富文本视图',
   tbSourceMode: '源码视图',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
-  backlinksTitle: '反向链接（{n}）'
+  backlinksTitle: '反向链接（{n}）',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 知识图谱/双链常显面板 + 全局图谱模态 8 键（12 语同步，繁体由 gen-zhtw 重算） */
+  graphPanelTitle: '双链与图谱',
+  graphPanelOut: '出链（{n}）',
+  graphPanelEmpty: '暂无双向链接。在正文中输入 [[标题]] 即可建立双链。',
+  graphOpen: '查看知识图谱',
+  graphTitle: '知识图谱',
+  graphEmpty: '暂无文档可显示',
+  graphNodeCount: '{n} 个节点 · {m} 条链接',
 };

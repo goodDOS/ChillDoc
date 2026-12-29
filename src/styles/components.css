@@ -638,13 +638,17 @@
 /* ---------- 可点卡片 hover 抬升（文档卡片墙 PostCard / 最近更新 RecentPosts 复用） ----------
  * 悬停时边框转主题色 + 上移 1px，给出「可点」的物理暗示。取值两处完全一致。
  * 差异（RecentPosts 额外加 --shadow）由组件按需叠加，本类只锁公共交互契约。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 用户「统一规划好所有 hover 阴影」：.lift 公共可点卡片 hover 统一补上 --hover-shadow（浅色浅阴影/深色高对比/wire none），不再只有边框+位移 */
 .lift {
   transition:
     border-color 0.12s,
+    box-shadow 0.12s,
     transform 0.12s;
 }
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · .lift hover 统一阴影 --hover-shadow */
 .lift:hover {
   border-color: var(--accent);
+  box-shadow: var(--hover-shadow);
   transform: translateY(-1px);
 }
 

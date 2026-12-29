@@ -1,7 +1,7 @@
 {
   "name": "chilldoc",
   "productName": "ChillDoc",
-  "version": "0.9.0-Beta.391",
+  "version": "0.9.0-Beta.392",
   "description": "单机文档录入软件（Windows 桌面端）——分区/分类两级归档与全局标签、自定义字段、文档包导入导出、全文搜索高亮、历史版本、操作审计、AES-256-GCM 数据库透明加密，九套主题",
   "main": "electron/main.js",
   "author": "ChillDoc项目组（WorkBuddy 协同生成）",

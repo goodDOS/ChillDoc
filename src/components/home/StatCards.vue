@@ -1,7 +1,13 @@
 <template>
-  <div class="dash">
+  <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 用户「首页状态卡片最多两排，超出则变为轮播模式…且用户可进行拖拽排序」：
+       外层 .dash-viewport 裁切，.dash 固定 3 列 × 最多 2 排=6 卡可视；超出 6 张的第 7 张起进第 2 页（只多一列/一卡）。
+       卡片顺序来自 cardOrder（可拖拽），每张 section 用 v-show 控制是否落在当前页、用 order 控制排序。 -->
+  <div class="dash-wrap">
+   <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 轮播视窗（裁切，超出两排的卡走轮播） -->
+   <div class="dash-viewport">
+    <div class="dash">
     <!-- 核心概览：文档总数 + 近7日新增 + 环比（原 3 张合并） -->
-    <section class="panel hero" v-bind="cardProps('docs')">
+    <section class="panel hero" v-show="isOnPage('docs')" :style="{ order: orderOf('docs') }" draggable="true" @dragstart="onDragStart($event, 'docs')" @dragover="onDragOver" @drop.prevent="onDrop($event, 'docs')" @dragend="onDragEnd" v-bind="cardProps('docs')">
       <div class="p-head"><Icon :name="STAT_META.docs.icon" :size="15" /> {{ t(STAT_META.docs.title) }}</div>
       <div class="hero-body">
         <div class="hero-num">{{ d.posts }}</div>
@@ -21,7 +27,7 @@
     </section>
 
     <!-- 使用时长：去掉左侧大数字，改用两行小指标 + 柱状图 -->
-    <section class="panel focus" v-bind="cardProps('usage')">
+    <section class="panel focus" v-show="isOnPage('usage')" :style="{ order: orderOf('usage') }" draggable="true" @dragstart="onDragStart($event, 'usage')" @dragover="onDragOver" @drop.prevent="onDrop($event, 'usage')" @dragend="onDragEnd" v-bind="cardProps('usage')">
       <div class="p-head"><Icon :name="STAT_META.usage.icon" :size="15" /> {{ t(STAT_META.usage.title) }}</div>
       <div class="focus-body">
         <div class="hstat">
@@ -38,7 +44,7 @@
     </section>
 
     <!-- 待整理 / 清理：分类完整度进度条（图形）+ 待清理计数 -->
-    <section class="panel clean" v-bind="cardProps('clean')">
+    <section class="panel clean" v-show="isOnPage('clean')" :style="{ order: orderOf('clean') }" draggable="true" @dragstart="onDragStart($event, 'clean')" @dragover="onDragOver" @drop.prevent="onDrop($event, 'clean')" @dragend="onDragEnd" v-bind="cardProps('clean')">
       <div class="p-head"><Icon :name="STAT_META.clean.icon" :size="15" /> {{ t(STAT_META.clean.title) }}</div>
       <div class="pbar"><div class="cat-fill" :style="{ width: d.catPct + '%' }"></div></div>
       <div class="cat-legend">
@@ -52,13 +58,13 @@
 
     <!-- 登录统计（Beta.376）：原独立卡片搬入统计网格，与其它 panel 同网格尺寸。
          原「内容构成」panel 已按用户要求删除，本卡占据它的网格位置。 -->
-    <section class="panel login" v-bind="cardProps('login')">
+    <section class="panel login" v-show="isOnPage('login')" :style="{ order: orderOf('login') }" draggable="true" @dragstart="onDragStart($event, 'login')" @dragover="onDragOver" @drop.prevent="onDrop($event, 'login')" @dragend="onDragEnd" v-bind="cardProps('login')">
       <div class="p-head"><Icon :name="STAT_META.login.icon" :size="15" /> {{ t(STAT_META.login.title) }}</div>
       <LoginStats :stats="stats" />
     </section>
 
     <!-- 安全与存储：备份/加密/存储/异常（原 4 张合并，带状态色） -->
-    <section class="panel secu" v-bind="cardProps('security')">
+    <section class="panel secu" v-show="isOnPage('security')" :style="{ order: orderOf('security') }" draggable="true" @dragstart="onDragStart($event, 'security')" @dragover="onDragOver" @drop.prevent="onDrop($event, 'security')" @dragend="onDragEnd" v-bind="cardProps('security')">
       <div class="p-head"><Icon :name="STAT_META.security.icon" :size="15" /> {{ t(STAT_META.security.title) }}</div>
       <div class="mini-grid">
         <div class="mini">
@@ -94,7 +100,7 @@
     </section>
 
     <!-- 局域共享：共享状态 / 分区 / 文档 / 访客 / 浏览量（首页入口概览，6 格正好 2×3） -->
-    <section class="panel lan" v-bind="cardProps('lan')">
+    <section class="panel lan" v-show="isOnPage('lan')" :style="{ order: orderOf('lan') }" draggable="true" @dragstart="onDragStart($event, 'lan')" @dragover="onDragOver" @drop.prevent="onDrop($event, 'lan')" @dragend="onDragEnd" v-bind="cardProps('lan')">
       <div class="p-head"><Icon :name="STAT_META.lan.icon" :size="15" /> {{ t(STAT_META.lan.title) }}</div>
       <div class="mini-grid">
         <div class="mini">
@@ -124,15 +130,57 @@
       </div>
     </section>
 
-    <!-- 详情浮窗：六张卡共用同一份实现，按 dk 分支渲染真实数据 -->
+    <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 新增「账户安全」卡：当前账户/绑定本机/安全问答/操作码/最近登录 -->
+    <section class="panel acct" v-show="isOnPage('accountSec')" :style="{ order: orderOf('accountSec') }" draggable="true" @dragstart="onDragStart($event, 'accountSec')" @dragover="onDragOver" @drop.prevent="onDrop($event, 'accountSec')" @dragend="onDragEnd" v-bind="cardProps('accountSec')">
+      <div class="p-head"><Icon :name="STAT_META.accountSec.icon" :size="15" /> {{ t(STAT_META.accountSec.title) }}</div>
+      <div class="mini-grid">
+        <div class="mini">
+          <b class="acct-name">{{ store.user && store.user.name }}</b
+          ><span>{{ t('home.acctCurrent') }}</span>
+        </div>
+        <div class="mini">
+          <b :class="d.acctBindCls">{{ d.acctBindVal }}</b
+          ><span>{{ t('home.acctMacBind') }}</span>
+        </div>
+        <div class="mini">
+          <b :class="d.acctQaCls">{{ d.acctQaVal }}</b
+          ><span>{{ t('home.acctSecurityQa') }}</span>
+        </div>
+        <div class="mini">
+          <b :class="d.acctOpCls">{{ d.acctOpVal }}</b
+          ><span>{{ t('home.acctOpCode') }}</span>
+        </div>
+        <div class="mini">
+          <b>{{ d.acctLastLogin }}</b
+          ><span>{{ t('home.acctLastLogin') }}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 详情浮窗：七张卡共用同一份实现，按 dk 分支渲染真实数据 -->
     <StatDetail v-if="detailKey" :dk="detailKey" :d="d" :stats="stats" :lan="lan" @close="detailKey = ''" />
+    </div>
+   </div>
+    <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 底部轮播控制：上一页/下一页 + 页码点（当前页高亮 aria-current） -->
+    <div class="dash-nav" v-if="pageCount > 1">
+      <button type="button" class="dash-navbtn" :disabled="page === 0" :aria-label="t('home.carouselPrev')" :title="t('home.carouselPrev')" @click="goPage(page - 1)">
+        <Icon name="chevron-left" :size="14" />
+      </button>
+      <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 页码点（当前页高亮 + aria-current） -->
+      <button v-for="i in pageCount" :key="i" type="button" class="dash-dot" :class="{ on: page === i - 1 }" :aria-current="page === i - 1 ? 'true' : undefined" :aria-label="t('home.carouselPage', { n: i })" @click="goPage(i - 1)"></button>
+      <button type="button" class="dash-navbtn" :disabled="page >= pageCount - 1" :aria-label="t('home.carouselNext')" :title="t('home.carouselNext')" @click="goPage(page + 1)">
+        <Icon name="chevron-right" :size="14" />
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup>
 // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.442 · 卡片标题与图标改为与 StatDetail 共用一份（原先两处各写一遍）
 import { STAT_META } from './statMeta';
-import { computed, ref } from 'vue';
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 新增 watch/onMounted 与 A（账户安全卡取 opcode/hasSecurity；卡片顺序持久化） */
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { A } from '../../api';
 import Icon from '../Icon.vue';
 import MiniBars from './MiniBars.vue';
 import LoginStats from './LoginStats.vue';
@@ -140,8 +188,118 @@ import StatDetail from './StatDetail.vue';
 import { formatBytes, daysAgo, formatDuration, dateOnly } from '../../utils/timefmt';
 import { sumDayMinutes, deltaPct } from '../../utils/usagePct';
 import { t } from '../../i18n';
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · store 取当前账户与 macBound（账户安全卡） */
+import { store } from '../../store';
 
 const props = defineProps({ stats: { type: Object, required: true }, lan: { type: Object, default: () => ({}) } });
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 账户安全卡（opcode/hasSecurity 异步取回；store.user 取 macBound）+ 卡片轮播/拖拽状态 */
+const statsUser = computed(() => store.user || null);
+const acctQa = ref({ has: false });
+const acctOp = ref({ has: false });
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 取 opcodeStatus + hasSecurity 给账户安全卡 */
+async function loadAccountSec() {
+  try {
+    const r = (await A.opcodeStatus()) || {};
+    acctOp.value = { has: !!r.has };
+  } catch (e) {
+    acctOp.value = { has: false };
+  }
+  try {
+    const uid = store.user && store.user.id;
+    const r = (await A.hasSecurity({ userId: uid })) || false;
+    acctQa.value = { has: !!r };
+  } catch (e) {
+    acctQa.value = { has: false };
+  }
+}
+
+/** 首页状态卡：3 列 × 2 排 = 6 张可视，超出进第 2 页（只多一列/一卡）。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 首页状态卡默认 7 张（含新账户安全卡） */
+const CARD_KEYS = ['docs', 'usage', 'clean', 'login', 'security', 'lan', 'accountSec'];
+const cardOrder = ref([...CARD_KEYS]);
+const page = ref(0);
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 「最多两排」：宽屏 3 列×2=6/页，中屏 2 列×2=4/页，小屏 1 列×2=2/页；列数与 CSS 断点同源 */
+const perPage = ref(6);
+function computePerPage() {
+  if (typeof window === 'undefined') {
+    perPage.value = 6;
+    return;
+  }
+  const w = window.innerWidth;
+  perPage.value = w <= 520 ? 2 : w <= 820 ? 4 : 6;
+}
+computePerPage();
+const pageCount = computed(() => Math.max(1, Math.ceil(cardOrder.value.length / perPage.value)));
+
+/** 顺序持久化（存业务库 settings，白名单键 home.cardOrder）：file:// 下 localStorage 不可靠，沿用 nav.layout 的 settings 存法 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 顺序持久化到 settings.home.cardOrder */
+async function saveCardOrder() {
+  try {
+    await A.setSetting({ k: 'home.cardOrder', v: cardOrder.value });
+  } catch (e) {
+    /* 静默：顺序偏好写失败不阻断首页 */
+  }
+}
+async function loadCardOrder() {
+  try {
+    const all = (await A.settingsAll()) || {};
+    const saved = all['home.cardOrder'];
+    if (Array.isArray(saved)) {
+      const known = saved.filter(k => CARD_KEYS.includes(k));
+      const missing = CARD_KEYS.filter(k => !known.includes(k));
+      cardOrder.value = [...known, ...missing];
+    }
+  } catch (e) {
+    cardOrder.value = [...CARD_KEYS];
+  }
+}
+
+function orderOf(key) {
+  const i = cardOrder.value.indexOf(key);
+  return i < 0 ? CARD_KEYS.length : i;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 判断卡片是否落在当前页 */
+function isOnPage(key) {
+  const i = orderOf(key);
+  return i >= page.value * perPage.value && i < page.value * perPage.value + perPage.value;
+}
+function goPage(p) {
+  if (p < 0 || p >= pageCount.value) return;
+  page.value = p;
+}
+
+/* ---- 拖拽排序（HTML5 DnD）：拖起 / 越过 / 放下；见 CustomNavModal 同一先例 ---- */
+const dragKey = ref('');
+function onDragStart(e, key) {
+  dragKey.value = key;
+  try {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', key);
+  } catch (err) {
+    /* 某些环境 setData 不可用，忽略 */
+  }
+}
+function onDragOver(e) {
+  if (dragKey.value) e.preventDefault();
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 放下：重排 cardOrder 并持久化 */
+function onDrop(e, targetKey) {
+  const from = dragKey.value;
+  dragKey.value = '';
+  if (!from || from === targetKey) return;
+  const arr = [...cardOrder.value];
+  const fi = arr.indexOf(from);
+  const ti = arr.indexOf(targetKey);
+  if (fi < 0 || ti < 0) return;
+  arr.splice(fi, 1);
+  arr.splice(ti, 0, from);
+  cardOrder.value = arr;
+  saveCardOrder();
+}
+function onDragEnd() {
+  dragKey.value = '';
+}
 
 /* ★ Beta.376：卡片详情浮窗
    整卡可点开，展示该卡的真实明细（后端字段直出，不虚构填充）。
@@ -285,7 +443,22 @@ const d = computed(() => {
   // ★ Beta.376：内容构成 panel 已按用户要求删除，compose 数组不再计算（避免留死数据）
   // 登录统计已抽为 independent 组件 LoginStats.vue，此处不再计算
 
+  // 账户安全卡（Beta.554）：数据来自 store.user / stats / 组件内异步取回的 opcodeStatus & hasSecurity
+  const acctBindVal = (statsUser && statsUser.macBound === false) ? t('home.disabled') : t('home.enabled');
+  const acctBindCls = (statsUser && statsUser.macBound === false) ? 'warn' : 'ok';
+  const acctQaVal = acctQa.has ? t('home.enabled') : t('home.disabled');
+  const acctQaCls = acctQa.has ? 'ok' : 'warn';
+  const acctOpVal = acctOp.has ? t('home.enabled') : t('home.disabled');
+  const acctOpCls = acctOp.has ? 'ok' : 'warn';
+  const acctLastLogin = s.loginLastAt ? dateOnly(s.loginLastAt) : '—';
   return {
+    acctBindVal,
+    acctBindCls,
+    acctQaVal,
+    acctQaCls,
+    acctOpVal,
+    acctOpCls,
+    acctLastLogin,
     posts,
     new7,
     todayNew,
@@ -324,13 +497,105 @@ const d = computed(() => {
     lanView7
   };
 });
+
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 挂载时取账户安全数据 + 读回卡片顺序；顺序变化时若当前页越界则回首页 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 断点变化重算每页张数（与 CSS @media 同断点） */
+function onResize() {
+  computePerPage();
+  if (page.value >= pageCount.value) page.value = pageCount.value - 1;
+}
+onMounted(() => {
+  loadAccountSec();
+  loadCardOrder();
+  window.addEventListener('resize', onResize);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onResize);
+});
+watch(cardOrder, () => {
+  if (page.value >= pageCount.value) page.value = pageCount.value - 1;
+});
+watch(() => [props.stats && props.stats.loginLastAt], () => {});
 </script>
 
 <style scoped>
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 首页状态卡最多两排 + 轮播 + 拖拽排序：
+   .dash-viewport 裁切视窗；.dash 固定 3 列（宽屏）/2 列（中屏）/1 列（小屏），每页 = 列数×2 排；
+   不在当前页的卡 v-show 隐藏，order 由 cardOrder 决定（拖拽改序）。 */
+.dash-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 轮播视窗裁切 */
+.dash-viewport {
+  overflow: hidden;
+}
 .dash {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+@media (max-width: 820px) {
+  .dash {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .dash {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* 轮播控制条：上一页 / 页码点 / 下一页 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 轮播控制条 */
+.dash-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+.dash-navbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min, 44px);
+  height: 28px;
+  min-width: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
+}
+.dash-navbtn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--btn-ghost-hover);
+  color: var(--text);
+}
+.dash-navbtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 页码点 */
+.dash-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    transform 0.12s;
+}
+.dash-dot.on {
+  background: var(--accent);
+  transform: scale(1.25);
 }
 .panel {
   background: var(--surface);
@@ -355,9 +620,10 @@ const d = computed(() => {
     box-shadow 0.15s,
     transform 0.15s;
 }
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 全站 hover 阴影统一走 --hover-shadow（浅色浅阴影 / 深色高对比 / wire none） */
 .panel:hover {
   border-color: var(--border-strong);
-  box-shadow: var(--shadow);
+  box-shadow: var(--hover-shadow);
   transform: translateY(-1px);
 }
 .panel:focus-visible {

@@ -99,7 +99,6 @@ export default {
     '(sjálflýsandi JSON): við innflutning eru vöntuð svæði/flokkun/reitir sjálfkrafa útbúnir og útflutningur inniheldur heildarmynd allra viðskiptagagna (með HTML-meginmáli og myndatilvísunum).',
   packImport: 'Flytja inn skjalapakka…',
   packExport: 'Flytja út skjalapakka…',
-  packExportMd: 'Flytja út Markdown…',
   packExportPdf: 'Flytja út PDF…',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   packExportTxt: 'Flytja út TXT…',

@@ -26,7 +26,6 @@ module.exports = {
   packImportFilter: 'ドキュメントパック',
   backupPickDir:
     '外部バックアップディレクトリを選択（USB ドライブ / LAN 共有 / OneDrive などのクラウド同期ディレクトリを指定可）',
-  exportMdTitle: 'Markdown を書き出す',
   exportPdfTitle: 'PDF を書き出す',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxtTitle: 'プレーンテキストをエクスポート',

@@ -99,7 +99,6 @@ export default {
     ' (self-describing JSON): imports auto-create missing regions/categories/fields; exports contain a full business data snapshot (including body HTML and image references).',
   packImport: 'Import document pack…',
   packExport: 'Export document pack…',
-  packExportMd: 'Export Markdown…',
   packExportPdf: 'Export PDF…',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   packExportTxt: 'Export TXT…',
@@ -288,7 +287,7 @@ export default {
   macBindOff: 'Off',
   macBindEnable: 'Enable binding',
   macBindDisable: 'Disable binding',
-  macBindDesc: 'When on, this account can only sign in on this device (sign-in from another machine is blocked until the device is rebound). When off, you can sign in on any computer with your password; operation-code checks for delete/wipe are unaffected.',
+  macBindDesc: 'When on, you can sign in only on this machine; signing in from another computer is blocked until you re-bind that device with your password. When off, device checks are skipped and you can sign in on any computer with your password. Either way, operation-code checks for delete/wipe actions always apply.',
   macBindVerifyTitle: 'Verify current password',
   macBindVerifyDesc: 'Switching "Bind sign-in to this device" requires your current sign-in password.',
   macBindEnabledToast: 'Sign-in is now bound to this device',

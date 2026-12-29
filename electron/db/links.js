@@ -192,6 +192,21 @@ function removeFor(postId) {
   run('DELETE FROM post_links WHERE source_id=? OR target_id=?', [pid, pid]);
 }
 
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 全局知识图谱数据：节点（未删除文档）+ 边（已解析的 [[ ]] 链接），供常显图谱面板与全局图谱渲染（含出链/回链计数） */
+function graph() {
+  const nodes = all(
+    "SELECT id, title, status, updated_at FROM posts WHERE deleted_at IS NULL AND status<>'template' ORDER BY updated_at DESC"
+  ).map(r => ({ id: Number(r.id), title: r.title, status: r.status }));
+  const edges = all(
+    `SELECT DISTINCT l.source_id AS source, l.target_id AS target
+     FROM post_links l
+     JOIN posts s ON s.id=l.source_id AND s.deleted_at IS NULL AND s.status<>'template'
+     JOIN posts t ON t.id=l.target_id AND t.deleted_at IS NULL AND t.status<>'template'
+     WHERE l.target_id IS NOT NULL`
+  ).map(r => ({ source: Number(r.source), target: Number(r.target) }));
+  return { nodes, edges };
+}
+
 module.exports = {
   splitRaw,
   extractRawLinks,
@@ -201,5 +216,7 @@ module.exports = {
   linksOf,
   backlinks,
   renameTitleLinks,
-  removeFor
+  removeFor,
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 导出 graph 供 posts 汇总与 post:graph 通道 */
+  graph
 };

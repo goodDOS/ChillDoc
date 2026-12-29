@@ -99,7 +99,6 @@ export default {
     '（自己記述JSON）を使用します: インポート時に不足している分区/分類/フィールドを自動補完し、エクスポートには完全な業務データスナップショット（本文HTMLと画像参照を含む）が含まれます。',
   packImport: 'ドキュメントパッケージをインポート…',
   packExport: 'ドキュメントパッケージをエクスポート…',
-  packExportMd: 'Markdownをエクスポート…',
   packExportPdf: 'PDFをエクスポート…',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   packExportTxt: 'TXTをエクスポート…',

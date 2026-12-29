@@ -25,7 +25,6 @@ module.exports = {
   packImportTitle: 'اختر حزمة المستندات المطلوب استيرادها',
   packImportFilter: 'حزمة المستندات',
   backupPickDir: 'اختر مجلد النسخ الاحتياطي الخارجي (قرص USB / مشاركة شبكة محلية / OneDrive أو أي مجلد مزامنة سحابية)',
-  exportMdTitle: 'تصدير Markdown',
   exportPdfTitle: 'تصدير PDF',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxtTitle: 'تصدير نص عادي',

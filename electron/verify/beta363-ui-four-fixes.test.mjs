@@ -214,9 +214,10 @@ section('2. SearchFilters / SearchPage：紧凑版落地且主窗零影响');
     /<ShareMenu[^>]*size="sm"/.test(spTplNoComment),
     '★ 导出组改用三处共用的 ShareMenu 下拉（size="sm"，窄窗更省横向空间）'
   );
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 md 导出已删除，Markdown 导出改由 @export-stdmd（标准 Markdown）承担；三项导出证明换依据 */
   ok(
-    /@export-pack=/.test(spTplNoComment) && /@export-md=/.test(spTplNoComment) && /@export-pdf=/.test(spTplNoComment),
-    '★ 文档包 / Markdown / PDF 三项导出功能全部保留（beta358 功能不删的契约不破）'
+    /@export-pack=/.test(spTplNoComment) && /@export-stdmd=/.test(spTplNoComment) && /@export-pdf=/.test(spTplNoComment),
+    '★ 文档包 / 标准 Markdown / PDF 三项导出功能全部保留（beta358 功能不删的契约不破）'
   );
 
   const pp = read('src/pages/PostsPage.vue');

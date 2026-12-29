@@ -15,5 +15,7 @@ export const STAT_META = {
   clean: { title: 'home.pendingClean', icon: 'folder-open' },
   security: { title: 'home.securityStorage', icon: 'lock' },
   lan: { title: 'home.lanPanel', icon: 'lan-share' },
-  login: { title: 'home.loginStats', icon: 'user' }
+  login: { title: 'home.loginStats', icon: 'user' },
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 新增「账户安全」卡身份（shield 图标：盾牌内勾=已验证/安全；与 security 的 lock 区分） */
+  accountSec: { title: 'home.accountSec', icon: 'shield' }
 };

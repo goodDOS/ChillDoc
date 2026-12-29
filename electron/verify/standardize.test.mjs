@@ -2423,15 +2423,17 @@ ok(!!ICON_DATA.copy, 'Icon 提供 copy 图标（icon-antd.js 数据）');
   /* —— Beta.242 需求：单篇文档导出 PDF / Markdown 分享 —— */
   const expJs = read(path.join(ROOT, 'electron/ipc/exports.js'));
   const expCode = stripComments(expJs);
-  ok(/handle\('post:exportMd'/.test(expJs), '★ 单篇 Markdown 导出通道存在');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 post:exportMd 已删除，单篇 Markdown 导出改由 post:exportStandardMd（标准 Markdown zip）承担 */
+  ok(/handle\('post:exportStandardMd'/.test(expJs), '★ 单篇标准 Markdown 导出通道存在');
   ok(/handle\('post:exportPdf'/.test(expJs), '★ 单篇 PDF 导出通道存在');
   // 必须复用既有服务层，而不是另写一套 html→md / 打印逻辑
-  ok(/exportText\.buildMd\(\[post\]/.test(expCode), '★ 复用 exportText.buildMd（不另造 HTML→Markdown）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 单篇旧 md 导出删除；单篇标准 Markdown 复用 exportText.buildStandardMd（经 stdMdZip 单一来源），不另造 HTML→Markdown */
+  ok(/exportText\.buildStandardMd\(/.test(expCode), '★ 复用 exportText.buildStandardMd（不另造 HTML→Markdown）');
   ok(/exportText\.buildPdfHtml\(\[post\]/.test(expCode), '★ 复用 exportText.buildPdfHtml（不另造 PDF 版式）');
   ok(/db\.getPost\(/.test(expCode), '★ 数据源是 db.getPost(id)，其返回形状正好是 buildMd/buildPdfHtml 需要的');
   // 批量与单篇必须是两条通道：把 id 塞进 buildWhere 会让「筛选条件」语义变混
   ok(
-    !/postsWithFields/.test(expCode.split('post:exportMd')[1] || ''),
+    !/postsWithFields/.test(expCode.split('post:exportStandardMd')[1] || ''),
     '★ 单篇导出不走 postsWithFields（那是批量筛选通道，不支持按 id 过滤）'
   );
   // PDF 的临时文件必须仍叫 index.html：CSP 白名单只认这个名字，否则内联图片全裂。
@@ -2467,13 +2469,13 @@ ok(!!ICON_DATA.copy, 'Icon 提供 copy 图标（icon-antd.js 数据）');
   ok(/slice\(0, ?\d+\)/.test(fname), '★ 文件名长度截断（标题上限 200 字，直接当文件名会把路径撑爆）');
   // 审计要记到文档 id 上（单篇可追溯）
   ok(
-    /safeAudit\(currentUser\(\), '单篇 Markdown 导出', 'md', String\(post\.id\)/.test(expCode),
+    /safeAudit\(currentUser\(\), '单篇标准 Markdown 导出', 'md', String\(post\.id\)/.test(expCode),
     '★ 单篇导出审计记到具体文档 id（分享类操作要可追溯到是哪一份）'
   );
   // preload 映射
   const preJs = read(path.join(ROOT, 'electron/preload.js'));
   ok(
-    /postMdExport: p => call\('post:exportMd', p\)/.test(preJs) &&
+    /postMdExportStandard: p => call\('post:exportStandardMd', p\)/.test(preJs) &&
       /postPdfExport: p => call\('post:exportPdf', p\)/.test(preJs),
     '★ preload 已桥接两个新通道（漏了前端就调不到）'
   );
@@ -2481,7 +2483,7 @@ ok(!!ICON_DATA.copy, 'Icon 提供 copy 图标（icon-antd.js 数据）');
   const ueJs = read(path.join(ROOT, 'src/composables/useExports.js'));
   ok(/export function usePostExports/.test(ueJs), '（依据）有 usePostExports');
   ok(
-    /A\.postMdExport\(\{ id: postId\.value \}\)/.test(ueJs) && /A\.postPdfExport\(\{ id: postId\.value \}\)/.test(ueJs),
+    /A\.postMdExportStandard\(\{ id: postId\.value \}\)/.test(ueJs) && /A\.postPdfExport\(\{ id: postId\.value \}\)/.test(ueJs),
     '★ usePostExports 按文档 id 调用两条新通道'
   );
 
@@ -2490,18 +2492,20 @@ ok(!!ICON_DATA.copy, 'Icon 提供 copy 图标（icon-antd.js 数据）');
   const smCode = stripComments(smSrc);
   // 顺序即数据源：Markdown 必须排在 PDF 前面（与设置页 DataSection.vue:66-67 同序）
   // ★ Beta.270：菜单项标签搬进 post 字典（exportMd/exportPdf），顺序断言改认键引用
-  const iMd = smCode.indexOf("t('post.exportMd')");
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 t('post.exportMd') 已删，改认 exportStdMd */
+  const iMd = smCode.indexOf("t('post.exportStdMd')");
   const iPdf = smCode.indexOf("t('post.exportPdf')");
   ok(
     iMd >= 0 && iPdf >= 0 && iMd < iPdf,
-    '★ 分享菜单里「导出 Markdown」排在「导出 PDF」之前（与设置页同序；标签经 t() 引用 post 字典）'
+    '★ 分享菜单里「导出标准 Markdown」排在「导出 PDF」之前（与设置页同序；标签经 t() 引用 post 字典）'
   );
   // 文案：用户明确要求去掉省略号
   ok(!/导出 Markdown…|导出 PDF…/.test(smCode), '★ 分享菜单文案不带省略号（用户定稿：导出 Markdown / 导出 PDF）');
   const postDict242 = read(path.join(ROOT, 'src/i18n/parts/post.zh-CN.js'));
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 exportMd 键已删除，改锁 exportStdMd + exportPdf 两个导出标签无省略号 */
   ok(
-    /exportMd: '导出 Markdown'/.test(postDict242) && /exportPdf: '导出 PDF'/.test(postDict242),
-    '（依据）post 字典两个导出标签定稿无省略号（措辞锁在字典，防页面侧漂移）'
+    /exportStdMd: '导出标准 Markdown'/.test(postDict242) && /exportPdf: '导出 PDF'/.test(postDict242),
+    '（依据）post 字典标准 Markdown / PDF 导出标签定稿无省略号（措辞锁在字典，防页面侧漂移）'
   );
   // 位置：在「历史版本」之前
   const pvShare = (pv241.match(/<ShareMenu[\s\S]{0,200}?\/>/) || [''])[0];
@@ -2835,9 +2839,10 @@ ok(!!ICON_DATA.copy, 'Icon 提供 copy 图标（icon-antd.js 数据）');
     /acc\[code\]\s*=/.test(expCode),
     '★ fields 收敛成以 code 为键的对象（buildMd 读 p.fields[code]，传数组会静默丢掉全部字段）'
   );
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 共享导出 md 分支删除，标准 Markdown 复用 stdMdZip（内部走 buildStandardMd） */
   ok(
-    /exportText\.buildMd\(\[post\]/.test(expCode) || /exportText\.buildMd\(\[post\], defs/.test(expCode),
-    '★ 共享导出复用 buildMd'
+    /stdmd:\s*\(\) => stdMdZip\(\[post\], defs\)/.test(expCode),
+    '★ 共享导出标准 Markdown 复用 stdMdZip'
   );
   ok(/exportText\.buildPdfHtml\(\[post\]/.test(expCode), '★ 共享导出复用 buildPdfHtml');
   // PDF 打印逻辑收敛成一处（原本要写第三遍，很容易漏掉 CSP 那段注释里的坑）
@@ -2880,15 +2885,16 @@ ok(!!ICON_DATA.copy, 'Icon 提供 copy 图标（icon-antd.js 数据）');
     '★ 禁止把 post.value 原样交给 shareExportDoc（Proxy 不可克隆）'
   );
   // 不得误用本机导出通道
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 postMdExport 已删，防误用改锁 postMdExportStandard；共享导出事件改为 stdmd */
   ok(
-    !/A\.postMdExport|A\.postPdfExport/.test(lsSrc),
-    '★ 共享导出不走 post:exportMd/Pdf（那些通道按 id 查本机库，共享文档必然「文档不存在」）'
+    !/A\.postMdExportStandard|A\.postPdfExport/.test(lsSrc),
+    '★ 共享导出不走 post:exportStandardMd/Pdf（那些通道按 id 查本机库，共享文档必然「文档不存在」）'
   );
   // 两个导出入口：Beta.246 起收进与本机详情页共用的 ShareMenu 下拉。
   // 断言「共用同一个组件」而不是「页面上有两个按钮」——
   // 组件里 ACTIONS 数组才是顺序的单一数据源。
   ok(
-    /<ShareMenu[^>]*@export-md="exportShared\('md'\)"/.test(lsSrc) &&
+    /<ShareMenu[^>]*@export-stdmd="exportShared\('stdmd'\)"/.test(lsSrc) &&
       /<ShareMenu[^>]*@export-pdf="exportShared\('pdf'\)"/.test(lsSrc),
     '★ 共享详情页的导出收进 ShareMenu 下拉（与本机详情页同一个组件）'
   );

@@ -136,9 +136,10 @@ ok(duskBlk !== null, "★ 存在 [data-theme='dusk'] 主题块");
 /* Beta.369：light 块 = 28 个结构/配色基础变量 + 4 个 :root 高亮派生变量（共 32）。
  * 此前这条写死 30，是「--mark-bg/--mark-text 写在块内」时代的计数；
  * 现在高亮扩为 4 枚派生变量，故按「28 + 4」表达，含义更清楚且不会掩盖结构变化。 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 新增全站 hover 阴影令牌 --hover-shadow：light 基准变量 32→33（28 基础 + 1 hover-shadow + 4 高亮反相派生） */
 ok(
-  baseKeys.length === 32,
-  `★ light 基准 32 个基础变量（28 基础 + 4 高亮反相派生；实得 ${baseKeys.length}）`
+  baseKeys.length === 33,
+  `★ light 基准 33 个基础变量（28 基础 + 1 hover-shadow + 4 高亮反相派生；实得 ${baseKeys.length}）`
 );
 {
   const undef = DERIVED_KEYS.filter(k => !(k in rootVars));

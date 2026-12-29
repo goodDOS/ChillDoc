@@ -72,6 +72,8 @@ const ICONS = {
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 工具栏溢出折叠（ellipsis 三点=更多）与源码视图（code 尖括号=HTML 源码；与 code-block 的方框形区分，一形一义） */
   ellipsis: ['lucide', 'ellipsis'],
   code: ['lucide', 'code'],
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 知识图谱入口（Graph View）：AntD DeploymentUnitOutlined（三节点拓扑，一形一义，不抢 lan-share 的 network） */
+  graph: ['antd', 'DeploymentUnitOutlined'],
 
 
   /* ── 全局导航与常用动作 ── */

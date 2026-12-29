@@ -172,6 +172,8 @@ const api = {
   post: p => call('post:get', p),
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 暴露 postBacklinks（PostView 反链区数据源） */
   postBacklinks: p => call('post:backlinks', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 暴露 postGraph（全局知识图谱数据源） */
+  postGraph: () => call('post:graph'),
   postSave: p => call('post:save', p),
   postCheckDup: p => call('post:checkDup', p),
   postMerge: p => call('post:merge', p),
@@ -201,13 +203,12 @@ const api = {
   packExport: p => call('pack:export', p),
   /* Beta.370 单篇文档包导出：入参 { id } 或 { post, pass }，与批量通道分开走 */
   packExportPost: p => call('pack:exportPost', p),
-  mdExport: p => call('md:export', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 mdExport 通道随旧 md 导出一并删除 */
   pdfExport: p => call('pdf:export', p),
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · txt 纯文本导出通道（批量/单篇） */
   txtExport: p => call('txt:export', p),
   postTxtExport: p => call('post:exportTxt', p),
-  /* 单篇文档导出（分享用）：入参 { id }，与上面的批量导出分开走 */
-  postMdExport: p => call('post:exportMd', p),
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 postMdExport 通道随旧 md 导出一并删除 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 标准 Markdown 导出通道（批量/单篇，输出 zip：md + assets/ 图片） */
   mdExportStandard: p => call('md:exportStandard', p),
   postMdExportStandard: p => call('post:exportStandardMd', p),

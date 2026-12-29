@@ -48,9 +48,10 @@ section('1. 菜单三项：文档包仍是文件夹，MD / PDF 各用格式形')
 const actionsBlock = (/const ACTIONS = computed\(\(\) => \[([\s\S]*?)\]\);/.exec(shareMenu) || ['', ''])[1];
 ok(actionsBlock !== '', '取到 ACTIONS 定义（取不到时下面会假绿）');
 ok(/key: 'pack',[^}]*icon: 'folder'/.test(actionsBlock), '★ 文档包仍是 folder（包是容器，不是文档格式）');
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 key:'md' 项已删除；标准 Markdown 项（stdmd）走 DOC_FORMAT_ICON.stdmd，Markdown 导出格式图形唯一来源不变 */
 ok(
-  /key: 'md',[^}]*icon: DOC_FORMAT_ICON\.md/.test(actionsBlock),
-  '★★ Markdown 项图形取自 DOC_FORMAT_ICON.md（不再自己写 file-text）'
+  /key: 'stdmd',[^}]*icon: DOC_FORMAT_ICON\.stdmd/.test(actionsBlock),
+  '★★ 标准 Markdown 项图形取自 DOC_FORMAT_ICON.stdmd（不再自己写白纸）'
 );
 ok(
   /key: 'pdf',[^}]*icon: DOC_FORMAT_ICON\.pdf/.test(actionsBlock),
@@ -80,7 +81,8 @@ ok(
   /import \{ DOC_FORMAT_ICON \} from '\.\.\/\.\.\/utils\/docFormatIcons'/.test(dataSection),
   '★ 设置页 DataSection 从同一来源 import（举一反三：导出按钮两处同形）'
 );
-ok(/<Icon :name="DOC_FORMAT_ICON\.md"/.test(dataSection), '★ 设置页 Markdown 按钮用来源里的图形');
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 设置页旧 Markdown 按钮（DOC_FORMAT_ICON.md）已删除，仅保留标准 Markdown 按钮（DOC_FORMAT_ICON.stdmd） */
+ok(/<Icon :name="DOC_FORMAT_ICON\.stdmd"/.test(dataSection), '★ 设置页标准 Markdown 按钮用来源里的图形');
 ok(/<Icon :name="DOC_FORMAT_ICON\.pdf"/.test(dataSection), '★ 设置页 PDF 按钮用来源里的图形');
 
 /* 反向守卫：两个调用点都不得残留字面量（残留 = 又出现第二份） */

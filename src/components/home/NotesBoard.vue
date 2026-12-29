@@ -11,34 +11,17 @@
       <!-- 点卡片空白处 → 放大浮窗阅读（Beta.362，用户原话「可以点开浮窗阅读信息（放大版便签）」）。
            卡内的 textarea / 闹钟 / 色点 / 删除都 @click.stop，不会误触发。
            Enter / Space 同样可开（键盘用户），因为整张卡是可聚焦的 role="button"。 -->
-      <div
-        class="note-card"
-        v-for="n in notes"
-        :key="n.id"
-        :style="{ background: n.color }"
-        tabindex="0"
-        role="button"
-        :aria-label="t('home.noteExpand')"
-        @click="openReader(n)"
-        @keydown.enter.prevent="openReader(n)"
-        @keydown.space.prevent="openReader(n)"
-      >
+      <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 便签卡挂 data-ctx-note-id：全局右键监听据此走自绘便签菜单（剪切/复制/粘贴/全选/删除便签），不再弹系统原生菜单 -->
+      <div class="note-card" v-for="n in notes" :key="n.id" :data-ctx-note-id="n.id" :style="{ background: n.color }" tabindex="0" role="button" :aria-label="t('home.noteExpand')" @click="openReader(n)" @keydown.enter.prevent="openReader(n)" @keydown.space.prevent="openReader(n)">
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.456 · 表单字段补可访问名称：可见 label 用 aria-labelledby 关联，避免第二份文案 -->
-        <textarea
-          v-model="n.content"
-          maxlength="2000"
-          :placeholder="t('home.notePlaceholder')"
-          :disabled="!store.writable"
-          @blur="saveNote(n)"
-          @click.stop
-          @keydown.stop
-          spellcheck="false"
-         :aria-label="t('home.notePlaceholder')"></textarea>
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 便签 textarea 挂 data-ctx-note-id 让全局监听接管右键（否则原生 textarea 落入 useContextMenu 的「原生输入框保留系统菜单」分支） -->
+        <textarea v-model="n.content" maxlength="2000" :data-ctx-note-id="n.id" :placeholder="t('home.notePlaceholder')" :disabled="!store.writable" @blur="saveNote(n)" @click.stop @keydown.stop spellcheck="false" :aria-label="t('home.notePlaceholder')"></textarea>
         <div class="note-foot" @click.stop>
           <!-- ★ Beta.408 需求②：便签不再显示「日程时间」文字（原提醒时间 note-remind-at 已删），
                也不再有独立放大按钮（原 note-expand 已删，改回点卡片空白处放大）。
                底栏只留：左组 = 闹钟按钮（三态图标，见下），右组 = 色点 · 删除。
                整卡 role=button + @click 打开放大浮窗，点卡片留白即可放大。 -->
+          <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 用户「便签要显示创建日期」：底栏左组闹钟后补创建日期（dateOnly） -->
           <div class="note-lead">
             <button
               type="button"
@@ -55,18 +38,29 @@
               <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.443 · 注入 --paper=n.color：paper 模式实心盘反白感叹号取便签底色，不用主题 --surface -->
               <PhaseIcon :phase="remindPhase(n) || 'none'" :size="14" paper :style="{ '--paper': n.color }" />
             </button>
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 便签创建日期（dateOnly） -->
+            <span class="note-date" :title="t('home.noteCreated', { date: dateOnly(n.created_at) })">{{ dateOnly(n.created_at) }}</span>
           </div>
           <div class="note-actions">
-            <div class="dots">
-              <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.456 · 非原生可点元素补 AI 可读语义（role/tabindex/键盘/名称） -->
-              <span
-                v-for="c in NOTE_COLORS"
-                :key="c"
-                class="d"
-                :class="{ disabled: !store.writable }"
-                :style="{ background: c, outline: n.color === c ? '1.5px solid var(--text)' : 'none' }"
-                @click.stop="store.writable && recolor(n, c)"
-               v-agent-click :aria-label="c"></span>
+            <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 用户「色选按钮浓缩为一个展开面板」：6 个常显色点收进一个色板按钮，点击展开小面板选色（面板沿用 .ctx-menu 皮肤） -->
+            <div class="color-wrap">
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 色板按钮（点击展开/收起色板面板） -->
+              <button type="button" class="note-color-btn" :disabled="!store.writable" :aria-label="t('home.noteColorPick')" :title="t('home.noteColorPick')" :aria-expanded="colorOpenId === n.id" @click.stop="toggleColor(n)">
+                <span class="note-color-swatch" :style="{ background: n.color }"></span>
+              </button>
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 色板展开面板（6 色） -->
+              <div v-if="colorOpenId === n.id" class="color-pop" role="listbox" :aria-label="t('home.noteColorPick')" @click.stop>
+                <button
+                  v-for="c in NOTE_COLORS"
+                  :key="c"
+                  type="button"
+                  class="d"
+                  :class="{ on: n.color === c }"
+                  :style="{ background: c }"
+                  :aria-label="c"
+                  @click.stop="pickColor(n, c)"
+                ></button>
+              </div>
             </div>
             <button
               class="note-del"
@@ -112,7 +106,10 @@ import { store, bus, OPEN_NOTE_SOURCE } from '../../store';
 import { run } from '../../feedback';
 import { A } from '../../api';
 import { requireOpCode } from '../../composables/useGuard';
-import { localMinuteTz, localTime } from '../../utils/timefmt';
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 注册便签自绘右键菜单动作 */
+import { registerNoteCtx } from '../../composables/useContextMenu';
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · dateOnly 用于便签创建日期 */
+import { localMinuteTz, localTime, dateOnly } from '../../utils/timefmt';
 // 改动追溯：Tencent Hunyuan Hy（型号 glm-5.4）· Beta.414 · 不再引入 PHASE_ICON（图标键映射只在 PhaseIcon 内使用）
 import { phaseOf } from '../../utils/schedule';
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.439 · 删除 Icon 导入：未设置态改走 PhaseIcon 后，本文件已无 <Icon> 用点 */
@@ -124,6 +121,22 @@ import { t } from '../../i18n';
 
 const notes = ref([]);
 const NOTE_COLORS = ['#ffe58f', '#d3f9d8', '#d0ebff', '#ffe3e3', '#e5dbff', '#f0f0f0'];
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 当前展开色板的便签 id（null=未展开）；点色后换色并收起 */
+const colorOpenId = ref(null);
+function toggleColor(n) {
+  if (!store.writable) return;
+  colorOpenId.value = colorOpenId.value === n.id ? null : n.id;
+}
+function pickColor(n, c) {
+  colorOpenId.value = null;
+  if (store.writable) recolor(n, c);
+}
+/** 点空白关闭色板 */
+function closeColorPop(e) {
+  if (colorOpenId.value == null) return;
+  if (e.target && e.target.closest && e.target.closest('.color-wrap')) return;
+  colorOpenId.value = null;
+}
 
 /** 正在阅读的便签（null = 浮窗关闭）。存对象而不是 id：便签可被删除，
  *  存 id 还要处理「已删但浮窗还开着」的空档，存对象直接跟着 notes 一起失效即可。 */
@@ -217,7 +230,46 @@ async function delNote(n) {
   });
 }
 
-onMounted(load);
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 注册便签自绘右键动作（cut/paste/selectAll/del）到全局右键菜单；卸载时注销 */
+let unregisterNoteCtx = null;
+function onNoteCtxRegister() {
+  unregisterNoteCtx = registerNoteCtx({
+    cut(id, sel) {
+      const idNum = Number(id);
+      const n = notes.value.find(x => Number(x.id) === idNum);
+      if (!n || !sel) return;
+      n.content = String(n.content || '').replace(sel, '');
+      saveNote(n);
+      A.copyText({ text: sel }).catch(() => {});
+    },
+    paste(id, text) {
+      const idNum = Number(id);
+      const n = notes.value.find(x => Number(x.id) === idNum);
+      if (!n || !text) return;
+      n.content = String(n.content || '') + text;
+      saveNote(n);
+    },
+    selectAll(id) {
+      const idNum = Number(id);
+      const card = document.querySelector(`[data-ctx-note-id="${idNum}"]`);
+      const ta = card && card.querySelector('textarea');
+      if (ta) {
+        ta.focus();
+        ta.select();
+      }
+    },
+    del(id) {
+      const idNum = Number(id);
+      const n = notes.value.find(x => Number(x.id) === idNum);
+      if (n) delNote(n);
+    }
+  });
+}
+onMounted(() => {
+  onNoteCtxRegister();
+  load();
+  document.addEventListener('pointerdown', closeColorPop, true);
+});
 // 订阅全局刷新（标题栏刷新按钮）：其它视图改数据后回到首页需同步
 bus.on('refresh', load);
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.415 · 日程卡「打开来源」→ 便签放大浮窗：按 id 定位便签后 openReader。
@@ -229,6 +281,9 @@ function openNoteSource(noteId) {
 // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.415 · 注册「打开来源」监听（事件名常量，与 Home 同源）
 bus.on(OPEN_NOTE_SOURCE, openNoteSource);
 onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', closeColorPop, true);
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 卸载注销便签右键动作 */
+  if (unregisterNoteCtx) { unregisterNoteCtx(); unregisterNoteCtx = null; }
   bus.off('refresh', load);
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.415 · 卸载时注销监听，不残留
   bus.off(OPEN_NOTE_SOURCE, openNoteSource);
@@ -277,8 +332,9 @@ onBeforeUnmount(() => {
     box-shadow 0.16s ease,
     border-color 0.16s ease;
 }
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 便签 hover 阴影改走 --hover-shadow（cs16 等深色主题此前浅阴影不可见） */
 .note-card:hover {
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--hover-shadow);
 }
 .note-card:focus-visible {
   outline: 2px solid rgba(0, 0, 0, 0.5);
@@ -372,12 +428,59 @@ onBeforeUnmount(() => {
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash-free）· Beta.444 · 便签闹钟与圆点同行：去掉 flex-wrap，右组不换行 */
   margin-left: auto;
 }
-.dots {
-  display: flex;
-  gap: 5px;
-  /* 色点组是「一个控件」，它换行时保持各自的 5px 间距，不与上面的 gap 混算 */
-  flex-wrap: wrap;
-  row-gap: 4px;
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 色点收进色板按钮 + 弹出面板（原 .dots 六色点常显已改为点按钮展开） */
+.color-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.note-color-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+}
+.note-color-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 色板面板皮肤 */
+.color-pop {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  z-index: var(--z-dropdown);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+}
+.note-color-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--note-dot-ring);
+}
+/* 展开色板里的色点：沿用 .d 但加在面板内，尺寸不变 */
+.color-pop .d.on {
+  outline: 1.5px solid var(--text);
+  outline-offset: 1px;
+}
+/* 便签创建日期（底栏左组，闹钟按钮后） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 便签创建日期样式 */
+.note-date {
+  font-size: 10px;
+  color: var(--note-ink-soft);
+  white-space: nowrap;
 }
 /* 删除按钮在右组末尾：颜色点之后，靠 margin-left 与色点拉开一点距离 */
 .note-del {

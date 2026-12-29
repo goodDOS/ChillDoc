@@ -1,4 +1,5 @@
 export default {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.555 · 索引追溯：pwdLabel 由「操作码」改回「密码」（密码表单 5 处共用）；值逐语写入、繁体由同步脚本重算 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.532 · 索引追溯：折叠标题键 apiConfigPath → apiConfigDetail（配置内容与令牌）；值逐语写入、繁体由同步脚本重算 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.551 · 索引追溯：MCP 右栏 AI 工具与权限 11 键（aiTools*）；值逐语写入、繁体由同步脚本重算 */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 索引追溯：换机迁移向导 20 键 + 标准 Markdown 导出 1 键（migrateTitle / packExportStdMd 等），值逐语写入、繁体由同步脚本重算 */
@@ -97,7 +98,6 @@ export default {
     '（自描述 JSON）：导入时自动补齐缺失的分区/分类/字段，导出包含完整业务数据快照（含正文 HTML 与图片引用）。',
   packImport: '导入文档包…',
   packExport: '导出文档包…',
-  packExportMd: '导出 Markdown…',
   packExportPdf: '导出 PDF…',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   packExportTxt: '导出 TXT…',
@@ -276,7 +276,7 @@ export default {
   macBindOff: '已关闭',
   macBindEnable: '开启绑定',
   macBindDisable: '关闭绑定',
-  macBindDesc: '开启后，本账户只能在本机登录（换机被拦截，需重新绑定设备）。关闭后，换一台电脑也能凭密码登录；删除/清空等操作码验证不受影响。',
+  macBindDesc: '开启后仅能在本机登录；换到其它电脑登录会被拦截，需先用正确密码完成「重新绑定设备」才能在新机使用。关闭后不再校验设备，任意电脑都能凭密码登录。无论开关如何，删除、清空等操作的操作码验证都照常执行。',
   macBindVerifyTitle: '验证当前密码',
   macBindVerifyDesc: '切换「登录绑定本机」需要验证当前登录密码。',
   macBindEnabledToast: '已开启登录绑定本机',
@@ -395,7 +395,8 @@ export default {
   gateNoPw1: '当前账号尚未设置操作码，无法执行',
   gateNoPw2: '。下面直接设置一个即可，无需登录密码。',
   gateNoLogin: '取不到当前登录会话，无法校验操作码。请重新登录后再试。',
-  pwdLabel: '操作码',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.555 · 用户「验证密码，但文案是操作码」：pwdLabel 被 5 处密码表单共用，zh-CN 却误写成「操作码」（其余 11 语均为 Password 语义）；改回「密码」。操作码弹窗改指向已有的 opGatePwdLabel */
+  pwdLabel: '密码',
   pwdPh: '8 位操作码，如 AB3K-9XQZ',
   hide: '隐藏',
   show: '显示',

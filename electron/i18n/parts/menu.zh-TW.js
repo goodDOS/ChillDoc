@@ -25,7 +25,6 @@ module.exports = {
   packImportTitle: '選擇要導入的文檔包',
   packImportFilter: '文檔包',
   backupPickDir: '選擇異地備份目錄（可指向 U 盤 / 局域網共享 / OneDrive 等雲同步目錄）',
-  exportMdTitle: '導出 Markdown',
   exportPdfTitle: '導出 PDF',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxtTitle: '導出純文本',

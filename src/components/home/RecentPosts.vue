@@ -9,7 +9,8 @@
     </div>
     <div class="r-list">
       <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.456 · 非原生可点元素补 AI 可读语义（role/tabindex/键盘/名称） -->
-      <div class="r-item lift" v-for="p in recent" :key="p.id" @click="$emit('open', p.id)" v-agent-click :aria-label="p.title">
+      <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 用户「首页文档右键无新标签打开」：卡片补 data-newtab-page/params，全局右键菜单（useContextMenu.newTabItem）据此出现「在新标签页打开」 -->
+      <div class="r-item lift" v-for="p in recent" :key="p.id" data-newtab-page="post" :data-newtab-params="JSON.stringify({ id: p.id })" @click="$emit('open', p.id)" v-agent-click :aria-label="p.title">
         <div class="r-main">
           <b>{{ p.title }}</b>
           <span class="r-meta"
@@ -68,8 +69,9 @@ defineEmits(['open']);
   min-width: 0;
 }
 /* 悬停抬升来自 .lift；本组件额外叠加投影（比 PostCard 多一层立体感） */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.554 · 最近文档 hover 阴影统一走 --hover-shadow */
 .r-item:hover {
-  box-shadow: var(--shadow);
+  box-shadow: var(--hover-shadow);
 }
 .r-main {
   flex: 1;

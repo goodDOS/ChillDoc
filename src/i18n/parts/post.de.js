@@ -184,7 +184,6 @@ export default {
   skipTip: 'Nach dem Ankreuzen wird dieses Feld bei diesem Speichern nicht mehr erzwungen',
   unfilled: '— nicht ausgefüllt —',
   exportPack: 'Dokumentpaket exportieren',
-  exportMd: 'Markdown exportieren',
   exportPdf: 'PDF exportieren',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxt: 'TXT exportieren',
@@ -339,5 +338,13 @@ export default {
   tbRichMode: 'Rich-Text-Ansicht',
   tbSourceMode: 'Quelltextansicht',
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 第 3 阶段新增键（12 语同步，繁体由 gen-zhtw 重算） */
-  backlinksTitle: 'Rückverweise ({n})'
+  backlinksTitle: 'Rückverweise ({n})',
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 知识图谱/双链常显面板 + 全局图谱模态 8 键（12 语同步，繁体由 gen-zhtw 重算） */
+  graphPanelTitle: 'Verweise & Graph',
+  graphPanelOut: 'Ausgehende Links ({n})',
+  graphPanelEmpty: 'Noch keine Links. Geben Sie [[Titel]] im Text ein, um eine bidirektionale Verknüpfung zu erstellen.',
+  graphOpen: 'Wissensgraphen öffnen',
+  graphTitle: 'Wissensgraph',
+  graphEmpty: 'Keine Dokumente zum Anzeigen',
+  graphNodeCount: '{n} Knoten · {m} Verbindungen',
 };

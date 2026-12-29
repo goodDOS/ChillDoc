@@ -1,6 +1,6 @@
 # ChillDoc
 
-> 单机文档管理软件（Windows 桌面端）· `0.9.0-Beta.391`
+> 单机文档管理软件（Windows 桌面端）· `0.9.0-Beta.392`
 >
 > Electron 30 + Vue 3 · 分区/分类两级归档 · 全局标签 · 自定义字段 · 富文本编辑 · 文档包导入导出 · 全文搜索 · 版本历史 · 回收站 · 操作审计链 · AES-256-GCM 透明加密 · 局域只读共享 · 本地 MCP 接口 · 9 套主题 · 12 种语言
 
@@ -68,7 +68,7 @@
 
 - **文档包**（`.chilldocpack`）：自描述导入导出格式（v3），含图片与字段，用于整批迁移
 - 导入字段查重合并向导：三步走完「选文件 → 字段策略 → 进度与结果」
-- 导出为 Markdown / PDF / **标准 Markdown**（每篇一个 `.md`：front matter 带标题/日期/分区/分类/标签/作者/自定义字段，图片落 `assets/` 相对路径，Obsidian / Hugo 可直接读），或导出文档包
+- 导出为 PDF / **标准 Markdown**（每篇一个 `.md`：front matter 带标题/日期/分区/分类/标签/作者/自定义字段，图片落 `assets/` 相对路径，Obsidian / Hugo 可直接读），或导出文档包
 - 数据库整库备份与恢复（zip）：设置口令后**整包 AES-256-GCM 加密**（数据与文件名均不可读，恢复时须输入同一口令）；留空则仅做完整性校验（防损坏、不防读取）
 - **换机迁移向导**（设置 → 数据与储存，或登录门「导入已有数据（换机迁移）」）：导出迁移包必须设置口令（≥8 位），整包 AES-256-GCM 加密（数据根 + checksums + 清单全部封进 `payload.enc`，外层只留不含账户名的 `migration.json` 信封）/ 导入迁移包须输入同一口令（口令不落盘；不认识的包版本显式拒绝）
 - **正文外链**：编辑态/查看态/导出/局域共享阅读页均可点，仅允许 `http` / `https` / `mailto`（`javascript:` / `data:` 被剥），外链带 `rel="noopener noreferrer"` 并由系统浏览器打开
@@ -319,8 +319,8 @@ node scripts/gen-icons.mjs
 产物空间例（假设仓库 clone 在 `~/dev/ChillDoc`）：
 
 ```
-~/dev/ChillDoc-win-unpacked-0.9.0-Beta.390.zip
-~/dev/下载卡片-Beta.390.html
+~/dev/ChillDoc-win-unpacked-0.9.0-Beta.392.zip
+~/dev/下载卡片-Beta.392.html
 ```
 
 > 下载卡片用相对链接引用同目录 zip，**必须与 zip 同处产物空间**，否则会出现「卡片在、点下载 404」。
@@ -394,7 +394,7 @@ A：不能。局域共享是**只读**的，读的也是副本库 `share.db`。
 A：不是 FTS5 倒排索引，是对「标题 + 正文纯文本层 + 字段值 + 作者名」做 `LIKE` 子串匹配。几万条量级流畅。
 
 **Q：数据能导出迁移吗？**
-A：能。导出为 `.chilldocpack`（含图片与字段）、Markdown、标准 Markdown（Obsidian/Hugo 可读）、PDF，或在设置里整库备份，或走「换机迁移向导」把整库连同设置/主题/语言一起搬到新机。
+A：能。导出为 `.chilldocpack`（含图片与字段）、标准 Markdown（Obsidian/Hugo 可读）、PDF，或在设置里整库备份，或走「换机迁移向导」把整库连同设置/主题/语言一起搬到新机。
 
 ---
 

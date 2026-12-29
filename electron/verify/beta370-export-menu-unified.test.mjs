@@ -156,12 +156,13 @@ section('2. 共享载荷复用既有规整（零重复）');
 /* ═════════════ 3. ShareMenu：三项 + 三 emit + 内部口令框 ═════════════ */
 section('3. ShareMenu 演进为三处共用导出模块');
 {
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 post.exportMd 项已删；Markdown 导出改由标准 Markdown（post.exportStdMd）承担，顺序仍是 文档包 → 标准 Markdown → PDF */
   const iPack = smScript.indexOf("t('post.exportPack')");
-  const iMd = smScript.indexOf("t('post.exportMd')");
+  const iMd = smScript.indexOf("t('post.exportStdMd')");
   const iPdf = smScript.indexOf("t('post.exportPdf')");
-  ok(iPack >= 0 && iMd >= 0 && iPdf >= 0 && iPack < iMd && iMd < iPdf, '★ ACTIONS 顺序：文档包 → Markdown → PDF（与设置页同序，且 MD 仍在 PDF 前）');
+  ok(iPack >= 0 && iMd >= 0 && iPdf >= 0 && iPack < iMd && iMd < iPdf, '★ ACTIONS 顺序：文档包 → 标准 Markdown → PDF（与设置页同序，且 Markdown 仍在 PDF 前）');
   ok(/defineEmits\(\[[\s\S]*?'export-pack'[\s\S]*?\]\)/.test(smScript), '★ 新增 export-pack emit 声明');
-  ok(/defineEmits\(\[[\s\S]*?'export-md'[\s\S]*?'export-pdf'[\s\S]*?\]\)/.test(smScript), '★ 原有 export-md / export-pdf emit 保留（功能不回归）');
+  ok(/defineEmits\(\[[\s\S]*?'export-stdmd'[\s\S]*?\]\)/.test(smScript) && /'export-pdf'/.test(smScript), '★ export-stdmd / export-pdf emit 保留（功能不回归）');
   // 口令框收敛进模块内部（规格 q-1：三处零重复）
   ok(/<PackPassModal\b/.test(smTpl), '★ ShareMenu 内部挂 PackPassModal（口令框单一来源）');
   ok(/mode="set"/.test(smTpl), '★ 口令框用 set 模式（可留空 = 不加密）');
@@ -186,11 +187,12 @@ section('4. 三处页面共用同一个 ShareMenu');
   ok(/<ShareMenu\b/.test(lsTpl) && importRe.test(lsAll), '★ 共享详情页仍挂同一个 ShareMenu');
   ok(/<ShareMenu\b/.test(spTpl) && importRe.test(spAll), '★ 搜索页改用同一个 ShareMenu（不再三个并列按钮）');
   ok(/@export-pack=/.test(pvTpl) && /@export-pack=/.test(lsTpl) && /@export-pack=/.test(spTpl), '★ 三处都接了 @export-pack');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 @export-md 绑定删除；Markdown 导出改由 @export-stdmd 承担 */
   ok(
-    /@export-md=/.test(pvTpl) && /@export-pdf=/.test(pvTpl) &&
-      /@export-md=/.test(lsTpl) && /@export-pdf=/.test(lsTpl) &&
-      /@export-md=/.test(spTpl) && /@export-pdf=/.test(spTpl),
-    '★ 三处 MD / PDF 事件绑定齐全（原有功能不回归）'
+    /@export-stdmd=/.test(pvTpl) && /@export-pdf=/.test(pvTpl) &&
+      /@export-stdmd=/.test(lsTpl) && /@export-pdf=/.test(lsTpl) &&
+      /@export-stdmd=/.test(spTpl) && /@export-pdf=/.test(spTpl),
+    '★ 三处 标准 Markdown / PDF 事件绑定齐全（原有功能不回归）'
   );
   // 口令框只在组件内部出现一次：三处页面不得各挂一份
   const pagePass = [strip(pvRaw), lsAll, spAll].filter(s => /<PackPassModal\b/.test(s)).length;
@@ -219,10 +221,10 @@ section('6. 12 语 post.exportPack 与死键清理');
   for (const l of LANGS) {
     const postS = stripJs(read(`src/i18n/parts/post.${l}.js`));
     if (!/^\s*exportPack\s*:/m.test(postS)) missPack.push(l);
-    if (!/^\s*exportMd\s*:/m.test(postS) || !/^\s*exportPdf\s*:/m.test(postS)) missMdPdf.push(l);
+    if (/^\s*exportMd\s*:/m.test(postS) || !/^\s*exportPdf\s*:/m.test(postS) || !/^\s*exportStdMd\s*:/m.test(postS)) missMdPdf.push(l);
   }
   ok(missPack.length === 0, `★ 12 语 post.exportPack 全部存在${missPack.length ? ' → 缺失：' + missPack.join('、') : ''}`);
-  ok(missMdPdf.length === 0, `★ 12 语 post.exportMd / exportPdf 保留${missMdPdf.length ? ' → 缺失：' + missMdPdf.join('、') : ''}`);
+  ok(missMdPdf.length === 0, `★ 12 语 post 旧 exportMd 零残留 / exportPdf + exportStdMd 保留${missMdPdf.length ? ' → 异常：' + missMdPdf.join('、') : ''}`);
   const cn = /exportPack:\s*'([^']+)'/.exec(stripJs(read('src/i18n/parts/post.zh-CN.js')));
   const tw = /exportPack:\s*'([^']+)'/.exec(stripJs(read('src/i18n/parts/post.zh-TW.js')));
   ok(!!cn && cn[1] === '导出文档包' && !!tw && tw[1] === '導出文檔包', '★ 繁简 exportPack 各自正确字形（导出文档包 / 導出文檔包）');
@@ -232,7 +234,7 @@ section('6. 12 语 post.exportPack 与死键清理');
   const tKeys = [...smAll.matchAll(/\bt\(\s*'([^']+)'/g)].map(m => m[1]);
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 导出格式，key 白名单显式登记 post.exportTxt */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 新增标准 Markdown 导出格式，key 白名单显式登记 post.exportStdMd（同 Beta.450 登记 exportTxt 的惯例） */
-  const ALLOWED = ['common.export', 'post.exportPack', 'post.exportMd', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];
+  const ALLOWED = ['common.export', 'post.exportPack', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];
   ok(
     tKeys.length > 0 && tKeys.every(k => ALLOWED.includes(k)),
     `★ ShareMenu t() key 全在白名单（零新增域；实得 ${[...new Set(tKeys)].join('、') || '空'}）`
@@ -252,7 +254,8 @@ section('6. 12 语 post.exportPack 与死键清理');
 /* ═════════════ 7. 边界锁：既有契约与断言样板 ═════════════ */
 section('7. 边界锁与注册');
 {
-  ok(/t\('post\.exportMd'\)/.test(stdRaw), '★ standardize 仍锁 ACTIONS 的 MD/PDF 顺序');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · standardize 锁的 ACTIONS 锚点随 md→stdmd 更新 */
+  ok(/t\('post\.exportStdMd'\)/.test(stdRaw), '★ standardize 仍锁 ACTIONS 的 标准Markdown/PDF 顺序');
   ok(/<Teleport to="body">/.test(stdRaw), '★ standardize 仍锁 Teleport');
   ok(
     /beta370-export-menu-unified\.test\.mjs/.test(runTests),

@@ -25,7 +25,6 @@ module.exports = {
   packImportTitle: 'Veldu skjalapakka til að flytja inn',
   packImportFilter: 'Skjalapakki',
   backupPickDir: 'Veldu fjartengda afritunarmöppu (USB-drif / staðvært net / OneDrive eða aðra skýjamöppu)',
-  exportMdTitle: 'Flytja út Markdown',
   exportPdfTitle: 'Flytja út PDF',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxtTitle: 'Flytja út texta',

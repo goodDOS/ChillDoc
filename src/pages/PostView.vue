@@ -91,7 +91,8 @@
              文档包按当前这一篇的 id 走 pack:exportPost，口令由下拉内嵌口令框提供。 -->
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 接单篇 txt 导出事件 -->
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 接标准 Markdown 导出事件 -->
-        <ShareMenu @export-pack="exportOnePack" @export-md="exportOneMd" @export-txt="exportOneTxt" @export-pdf="exportOnePdf" @export-stdmd="exportOneStdMd" />
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 md 导出事件 @export-md 已删，仅保留标准 Markdown -->
+        <ShareMenu @export-pack="exportOnePack" @export-txt="exportOneTxt" @export-pdf="exportOnePdf" @export-stdmd="exportOneStdMd" />
         <!-- 版本号口径：当前内容也占一个版本号（saveVersion 保证最新版本 = 当前落库内容），
              故这里直接显示最新版本号，让用户在打开历史面板之前就知道「我在哪一版」。
              空文档没有版本时（versions 为空）退回到只显示条数。
@@ -103,6 +104,15 @@
           :aria-label="t('post.versionHistory')"
         >
           <Icon name="clock" :size="16" /><span class="btn-count">{{ post.versions.length }}</span>
+        </button>
+        <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 页头新增「知识图谱」按钮（工具图形同源 Icon graph），点击打开全局图谱模态 -->
+        <button
+          class="btn btn-icon"
+          @click="openGraph"
+          :title="t('post.graphOpen')"
+          :aria-label="t('post.graphOpen')"
+        >
+          <Icon name="graph" :size="16" />
         </button>
         <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.505 · 查看（文章）页大纲入口：hover 展开大纲卡片（沿用导出卡 ctx-menu 皮肤），内容由 renderedHtml 实时派生 -->
         <OutlineMenu :items="viewOutline" @pick="jumpToViewHeading" />
@@ -197,19 +207,49 @@
             <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.456 · 非原生可点元素补 AI 可读语义（role/tabindex/键盘/名称） -->
             <div class="post-content" v-html="renderedHtml" @click="onContentClick" v-agent-click role="article" :aria-label="post.title"></div>
           </div>
+          <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 用户「知识图谱与双链如何使用？应当有相关按钮，且相关面板要常显」：
+               原 Beta.550 反链区 v-if="backlinks.length"（无数据整块消失）改为**常显**「双链与图谱」面板——反链 + 出链 + 查看图谱按钮，空态也显示引导。 -->
           <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 反向链接区：列出引用当前文档的其它文档，点击跳转 -->
-          <div v-if="backlinks.length" class="card backlinks-card">
-            <h3 class="backlinks-title">{{ t('post.backlinksTitle', { n: backlinks.length }) }}</h3>
-            <button
-              v-for="b in backlinks"
-              :key="b.id"
-              type="button"
-              class="backlink-item"
-              @click="goto('post', { id: b.id })"
-            >
-              <span class="backlink-name">{{ b.title }}</span>
-              <span v-if="b.snippet" class="backlink-snippet">{{ b.snippet }}</span>
-            </button>
+          <div class="card backlinks-card">
+            <div class="backlinks-head">
+              <h3 class="backlinks-title">{{ t('post.graphPanelTitle') }}</h3>
+              <button
+                type="button"
+                class="btn btn-sm graph-open-btn"
+                :title="t('post.graphOpen')"
+                :aria-label="t('post.graphOpen')"
+                @click="openGraph"
+              >
+                <Icon name="graph" :size="15" />
+                <span>{{ t('post.graphOpen') }}</span>
+              </button>
+            </div>
+            <div v-if="outLinks.length" class="links-group">
+              <div class="links-sub">{{ t('post.graphPanelOut', { n: outLinks.length }) }}</div>
+              <button
+                v-for="o in outLinks"
+                :key="'o' + (o.targetId || o.raw)"
+                type="button"
+                class="backlink-item"
+                @click="o.targetId && goto('post', { id: o.targetId })"
+              >
+                <span class="backlink-name">{{ o.targetTitle || o.title }}</span>
+              </button>
+            </div>
+            <div v-if="backlinks.length" class="links-group">
+              <div class="links-sub">{{ t('post.backlinksTitle', { n: backlinks.length }) }}</div>
+              <button
+                v-for="b in backlinks"
+                :key="'b' + b.id"
+                type="button"
+                class="backlink-item"
+                @click="goto('post', { id: b.id })"
+              >
+                <span class="backlink-name">{{ b.title }}</span>
+                <span v-if="b.snippet" class="backlink-snippet">{{ b.snippet }}</span>
+              </button>
+            </div>
+            <p v-if="!backlinks.length && !outLinks.length" class="backlinks-empty">{{ t('post.graphPanelEmpty') }}</p>
           </div>
         </div>
 
@@ -225,6 +265,9 @@
         />
       </div>
     </template>
+
+    <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 全局知识图谱模态（按需打开；不占用常显面板） -->
+    <KnowledgeGraphModal v-if="graphOpen" :cur-id="post.id" @pick="onGraphPick" @close="graphOpen = false" />
 
     <!-- ===== 编辑模式（同页面切换） ===== -->
     <template v-else>
@@ -536,42 +579,32 @@
                     <Icon :name="it.icon" :size="15" />
                   </button>
                 </template>
-                <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 折叠按钮（三点 ellipsis，靠右对齐）：仅在确实有项被折叠时出现；aria-haspopup/aria-expanded 暴露菜单开合 -->
-                <button
-                  v-if="tbOverflowItems.length"
-                  ref="tbMoreBtnRef"
-                  class="tb-btn tb-more-btn"
-                  :class="{ on: tbMoreOpen }"
-                  :title="t('post.tbMore')"
-                  :aria-label="t('post.tbMore')"
-                  aria-haspopup="menu"
-                  :aria-expanded="tbMoreOpen"
-                  @mousedown.prevent
-                  @click="toggleTbMore"
-                >
-                  <Icon name="ellipsis" :size="15" />
-                </button>
               </div>
-              <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 折叠小浮层菜单：列出被折叠的工具（图标 + 名称），点选即执行并收起；Esc / 点外部关闭 -->
-              <div
-                v-if="tbMoreOpen && tbOverflowItems.length"
-                ref="tbMoreRef"
-                class="tb-more-pop"
-                role="menu"
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 用户截图反馈（折叠按钮在部分宽度下被裁切 + 展开浮层显示说明文案且没选用展开浮层面板样式）：
+                   ① 折叠按钮从 .editor-toolbar 内部移到 .editor-bar 同级（原位置受工具栏 overflow:hidden 裁切，宽度临界时三点被切掉半边）；
+                   ② 浮层挂统一皮肤 .ctx-menu、项挂 .ctx-item（与右键菜单/「更多」浮层同一份，不再自写 .tb-more-pop 一套）；
+                   ③ 浮层项只显示图标 + 名称（说明文案退回 title 悬停提示，浮层不再把长说明撑出滚动条）。 -->
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 折叠按钮（三点 ellipsis）：仅在确实有项被折叠时出现；移出 .editor-toolbar 后不再被 overflow:hidden 裁切 -->
+              <button
+                v-if="tbOverflowItems.length"
+                ref="tbMoreBtnRef"
+                class="tb-btn tb-more-btn"
+                :class="{ on: tbMoreOpen }"
+                :title="t('post.tbMore')"
+                :aria-label="t('post.tbMore')"
+                aria-haspopup="menu"
                 :aria-expanded="tbMoreOpen"
+                @mousedown.prevent
+                @click="toggleTbMore"
               >
-                <button
-                  v-for="it in tbOverflowItems"
-                  :key="it.id"
-                  class="tb-more-item"
-                  :class="{ on: it.on && it.on() }"
-                  role="menuitem"
-                  :disabled="tbItemDisabled(it)"
-                  @mousedown.prevent
-                  @click="runTbMore(it)"
-                >
+                <Icon name="ellipsis" :size="15" />
+              </button>
+              <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 折叠浮层改挂 .ctx-menu（统一浮层皮肤），项挂 .ctx-item；角色仍 role=menu / menuitem -->
+              <div v-if="tbMoreOpen && tbOverflowItems.length" ref="tbMoreRef" class="ctx-menu tb-more-pop" role="menu" :aria-expanded="tbMoreOpen">
+                <!-- 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 浮层项改挂统一 .ctx-item（原 .tb-more-item 保留作跨皮肤差异化），说明文案放 title 悬停而非浮层内直显 -->
+                <button v-for="it in tbOverflowItems" :key="it.id" class="ctx-item tb-more-item" :class="{ on: it.on && it.on(), highlight: false }" role="menuitem" :title="t(it.title)" :aria-label="t(it.title)" :disabled="tbItemDisabled(it)" @mousedown.prevent @click="runTbMore(it)">
                   <Icon :name="it.icon" :size="15" />
-                  <span>{{ t(it.title) }}</span>
+                  <span class="tb-more-label">{{ t(it.title) }}</span>
                 </button>
               </div>
               <!-- 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.546 · 折叠按钮右侧：富文本 / 源码视图切换（参考截图布局：… | 富文本(eye) | 源码(code)）；当前模式 aria-pressed 高亮 -->
@@ -1098,6 +1131,8 @@ import FieldTable from '../components/post/FieldTable.vue';
 import VersionHistory from '../components/post/VersionHistory.vue';
 import ShareMenu from '../components/post/ShareMenu.vue';
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.505 · 查看态大纲 hover 卡片组件 */
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 引入全局知识图谱模态 */
+import KnowledgeGraphModal from '../components/post/KnowledgeGraphModal.vue';
 import OutlineMenu from '../components/post/OutlineMenu.vue';
 import ReminderDialog from '../components/ReminderDialog.vue';
 import VersionDiffModal from '../components/post/VersionDiffModal.vue';
@@ -1229,6 +1264,16 @@ const post = ref({ versions: [] });
 const versions = ref([]);
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.550 · 反链列表（post:backlinks 加载；空则不渲染区块） */
 const backlinks = ref([]);
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 出链（post.links 里 targetId 有效的）+ 全局图谱模态开合状态 */
+const graphOpen = ref(false);
+const outLinks = computed(() => (post.value && Array.isArray(post.value.links) ? post.value.links.filter(l => l && l.targetId) : []));
+function openGraph() {
+  graphOpen.value = true;
+}
+function onGraphPick(id) {
+  graphOpen.value = false;
+  if (id) goto('post', { id });
+}
 
 /* ── 收藏（Beta.386）──
  * 星标的选中态直接读 postList 的单一数据源：不在本地另存一份布尔，
@@ -1286,12 +1331,13 @@ async function loadReminders() {
   } catch (e) {}
   remindNow.value = localTime();
 }
-// 单篇分享导出（Beta.242）：后端两条独立通道 post:exportMd / post:exportPdf，
+// 单篇分享导出（Beta.242）：后端两条独立通道 post:exportStandardMd / post:exportPdf，
 // 传的是文档 id（不是筛选条件），故用独立的 usePostExports 而非批量那套 useExports。
 const postIdForExport = computed(() => post.value.id);
 /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 接单篇 txt 导出 */
 /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 解构标准 Markdown 单篇导出 */
-const { exportOneMd, exportOneTxt, exportOnePdf, exportOneStdMd } = usePostExports(postIdForExport);
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 exportOneMd 解构删除 */
+const { exportOneTxt, exportOnePdf, exportOneStdMd } = usePostExports(postIdForExport);
 // Beta.370 单篇文档包：按 id 导出当前这一篇（不是整库），与 MD/PDF 同源同页。
 const { exportPostPack: exportOnePack } = usePostPackExport(() => ({ id: postIdForExport.value }));
 const conflicts = ref(null);
@@ -2220,7 +2266,8 @@ function measureToolbar() {
     if (tbMoreOpen.value) tbMoreOpen.value = false;
     return;
   }
-  const avail = el.clientWidth - (30 + tbGap); // 预留折叠按钮自身（.tb-btn 最小宽 30 + 间距）
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 折叠按钮已移出 .editor-toolbar，测量仍预留其宽度（30+gap），保证临界宽度不把最后一项挤出 */
+  const avail = el.clientWidth - (30 + tbGap);
   let w = 0;
   let k = 0;
   for (let i = 0; i < n; i++) {
@@ -4118,6 +4165,33 @@ watch(
   font-size: var(--fs-base);
 }
 .backlink-snippet {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+/* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 常显「双链与图谱」面板新增类：标题行 + 查看图谱按钮、分组小标题、空态文案 */
+.backlinks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.graph-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.links-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.links-sub {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.backlinks-empty {
+  margin: 4px 0 0;
   font-size: var(--fs-xs);
   color: var(--text-3);
 }

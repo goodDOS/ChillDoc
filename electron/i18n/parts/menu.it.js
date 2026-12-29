@@ -25,7 +25,6 @@ module.exports = {
   packImportTitle: 'Seleziona un pacchetto archivio da importare',
   packImportFilter: 'Pacchetto archivio',
   backupPickDir: 'Seleziona una cartella di backup fuori sede (chiavetta USB, condivisione LAN, OneDrive ecc.)',
-  exportMdTitle: 'Esporta Markdown',
   exportPdfTitle: 'Esporta PDF',
   // 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 纯文本导出文案
   exportTxtTitle: 'Esporta testo semplice',

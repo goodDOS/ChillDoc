@@ -146,7 +146,8 @@ section('2. 触发器文案统一 common.export');
   const tKeys = [...smAll.matchAll(/\bt\(\s*'([^']+)'/g)].map(m => m[1]);
   /* 改动追溯：Tencent Hunyuan Hy（型号 hy4flash）· Beta.450 · 新增 txt 导出格式，key 白名单显式登记 post.exportTxt */
   /* 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.545 · 新增标准 Markdown 导出格式，key 白名单显式登记 post.exportStdMd（同 Beta.450 登记 exportTxt 的惯例） */
-  const ALLOWED = ['common.export', 'post.exportPack', 'post.exportMd', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 md 导出已删除（post.exportMd 键移除），白名单同步去掉 post.exportMd */
+  const ALLOWED = ['common.export', 'post.exportPack', 'post.exportTxt', 'post.exportPdf', 'post.exportStdMd'];
   ok(
     tKeys.length > 0 && tKeys.every(k => ALLOWED.includes(k)),
     `★ 组件 t() key 全在白名单（零新增域；实得 ${[...new Set(tKeys)].join('、') || '空'}）`
@@ -166,7 +167,8 @@ section('3. 12 语 post 域死键清零 / common.export 保留');
   for (const l of LANGS) {
     const postS = stripJs(read(`src/i18n/parts/post.${l}.js`));
     if (/^\s*share\s*:/m.test(postS) || /^\s*shareTitle\s*:/m.test(postS)) deadKeys.push(l);
-    if (!/^\s*exportMd\s*:/m.test(postS) || !/^\s*exportPdf\s*:/m.test(postS)) missMdPdf.push(l);
+    /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 exportMd 已删；保留 exportPdf 且新增 exportStdMd 作为 Markdown 导出 */
+    if (/^\s*exportMd\s*:/m.test(postS) || !/^\s*exportPdf\s*:/m.test(postS) || !/^\s*exportStdMd\s*:/m.test(postS)) missMdPdf.push(l);
     const commonS = stripJs(read(`src/i18n/parts/common.${l}.js`));
     if (!/^\s*export\s*:/m.test(commonS)) missExport.push(l);
   }
@@ -180,7 +182,7 @@ section('3. 12 语 post 域死键清零 / common.export 保留');
   );
   ok(
     missMdPdf.length === 0,
-    `★ 12 语 post.exportMd / exportPdf 全部保留（下拉两项功能不回归）${missMdPdf.length ? ' → 缺失：' + missMdPdf.join('、') : ''}`
+    `★ 12 语 post 旧 exportMd 零残留 / exportPdf + exportStdMd 保留${missMdPdf.length ? ' → 异常：' + missMdPdf.join('、') : ''}`
   );
   // 繁体是简体逐字转字形（导出 → 導出），不做台湾化意译；二者本就不同形，
   // 故这里锁「各自是正确字形」，而不是「相等」（相等反而是简体复制的坏味道）。
@@ -198,13 +200,14 @@ section('4. 文档页 / 局域共享页仍复用单一来源');
   const importRe = /import ShareMenu from '\.\.\/components\/post\/ShareMenu\.vue'/;
   ok(/<ShareMenu\b/.test(pvStrip) && importRe.test(pvStrip), '★ 文档详情页仍挂同一个 ShareMenu');
   ok(/<ShareMenu\b/.test(lsStrip) && importRe.test(lsStrip), '★ 局域共享详情页仍挂同一个 ShareMenu');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 @export-md 已删除，Markdown 导出改由 @export-stdmd（标准 Markdown）；PDF 绑定不变 */
   ok(
-    /@export-md="exportOneMd"/.test(pvStrip) && /@export-pdf="exportOnePdf"/.test(pvStrip),
-    '★ 文档页两个导出事件绑定保留（功能不回归）'
+    /@export-stdmd="exportOneStdMd"/.test(pvStrip) && /@export-pdf="exportOnePdf"/.test(pvStrip),
+    '★ 文档页 标准 Markdown + PDF 导出事件绑定保留（功能不回归）'
   );
   ok(
-    /@export-md="exportShared\('md'\)"/.test(lsStrip) && /@export-pdf="exportShared\('pdf'\)"/.test(lsStrip),
-    '★ 局域共享页两个导出事件绑定保留（走 share:exportDoc 而非本机通道）'
+    /@export-stdmd="exportShared\('stdmd'\)"/.test(lsStrip) && /@export-pdf="exportShared\('pdf'\)"/.test(lsStrip),
+    '★ 局域共享页 标准 Markdown + PDF 导出事件绑定保留（走 share:exportDoc 而非本机通道）'
   );
   ok(
     !/name="share"/.test(pvStrip) && !/name="share"/.test(lsStrip),
@@ -220,12 +223,13 @@ section('4. 文档页 / 局域共享页仍复用单一来源');
 /* ═════════════ 5. 组件功能不回归（下拉 / 顺序 / 定位 / 键盘 / 主题） ═════════════ */
 section('5. ShareMenu 功能不回归');
 {
-  const iMd = smScript.indexOf("t('post.exportMd')");
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · 旧 post.exportMd 已删；顺位改断「标准 Markdown 在 PDF 前」 */
+  const iMd = smScript.indexOf("t('post.exportStdMd')");
   const iPdf = smScript.indexOf("t('post.exportPdf')");
-  ok(iMd >= 0 && iPdf >= 0 && iMd < iPdf, '★ ACTIONS 仍是「导出 Markdown 在前、导出 PDF 在后」');
+  ok(iMd >= 0 && iPdf >= 0 && iMd < iPdf, '★ ACTIONS 仍是「标准 Markdown 在前、导出 PDF 在后」');
   // 改动追溯：Tencent Hunyuan Hy（型号 deepseek-v4.1-flash）· Beta.441 · 用户「应当使用对应格式图标」：本行原断言「两项图标仍是 file-text / file」，那是 359 的旧事实；现改为断「从 DOC_FORMAT_ICON 取形」，格式形本身（file-markdown / file-pdf）由 beta441 契约守，避免同一事实两处断言
-  ok(/icon:\s*DOC_FORMAT_ICON\.md/.test(smScript) && /icon:\s*DOC_FORMAT_ICON\.pdf/.test(smScript), '★ 下拉两项仍各有自己的图标（改由 DOC_FORMAT_ICON 给形，不再写死白纸）');
-  ok(/defineEmits\(\[[\s\S]*?'export-md'[\s\S]*?'export-pdf'[\s\S]*?\]\)/.test(smScript), '★ 两个 emit 声明保留');
+  ok(/icon:\s*DOC_FORMAT_ICON\.stdmd/.test(smScript) && /icon:\s*DOC_FORMAT_ICON\.pdf/.test(smScript), '★ 标准 Markdown 与 PDF 仍各有自己的格式图标（改写为 DOC_FORMAT_ICON.stdmd）');
+  ok(/defineEmits\(\[[\s\S]*?'export-stdmd'[\s\S]*?\]\)/.test(smScript) && /'export-pdf'/.test(smScript), '★ export-stdmd / export-pdf 两个 emit 声明保留');
   ok(/<Teleport to="body">/.test(smTpl), '★ 弹层仍 Teleport 到 body（不受 sticky 页头影响）');
   ok(/role="menu"/.test(smTpl) && /role="menuitem"/.test(smTpl), '★ 弹层 menu / menuitem 语义保留');
   ok(/const triggerClass = computed/.test(smScript), '★ triggerClass 仍按 size 计算（两种形态）');
@@ -267,12 +271,14 @@ section('6. standardize 过时图标断言已如实换依据');
     '★ standardize 仍真读 ShareMenu.vue 源码（不是只删旧串 / 注释字样 / 改读别处骗绿）'
   );
   // 既有成果不得回退：这些护栏在 standardize 里必须还在
-  ok(/t\('post\.exportMd'\)/.test(stdStrip), '★ standardize 仍锁 ACTIONS 顺序（导出 Markdown 在前）');
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · standardize 锚点随 md→stdmd 更新 */
+  ok(/t\('post\.exportStdMd'\)/.test(stdStrip), '★ standardize 仍锁 ACTIONS 顺序（导出标准 Markdown 在前）');
   ok(/<Teleport to="body">/.test(stdStrip), '★ standardize 仍锁 Teleport 到 body');
   // 直接定位事件绑定字面：不能用 [<ShareMenu[^>]*]，源文本是正则字面量自带 > 字符，
   // 会把 [^>]* 提前截断造成假红（本轮踩过）。
+  /* 改动追溯：Tencent Hunyuan Hy（型号 hy4.1-flash）· Beta.553 · standardize 共享导出锚点随 md→stdmd 更新 */
   ok(
-    /@export-md="exportShared/.test(stdStrip) && /@export-pdf="exportShared/.test(stdStrip),
+    /@export-stdmd="exportShared/.test(stdStrip) && /@export-pdf="exportShared/.test(stdStrip),
     '★ standardize 仍锁两处 ShareMenu 复用（导出走 share:exportDoc）'
   );
 }

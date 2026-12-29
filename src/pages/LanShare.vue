@@ -189,7 +189,6 @@
                 :busy="exporting"
                 @export-pack="exportSharedPack"
                 @export-txt="exportShared('txt')"
-                @export-md="exportShared('md')"
                 @export-pdf="exportShared('pdf')"
                 @export-stdmd="exportShared('stdmd')"
               />
@@ -768,7 +767,7 @@ const { exportPostPack: exportSharedPack } = usePostPackExport(() => ({ post: po
 /**
  * 导出共享文档（Beta.243）。
  *
- * 走独立通道 share:exportDoc 而非本机的 post:exportMd / post:exportPdf：
+ * 走独立通道 share:exportDoc 而非本机的 post:exportStandardMd / post:exportPdf：
  * 共享文档只存在于**对方机器**的共享库里，本机 db.getPost(id) 查不到，
  * 把 id 塞进本机导出通道只会得到「文档不存在」。
  * 所以直接把页面已经取回的详情载荷交给主进程生成文档。
